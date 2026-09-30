@@ -11,3 +11,8 @@
 *[Yarn]: Yarn Spinner dialogue format
 *[RVE]: Room Visual Editor
 *[API]: Application Programming Interface
+*[DSL]: Domain-Specific Language
+*[EOF]: End Of File
+*[IFF]: Interchange File Format (формат .zip-пакета игры GameMaker)
+*[BOM]: Byte Order Mark
+*[NSIS]: Nullsoft Scriptable Install System

@@ -5,8 +5,8 @@ site_description: Официальная документация проекта
 
 repo_name: nos0uls/Undefined-documentation
 repo_url: https://github.com/nos0uls/Undefined-documentation
-docs_dir: docs_new
-edit_uri: edit/main/docs_new/
+docs_dir: docs
+edit_uri: edit/main/docs/
 
 not_in_nav: |
   404.md

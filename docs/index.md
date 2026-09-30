@@ -1,4 +1,5 @@
 ---
+title: Документация Undefinedtale-888
 hide:
   - navigation
   - toc
@@ -6,52 +7,70 @@ hide:
 
 # Документация Undefinedtale-888
 
-Центральный хаб технической информации по архитектуре и игровым системам проекта.
+**Undefinedtale-888** — сюжетно-ориентированная RPG с пазлами на GameMaker (GML 2.3+). Документация описывает архитектуру проекта, игровые системы, движок катсцен и визуальный редактор **Undefscene**.
 
 <div class="grid cards" markdown>
 
--   :material-briefcase-download: **Начало работы**
+-   :material-rocket-launch:{ .lg .middle } **Начало работы**
     ---
-    Инструкции по настройке окружения и первому запуску проекта.
-    [:material-arrow-right: Setup Guide](getting-started/setup.md)
+    Установка GameMaker, клонирование репозитория, первый запуск и сборка проекта.
+    [:material-arrow-right: Setup](getting-started/setup.md)
 
--   :material-family-tree: **Архитектура**
+-   :material-family-tree:{ .lg .middle } **Архитектура**
     ---
-    Устройство движка, инициализация, глобальные менеджеры и порядок загрузки.
-    [:material-arrow-right: Overview](architecture/overview.md)
+    Инициализация, persistent-объекты, иерархия `par_*`, глобальное состояние, комнаты и форматы данных.
+    [:material-arrow-right: Обзор](architecture/overview.md)
 
--   :material-cog: **Системы**
+-   :material-cog:{ .lg .middle } **Системы**
     ---
-    Подробное описание ввода, взаимодействия, музыки, сохранений, инвентаря и катсцен.
-    [:material-arrow-right: Systems](systems/input.md)
+    Ввод и геймпад, игрок, переходы комнат, диалоги, взаимодействия, инвентарь, сохранения, музыка, UI.
+    [:material-arrow-right: Ввод](systems/input.md)
 
--   :material-code-tags: **Справочник**
+-   :material-movie-open:{ .lg .middle } **Катсцены**
     ---
-    Техническая база: скрипты, функции и события GameMaker.
-    [:material-arrow-right: Code Reference](code-reference/gml-scripts.md)
+    Движок катсцен: JSON-действия, Action-классы, акторы, камера, `partial_control`.
+    [:material-arrow-right: Обзор](cutscenes/overview.md)
 
--   :material-gamepad-variant: **Геймплей**
+-   :material-monitor-edit:{ .lg .middle } **Undefscene**
     ---
-    Управление, механики и поведение игрока в мире.
-    [:material-arrow-right: Gameplay](gameplay/overview.md)
+    Визуальный редактор катсцен: ноды, инспектор, экспорт сценариев в JSON.
+    [:material-arrow-right: Обзор](undefscene/overview.md)
 
--   :material-monitor-edit: **Редактор (Undefscene)**
+-   :material-code-tags:{ .lg .middle } **Справочник**
     ---
-    Визуальный редактор катсцен: ноды, экспорт и workflow.
-    [:material-arrow-right: Undefscene](systems/cutscenes/undefscene/overview.md)
-
--   :material-book-open-variant: **Глоссарий**
-    ---
-    Определения терминов: акторы, очереди, блокировки.
-    [:material-arrow-right: Glossary](glossary.md)
+    Таблицы всех GML-скриптов, объектов и событий; глоссарий терминов проекта.
+    [:material-arrow-right: GML-скрипты](reference/gml-scripts.md)
 
 </div>
 
-## Статус
-!!! info "В разработке"
-    Документация актуализируется параллельно с внедрением новых систем в проект.
+## С чего начать
 
-## Ссылки
-*   [GitHub](https://github.com/n0souls/Undefinedtale-888)
-*   [GameMaker Manual](https://manual.yoyogames.com/)
-*   [Telegram](https://t.me/n0souls) — обратная связь.
+=== "Новичок в проекте"
+
+    1. [Настройка окружения](getting-started/setup.md): IDE, runtime, первый запуск.
+    2. [Структура проекта](getting-started/project-structure.md): что где лежит.
+    3. [Обзор архитектуры](architecture/overview.md): как связаны подсистемы.
+
+=== "Контент-мейкер катсцен"
+
+    1. [Обзор катсцен](cutscenes/overview.md): способы задать сцену (JSON, GML, `c_*`-функции).
+    2. [Undefscene](undefscene/overview.md): визуальный редактор сценариев.
+    3. [JSON-действия](cutscenes/json-actions.md): все типы действий и их поля.
+
+=== "Разработчик кода"
+
+    1. [Архитектура](architecture/overview.md) → [инициализация](architecture/initialization.md) → [глобальное состояние](architecture/global-state.md).
+    2. [Системы](systems/input.md): ввод, игрок, сохранения, музыка.
+    3. [Справочник GML-скриптов](reference/gml-scripts.md): сигнатуры функций.
+
+!!! info "В разработке"
+    Документация обновляется параллельно с развитием проекта. Источник истины — код на ветке `audit-fixes-2026-09` (ревизия `7ee444a`).
+
+## См. также
+
+- [Глоссарий](reference/glossary.md) — термины проекта: `persistent`, `entity_state`, `mark_node` и др.
+- [Соглашения по коду](getting-started/conventions.md) — именование `obj_`/`par_`/`scr_`, стиль GML.
+- [Отладка и тестирование](systems/debug-and-testing.md) — debug-флаг, хоткеи, тест-фреймворк.
+- [FAQ Undefscene](undefscene/faq.md) — частые вопросы по редактору.
+
+<!-- sources: audit_2026-09/08_DOCS_REWRITE_SWARM.md (структура разделов nav); docs/_meta/CODE_REV.txt (ревизия кода 7ee444a); Undefinedtale888/README.md; Undefinedtale888/Undefinedtale888.yyp -->
