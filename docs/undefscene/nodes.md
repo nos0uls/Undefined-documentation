@@ -17,11 +17,11 @@ tags:
 | Категория | Цвет | Ноды | Количество |
 |-----------|------|------|------------|
 | Сценарий | синий | Start*, End, Wait, Room Change | 4 |
-| Движение | фиолетовый | Move, Set Position, Move Relative, Set Position Relative, Move Relative Direction, Move Direct, Follow Path, Jump, Halt | 9 |
+| Движение | фиолетовый | Move, Set Position, Move Relative, Set Position Relative, Move To Target Offset, Set Position To Target, Move Relative Direction, Move Direct, Follow Path, Jump, Halt | 11 |
 | Актёр | фиолетовый | Actor Create, Actor Destroy, Attach To Target, Detach, Lerp Property, Set Emotion | 6 |
 | Визуал | фиолетовый | Animate, Set Animation Frame, Set Depth, Set Facing, Auto Facing, Auto Walk, Flip, Spin, Shake Object, Emote, Set Visible | 11 |
 | Камера | зелёный | Camera Pan, Camera Pan To Object, Camera Pan (Speed), Camera Center, Camera Track, Camera Track Until Stop, Camera Shake, Fade In, Fade Out, Tween, Set Property, Tween Camera | 12 |
-| Диалог | розовый | Dialogue, Wait For Dialogue, Wait Talk, Set Dialogue Speed, Wait Typing, Dialogue Control, Set Portrait Next, Set Portrait Now, Clear Dialogue | 9 |
+| Диалог | розовый | Dialogue, Wait For Dialogue, Wait Talk, Set Dialogue Speed, Wait Typing, Wait Dialogue Line, Dialogue Control, Set Portrait Next, Set Portrait Now, Clear Dialogue | 10 |
 | Логика | оранжевый | Parallel, Parallel Join, Branch, Branch Flag, GoTo Node, Mark Node, Guard Global, Wait Until, Wait Interact, Partial Control, Run Function, Set Flag, Set Plot, Spawn Entity, Destroy Entity, Schedule Action, Checkpoint State, Restore State, Instant Mode | 19 |
 | Звук | бирюзовый | Play SFX, Play Music, Stop Music, Music Volume, Music Duck, Music Unduck, Music Pitch, Music Pause, Music Resume, Play Boss Music, Stop Boss Music, Boss Music Phase, Play Music Intro, Play Intro Layered, Crossfade Music | 15 |
 
@@ -31,6 +31,10 @@ tags:
 
 ### Start
 Точка входа. В графе должна быть одна нода Start без входящих связей. Создаётся автоматически при создании сцены.
+
+| Параметр | Описание |
+|----------|----------|
+| debug | `true` (по умолчанию): включает debug-режим менеджера катсцены. Движок читает флаг только из первого действия `start` в экспорте |
 
 ### End
 Точка завершения. В графе должна быть хотя бы одна нода End без исходящих связей.
@@ -95,6 +99,31 @@ tags:
 | dx | Смещение по X от текущей позиции |
 | dy | Смещение по Y от текущей позиции |
 
+### Move To Target Offset
+Перемещение актёра к точке `reference + offset`. При `follow` точка пересчитывается каждый кадр.
+
+| Параметр | Описание |
+|----------|----------|
+| target | Ключ актёра или `player` |
+| reference | Инстанс-ориентир (ключ актёра или `player`) |
+| offset_x | Смещение от reference по X |
+| offset_y | Смещение от reference по Y |
+| speed_px_sec | Скорость в px/sec |
+| collision | `true`: учитывать стены и препятствия |
+| follow | `true`: точка следует за reference каждый кадр |
+| timeout_seconds | Лимит follow в секундах (`0` — без лимита; виден только при `follow`) |
+
+### Set Position To Target
+Мгновенная установка позиции актёра в `reference + offset`.
+
+| Параметр | Описание |
+|----------|----------|
+| target | Ключ актёра или `player` |
+| reference | Инстанс-ориентир |
+| offset_x | Смещение от reference по X |
+| offset_y | Смещение от reference по Y |
+| copy_facing | `true`: копировать `image_xscale` reference (направление взгляда) |
+
 ### Move Relative Direction
 Перемещение актёра в заданном направлении на определённое время.
 
@@ -140,14 +169,15 @@ tags:
 | easing | `linear`, `ease_in`, `ease_out`, `ease_in_out` |
 
 ### Halt
-Принудительная остановка всех действий актёра.
+Принудительная остановка движущих действий актёра: move-ноды, Follow Path, Jump, Tween, Lerp, Spin и Shake. Анимацию и привязку (Attach to Target) не трогает. Прерванный Jump замораживает актёра в текущей точке дуги.
 
 | Параметр | Описание |
 |----------|----------|
 | target | Ключ актёра или `player` |
+| skip | «Do Not Stop» — типы действий, которые этот Halt не останавливает (чекбоксы, по умолчанию пусто — останавливается всё поддерживаемое) |
 
 !!! note "Мгновенное действие"
-    Halt останавливает движение и действия актёра и сразу завершается: очередь катсцены не блокируется, следующие ноды ветки выполняются сразу после неё.
+    Halt останавливает действия актёра и сразу завершается: очередь катсцены не блокируется, следующие ноды ветки выполняются сразу после неё.
 
 ## Актёры (Actor)
 
@@ -189,6 +219,7 @@ tags:
 |----------|----------|
 | target | Ключ актёра |
 | destroy_after_detach | `true`: уничтожить после отсоединения |
+| keep_world_position | `true` (по умолчанию): актёр остаётся на текущей позиции; `false`: телепорт в позицию, которая была у актёра до привязки |
 
 ### Lerp Property
 Плавная интерполяция свойства актёра через `lerp`. Изменение происходит каждый кадр, пока свойство не достигнет целевого значения.
@@ -207,6 +238,8 @@ tags:
 |----------|----------|
 | target | Ключ актёра или `player` |
 | emotion | Эмоция: `neutral`, `happy`, `sad`, `angry`, `surprised`, `custom` |
+| apply_to_sprite | `true` (по умолчанию): меняет `sprite_index` на idle-спрайт эмоции |
+| apply_to_portrait | `true` (по умолчанию): пишет эмоцию в consume-once карту `global.__actor_forced_emotion` для диалогового портрета |
 
 ## Визуал (Visual)
 
@@ -220,6 +253,12 @@ tags:
 | image_index | Номер стартового кадра |
 | image_speed | Множитель скорости анимации |
 
+#### Пресеты поз
+
+У ноды Animate в инспекторе есть секция **Pose Presets**: выпадающий список «Preset» заполняет `sprite`, `image_index` и `image_speed` из сохранённого пресета, кнопка «Save as preset» сохраняет текущие значения под новым именем (дубль имени требует подтверждения перезаписи), выбранный пресет можно удалить.
+
+Пресеты хранятся в `<папка проекта>/undefscene/pose_presets.json` — общий для соавторов файл, редактируемый только через редактор. В сцену и в сборку игры пресет не попадает: в ноде остаются обычные значения параметров, игровой движок о пресетах не знает.
+
 ### Set Animation Frame
 Установка конкретного кадра анимации без смены спрайта.
 
@@ -231,12 +270,13 @@ tags:
 | pause | `true`: приостановить анимацию на этом кадре |
 
 ### Set Depth
-Установка глубины (depth) актёра и переключение режима на `manual`.
+Установка глубины (depth) актёра или переключение на авто-сортировку по Y.
 
 | Параметр | Описание |
 |----------|----------|
 | target | Ключ актёра или `player` |
-| depth | Значение глубины |
+| mode | `manual`: фиксированный `depth`; `auto`: y-сортировка par_depth (поле `depth` скрыто и игнорируется) |
+| depth | Значение глубины (только при `manual`) |
 
 ### Set Facing
 Установка направления взгляда.
@@ -291,6 +331,9 @@ tags:
 | magnitude_y | Сила по Y (переопределяет `magnitude`) |
 | decay | `true`: амплитуда затухает со временем |
 | frequency | Частота тряски (кадров на цикл) |
+| mode | `random` (по умолчанию), `sine` (плавное колебание, период от `frequency`), `directional` (скачки вдоль оси `direction_degrees`) |
+| direction_degrees | Угол оси для `directional` (0 — вправо, 90 — вверх) |
+| blocking | `true` (по умолчанию): ждать конца тряски; `false`: сцена идёт дальше |
 
 ### Emote
 Отрисовка иконки эмоции над головой актёра.
@@ -376,6 +419,9 @@ tags:
 | magnitude_y | Сила по Y (переопределяет `magnitude`) |
 | decay | `true`: амплитуда затухает со временем |
 | frequency | Частота тряски (кадров на цикл) |
+| mode | `random` (по умолчанию), `sine`, `directional` — как у Shake Object |
+| direction_degrees | Угол оси для `directional` |
+| blocking | `true` (по умолчанию): ждать конца тряски; `false`: сцена идёт дальше |
 
 ### Fade In
 Плавное появление экрана из затемнения.
@@ -444,7 +490,7 @@ tags:
 
 | Параметр | Описание |
 |----------|----------|
-| dialogue_controller | Instance ref диалогового контроллера (опционально; пусто = активный textbox) |
+| dialogue_controller | Instance id или имя объекта диалогового контроллера (опционально; пусто = активный textbox). Строка резолвится движком через `asset_get_index` + `instance_find`; при неудаче — авто-поиск |
 
 ### Wait Talk
 Вариант `Wait for Dialogue` с тем же полем `dialogue_controller`. В экспорте тип `waittalk` нормализуется движком в `wait_for_dialogue`, поведение идентично.
@@ -458,6 +504,17 @@ tags:
 
 ### Wait Typing
 Ожидание завершения анимации печати текущего диалога.
+
+### Wait Dialogue Line
+Ожидание cue-метки строки диалога. Строка в `.yarn` помечается метаданными `#cue:имя`; текстбокс пишет в журнал `{cue, phase}` при показе строки (`start`) и когда она уходит (`end`).
+
+| Параметр | Описание |
+|----------|----------|
+| cue | Имя метки (обязательно, автоподстановка из `#cue:` просканированных `.yarn`) |
+| phase | `start` (строка показалась) или `end` (строка ушла); неизвестное значение → `start` |
+| timeout_seconds | Лимит ожидания в секундах; `0` — без лимита. По таймауту warning и завершение |
+
+Метка, уже записанная до старта ноды, засчитывается сразу — можно ждать «уже прошедший» cue. Нет контроллера диалога — нода ждёт (диалог может стартовать позже в соседней дорожке `parallel`). В instant/skip-режиме завершается мгновенно.
 
 ### Dialogue Control
 Управление поведением активного диалогового окна (`textboxTest_scribble`). Флаги применяются к текущему контроллеру и сохраняются в `obj_cutsceneManager`.

@@ -55,6 +55,8 @@ tags:
 - **Свойства камеры** (`set_property`/`tween`/`lerp` с `kind:"camera"`, `tween_camera`): `"x"`, `"y"`, `"view_x"`, `"view_y"`, `"camera_x"`, `"camera_y"`: левый верхний угол view.
 - **Dot-нотация состояния** (`branch_flag.key`, `guard_global.var`/`end_var`): резолвер `__cutscene_resolve_state_value` понимает `"flag.x"`/`"flags.x"` → `global.flag[$ "x"]`, `"stat.hp"` → `global.stat_hp`, `"entity_state.rm:eid[.field]"` → запись `global.entity_state`, `"struct.field"` → `global[$ struct][$ field]`; префикс `global.` срезается. Ключ без точки читается как `global.flag[key]` (в `branch_flag`) или целая global-переменная (в `guard_global`).
 
+- **`blocking`**: любое действие принимает `"blocking": false` (алиас `"wait": false`): загрузчик оборачивает его в `ActionBackground` и паркует в `manager.background_actions` — очередь идёт дальше, не дожидаясь завершения. Исключения: `wait` и `schedule_action`, у них `blocking`/`wait` означают своё.
+
 Действие с невалидными обязательными полями не создаётся: фабрика возвращает `noone` и пишет `[CUTSCENE] FACTORY: action '<type>' rejected — …` в лог.
 
 ## Алиасы типов
@@ -201,14 +203,52 @@ tags:
 { "type": "set_position_relative", "target": "test_actor", "dx": 25, "dy": -15 }
 ```
 
-### `set_depth`
+### `move_to_target_offset`
 
-Пишет `depth` актёра. Создаёт `ActionSetDepth`.
+Движение актёра к точке `reference + (offset_x, offset_y)`. Создаёт `ActionMoveToTargetOffset` (наследник `ActionMoveBase`).
+
+При `follow=false` точка фиксируется на старте — обычное движение. При `follow=true` точка пересчитывается каждый кадр: действие завершается, когда актёр дошёл до текущей точки, либо с warning, если reference исчез или истёк `timeout_seconds` (актор остаётся на месте). В instant-режиме (skip) — телепорт в точку, вычисленную на старте.
 
 | Поле | Тип | Обяз. | По умолчанию |
 |------|-----|-------|--------------|
 | `target` / `target_ref` | string/id | да | — |
-| `depth` | real | да | — (отсутствие/нечисло отклоняет действие; `0` валиден) |
+| `reference` | string/id | да | — (отсутствие отклоняет действие) |
+| `offset_x`, `offset_y` | real | нет | `0` |
+| `speed_px_sec` (алиас `speed`) | real | нет | `60` |
+| `collision` | bool | нет | `false` |
+| `follow` | bool | нет | `false` |
+| `timeout_seconds` | real | нет | `0` — без лимита (работает только при `follow`) |
+
+```json
+{ "type": "move_to_target_offset", "target": "test_actor", "reference": "ref_actor", "offset_x": 10, "offset_y": 5, "speed_px_sec": 240 }
+```
+
+### `set_position_to_target`
+
+Мгновенно ставит актёра в `reference + (offset_x, offset_y)`. Создаёт `ActionSetPositionToTarget`.
+
+| Поле | Тип | Обяз. | По умолчанию |
+|------|-----|-------|--------------|
+| `target` / `target_ref` | string/id | да | — |
+| `reference` | string/id | да | — |
+| `offset_x`, `offset_y` | real | нет | `0` |
+| `copy_facing` | bool | нет | `false`: копирует `image_xscale` референса |
+
+```json
+{ "type": "set_position_to_target", "target": "test_actor", "reference": "ref_actor", "offset_x": -10, "offset_y": 20, "copy_facing": true }
+```
+
+### `set_depth`
+
+Пишет `depth` актёра или переключает его на авто-сортировку. Создаёт `ActionSetDepth`.
+
+При `mode:"manual"` (по умолчанию) устанавливает `depth` и переводит `depth_mode` цели в `"manual"`, чтобы par_depth не перетирал значение. При `mode:"auto"` значение `depth` не требуется и игнорируется — цель возвращается на y-сортировку par_depth (`depth_mode = "auto"`); если у цели нет переменной `depth_mode` — warning, ничего не делается.
+
+| Поле | Тип | Обяз. | По умолчанию |
+|------|-----|-------|--------------|
+| `target` / `target_ref` | string/id | да | — |
+| `mode` | string | нет | `"manual"` (`"auto"` — y-сортировка) |
+| `depth` | real | да, при `manual` | — (отсутствие/нечисло отклоняет действие; `0` валиден) |
 
 ```json title="datafiles/cutscenes/tests/set_depth.json"
 { "type": "set_depth", "target": "test_actor", "depth": -500 }
@@ -364,14 +404,26 @@ tags:
 
 ### `halt`
 
-Мгновенно останавливает движение актёра (`cutscene_runtime_halt`). Создаёт `ActionHalt`.
+Останавливает движущие действия и эффекты актёра (`cutscene_runtime_halt`). Создаёт `ActionHalt`. Сама катсцена не блокируется и идёт дальше.
 
 | Поле | Тип | Обяз. | По умолчанию |
 |------|-----|-------|--------------|
 | `target` / `target_ref` | string/id | да | — |
+| `seconds` / `duration` / `time` | real | нет | `0`: задержка до срабатывания в секундах |
+| `delay` / `delay_seconds` | real | нет | —; читаются, если секундные ключи не заданы |
+| `skip` | string[] | нет | `[]`: типы действий, которые halt не отменяет |
+
+Прерываемые типы (`__CUTSCENE_HALTABLE_TYPES`): `move`, `move_relative`, `move_relative_direction`, `move_direct`, `follow_path`, `jump`, `tween`, `lerp`, `spin`, `shake_object`. Анимацию и `attach_to_target` halt не трогает. Прерванный `jump` замораживает актёра в текущей точке дуги — телепорта в конечную позицию нет.
+
+Загрузчик сам помечает `blocking: false` прерываемое действие, если дальше в той же последовательности (через любое число `wait`) идёт `halt` той же цели — иначе блокирующее движение не дало бы очереди дойти до `halt`. Эвристика спускается в `parallel`-ветки, `branch` и `guard_global`.
 
 ```json title="datafiles/cutscenes/tests/halt.json"
-{ "type": "halt", "target": "test_actor" }
+{ "type": "move", "target": "test_actor", "x": 300, "y": 100 },
+{ "type": "halt", "target": "test_actor", "delay": 0.3 }
+```
+
+```json
+{ "type": "halt", "target": "test_actor", "skip": ["jump"] }
 ```
 
 ### `shake_object`
@@ -387,6 +439,9 @@ tags:
 | `magnitude_x`, `magnitude_y` | real | нет | = `magnitude` |
 | `decay` | bool | нет | `false`: затухание амплитуды |
 | `frequency` | real | нет | `1` |
+| `mode` | string | нет | `"random"`: скачки с шагом по `frequency`; `"sine"`: плавное колебание (период `4·frequency` кадров); `"directional"`: скачки вдоль оси `direction_degrees`. Неизвестное значение → warning и `random` |
+| `direction_degrees` | real | нет | `0`: угол оси для `directional` (0 — вправо, 90 — вверх) |
+| `blocking` | bool | нет | `true`; `false` — сцена идёт дальше, тряска доигрывает в фоне (универсальная обёртка `ActionBackground`) |
 
 ```json title="datafiles/cutscenes/tests/shake_object.json"
 { "type": "shake_object", "target": "shake_actor", "seconds": 0.5, "magnitude": 4 }
@@ -479,7 +534,7 @@ tags:
 |------|-----|-------|--------------|
 | `target` / `target_ref` | string/id | да | — |
 | `destroy_after_detach` | bool | нет | `false`; `true` уничтожает инстанс после отвязки |
-| `keep_world_position` | — | — | игнорируется с warning (позиция и так сохраняется) |
+| `keep_world_position` | bool | нет | `true` (по умолчанию): актёр остаётся на текущей позиции; `false`: телепорт в позицию до привязки (`pre_attach_x/y` записи attachment; без записи — warning, позиция не меняется) |
 
 ```json title="datafiles/cutscenes/tests/attach_detach.json"
 { "type": "detach", "target": "child_actor", "destroy_after_detach": false }
@@ -610,6 +665,9 @@ tags:
 | `magnitude_x`, `magnitude_y` | real | нет | = `magnitude` |
 | `decay` | bool | нет | `false` |
 | `frequency` | real | нет | `1` |
+| `mode` | string | нет | `"random"`; также `"sine"` и `"directional"` — см. `shake_object` |
+| `direction_degrees` | real | нет | `0`: угол оси для `directional` |
+| `blocking` | bool | нет | `true`; `false` — сцена идёт дальше, тряска доигрывает в фоне |
 
 ```json title="datafiles/cutscenes/tests/camera_shake.json"
 { "type": "camera_shake", "seconds": 0.5, "magnitude": 4 }
@@ -658,7 +716,7 @@ tags:
 
 | Поле | Тип | Обяз. | По умолчанию |
 |------|-----|-------|--------------|
-| `dialogue_controller` | id | нет | `undefined`: авто-поиск контроллера менеджера или любого `textboxTest_scribble` |
+| `dialogue_controller` | id \| string | нет | `undefined`: авто-поиск контроллера менеджера или любого `textboxTest_scribble`. Instance id (real) или имя объекта (string, напр. `"obj_textbox"`): строка резолвится каждый кадр через `asset_get_index` + `instance_find`, поэтому окно может появиться позже старта действия. Несуществующий объект/отсутствие инстансов → warning в лог (один раз) + тот же авто-поиск |
 
 ```json title="datafiles/cutscenes/tests/wait_for_dialogue.json"
 { "type": "wait_for_dialogue" }
@@ -686,6 +744,32 @@ tags:
 ```json title="datafiles/cutscenes/tests/wait_typing.json"
 { "type": "wait_typing" }
 ```
+
+### `wait_dialogue_line`
+
+Ждёт cue-метку строки диалога (`#cue:имя` в yarn-метаданных). Создаёт `ActionWaitDialogueLine`. Текстбокс (`textboxTest_scribble`) ведёт журнал `dialogue_cue_log` — массив `{cue, phase}`: `start` пишется при показе строки, `end` — когда строка уходит (`ChatterboxContinue`/`ChatterboxSelect` или закрытие диалога). Журнал сбрасывается при старте нового диалога.
+
+| Поле | Тип | Обяз. | По умолчанию |
+|------|-----|-------|--------------|
+| `cue` | string | да | — имя метки `#cue:имя` |
+| `phase` | string | нет | `"start"` (`start`/`end`; неизвестное → warning + `start`) |
+| `timeout_seconds` | real | нет | `0` — без лимита; по таймауту warning и завершение |
+
+Уже записанная метка засчитывается сразу — `wait_dialogue_line` после события завершается мгновенно. Без контроллера диалога ждёт (диалог может начаться позже в соседней дорожке `parallel`), таймаут отсчитывается и в этом случае. В instant/skip-режиме завершается сразу.
+
+```json title="datafiles/cutscenes/tests/wait_dialogue_cue.json"
+{ "type": "wait_dialogue_line", "cue": "first", "phase": "end" }
+```
+
+#### Yarn-разметка `#cue:`
+
+Метку ставят в конце реплики, как обычные yarn-теги, вместе с другими метаданными:
+
+```yarn
+Chara [chara:question]: First cue line. #cue:first #line:c1
+```
+
+`#cue:` не конфликтует со speaker-data `[code:emotion]` (это текст реплики, а метаданные — отдельный канал Chatterbox) и с хэшем `#line:`. Компилятор Chatterbox передаёт метаданные в `ChatterboxGetContentMetadata` без символа `#` — метку достают по префиксу `cue:` с обрезкой пробелов.
 
 ### `dialogue_control`
 

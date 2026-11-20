@@ -80,7 +80,6 @@ tags:
 | `mark_node` | Дубликаты имён меток | Warn | Нет |
 | `follow_path` | Пустой список `points` | Warn | Нет |
 | `follow_path` | Меньше двух точек в `points` | Tip | Нет |
-| `halt` | Есть исходящие связи (ноды после Halt не выполнятся) | Warn | Нет |
 | `jump` | `seconds <= 0` | Warn | Нет |
 | `emote` | Поле `sprite` пустое | Tip | Нет |
 | `crossfade_music` | `intensity` вне диапазона 0–1 | Warn | Нет |

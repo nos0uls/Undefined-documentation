@@ -55,6 +55,7 @@ flowchart TD
     | `music_prev_layer2_instance`, `music_prev_layer2_volume`, `music_prev_layer2_fade_from` | real | Затухающий battle-слой предыдущего трека. |
     | `music_intro_instance`, `music_loop_asset` | real / sound | Состояние intro → loop. |
     | `music_intro_layered_mode`, `music_intro_layered_calm_asset`, `music_intro_layered_battle_asset`, `music_intro_layered_intensity` | — | Состояние intro → layered loop. |
+    | `music_loop_prestarted`, `music_loop_prestart_inst`, `music_loop_prestart_battle`, `music_intro_prestart_sec` | bool / real | Анти-статтер предзапуск: за `music_intro_prestart_sec` до конца intro loop-слои стартуют на паузе в отдельных полях (не в `music_instance` — их не трогают pause/resume/gain до перехода). При окончании intro подхватываются и resume'ятся без латентности прогрева потокового трека. |
     | `music_duck_multiplier`, `music_duck_target`, `music_duck_fade_*` | real 0..1 | Относительное приглушение поверх громкости настроек. |
     | `music_layered_mode`, `music_layer2_instance`, `music_layer2_asset` | — | Layer 2: синхронные calm + battle. |
     | `music_layer_intensity`, `music_layer_intensity_target`, `music_layer_fade_*` | real 0..1 | Соотношение слоёв: `0` = calm, `1` = battle. |
@@ -164,7 +165,7 @@ Action-классы (`scr_cutscene_music.gml`) дергают движок че�
 
 **Persist-трек.** `ActionMusicPlay` с `persist_room_change = true` (дефолт и в конструкторе, и в JSON) ставит `global.music_persist_track = snd`, при `false` или при не-persist вызове пометка снимается (`noone`). Действует, пока идёт катсцена; на финале `finish_cutscene` (`obj_cutsceneManager/Create_0.gml`) делает `unduck_music(0)` (на случай забытого приглушения) и сбрасывает `music_persist_track = noone`, после чего смена комнаты снова выбирает трек комнаты.
 
-**Checkpoint snapshot/restore.** `ActionCheckpointState` с `include_music` (дефолт `true`) пишет в snapshot секцию `music`: `current_track`, `volume`, `pitch`, `paused`, `duck_multiplier`, `layered_mode`, `layer2_asset`, `layer_intensity`, `persist_track`. `ActionRestoreState` с `restore_music` вызывает `__cutscene_restore_music_state`: валидирует ассет через `audio_exists`, перезапускает трек `play_music_immediate`, при layered-снимке поднимает слои `play_music_layered` + `set_music_layer_intensity`, затем восстанавливает `set_music_pitch`, `duck_music`, `persist_track`, `set_music_volume_fade` и при необходимости `pause_music`.
+**Checkpoint snapshot/restore.** `ActionCheckpointState` с `include_music` (дефолт `true`) пишет в snapshot секцию `music`: `current_track`, `volume` + override/fade-поля, `pitch`, `paused`, `duck_multiplier`, `layered_mode`, `layer2_asset` + calm-ассет, `layer_intensity`, `persist_track`. `ActionRestoreState` с `restore_music` вызывает `__cutscene_restore_music_state` через общий `__cutscene_apply_snapshot` (тот же путь использует debug-rollback по `R`): сначала гасятся предзапущенные loop-инстансы (`music_loop_prestart_*`, чтобы не остались висеть на паузе), затем `persist_track`/`pitch`, перезапуск трека `play_music_immediate` либо подъём слоёв `play_music_layered` + `set_music_layer_intensity`, `duck_music`, `set_music_volume_fade` и `paused` — последним, чтобы гейн/питч применились до фриза.
 
 ## Debug overlay
 

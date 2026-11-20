@@ -76,7 +76,7 @@ show_emote                   line 906   fields: target|target_ref (via __cutscen
 emote                        line 918   -> alias of 'show_emote'
 set_emotion                  line 920   fields: target|target_ref (via __cutscene_json_get_target), emotion, apply_to_sprite, apply_to_portrait
 jump                         line 929   fields: target|target_ref (via __cutscene_json_get_target), x, y, seconds|duration|time (via __cutscene_json_get_seconds), height, easing
-halt                         line 942   fields: target|target_ref (via __cutscene_json_get_target)
+halt                         line 944   fields: target|target_ref (via __cutscene_json_get_target), seconds|duration|time (via __cutscene_json_get_seconds), delay, delay_seconds, skip
 flip                         line 948   fields: target|target_ref (via __cutscene_json_get_target), flipped
 spin                         line 955   fields: target|target_ref (via __cutscene_json_get_target), speed, frames|seconds|duration|time (via __cutscene_json_get_frames)
 shake_object                 line 964   fields: target|target_ref (via __cutscene_json_get_target), frames|seconds|duration|time (via __cutscene_json_get_frames), magnitude, magnitude_x, magnitude_y, decay, frequency

@@ -56,6 +56,7 @@ function CutsceneAction() constructor {
 | `ActionMoveBase(_target, _speed, _use_collision)` | `"MoveBase"` | ждёт `move_active==false` у актёра с `move_to_point`, иначе шагает сам | `__cutscene_move_cleanup` |
 | `ActionMove(target_ref, _target_x, _target_y, speed, use_collision)` | `"Move"` | как у базы, цель: абсолютные координаты | как у базы |
 | `ActionMoveRelative(_target, _dx, _dy, _speed_pf, _use_collision)` | `"MoveRelative"` | как у базы, цель: позиция в `start` + offset | как у базы |
+| `ActionMoveToTargetOffset(_target, _reference, _offset_x, _offset_y, _speed_pf, _use_collision, _follow, _timeout_frames)` | `"MoveToTargetOffset"` | как у базы, цель: reference + offset; при `_follow` точка пересчитывается каждый кадр (исчез reference / таймаут → warning + завершение) | `__cutscene_move_cleanup` |
 | `ActionMoveRelativeDirection(target_ref, direction_ref, speed, frames, _use_collision)` | `"MoveRelativeDirection"` | то же, цель = `speed*frames` по направлению | `__cutscene_move_cleanup` |
 | `ActionMoveDirect(target_ref, _x, _y, frames_or_speed, use_speed, _use_collision)` | `"MoveDirect"` | делегирует внутреннему `ActionMove` | `cleanup` внутреннего |
 | `ActionAnimate(target_ref, _sprite, image_index_set, image_speed_set)` | `"Animate"` | мгновенное | — |
@@ -63,24 +64,26 @@ function CutsceneAction() constructor {
 | `ActionDialogue(_dialogue_file, _node_title, _block_queue, _auto_advance)` | `"Dialogue"` | ждёт `ChatterboxIsStopped` (таймаут 600 кадров на появление chatterbox) | уничтожает `dialogue_controller`, если `block_queue` и не `stay_open` |
 | `ActionRunFunction(_func_ref, arg_array)` | `"RunFunction"` | мгновенное | — |
 | `ActionSetFacing(target_ref, direction)` | `"SetFacing"` | мгновенное | — |
-| `ActionWaitForDialogue(dialogue_controller_ref)` | `"WaitForDialogue"` | ждёт стоп chatterbox контроллера (таймаут 600 на появление) | — |
+| `ActionWaitForDialogue(dialogue_controller_ref)` | `"WaitForDialogue"` | ждёт стоп chatterbox контроллера (таймаут 600 на появление); ref = instance id или имя объекта (`asset_get_index` + `instance_find`), иначе авто-поиск | — |
 | `ActionSetDialogueSpeed(speed)` | `"SetDialogueSpeed"` | мгновенное | — |
 | `ActionWaitTyping()` | `"WaitTyping"` | ждёт `typist.get_state() == 1` | — |
+| `ActionWaitDialogueLine(cue, phase, timeout_frames)` | `"WaitDialogueLine"` | ждёт `{cue, phase}` в `dialogue_cue_log` контроллера; нет контроллера — ждёт (диалог может стартовать позже); `timeout_frames` 0 — без лимита | — |
 | `ActionDialogueControl(prevent_skip, stay_open, auto_advance)` | `"DialogueControl"` | мгновенное | — |
 | `ActionSetPortraitNext(target, emotion)` | `"SetPortraitNext"` | мгновенное | — |
 | `ActionSetPortraitNow(target, emotion)` | `"SetPortraitNow"` | мгновенное | — |
 | `ActionClearDialogue()` | `"ClearDialogue"` | мгновенное | — |
 | `ActionSetProperty(target_ref, _property_name, value, _target_kind)` | `"SetProperty"` | мгновенное | — |
-| `ActionSetDepth(target_ref, depth_value)` | `"SetDepth"` | мгновенное | — |
+| `ActionSetDepth(target_ref, depth_value, _mode)` | `"SetDepth"` | мгновенное; `_mode=="auto"` → `depth_mode="auto"` (y-сортировка), `depth` игнорируется | — |
 | `ActionSetXY(target_ref, _x, _y)` | `"SetXY"` | мгновенное | — |
 | `ActionSetPositionRelative(_target, _dx, _dy)` | `"SetPositionRelative"` | мгновенное | — |
+| `ActionSetPositionToTarget(_target, _reference, _offset_x, _offset_y, _copy_facing)` | `"SetPositionToTarget"` | мгновенное; `_copy_facing` копирует `image_xscale` референса | — |
 | `ActionSetInstantMode(enabled)` | `"SetInstantMode"` | мгновенное | — |
 | `ActionHalt(target_ref)` | `"Halt"` | мгновенное | — |
 | `ActionFlip(target_ref, flipped)` | `"Flip"` | мгновенное | — |
 | `ActionSpin(target_ref, speed, frames)` | `"Spin"` | ждёт конца runtime-spin | гасит `started_spin.active` |
-| `ActionShakeBase(_frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency)` | `"ShakeBase"` | ждёт `shake_ref.active == false` | гасит `shake_ref.active` |
-| `ActionShakeObject(target_ref, frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency)` | `"ShakeObject"` | как у базы | как у базы |
-| `ActionCameraShake(frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency)` | `"CameraShake"` | как у базы | снимает `active` (откат оффсета делает агрегатный тикер) |
+| `ActionShakeBase(_frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode, _direction_degrees)` | `"ShakeBase"` | ждёт `shake_ref.active == false`; `_mode`: `random`/`sine`/`directional` | гасит `shake_ref.active` |
+| `ActionShakeObject(target_ref, frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode, _direction_degrees)` | `"ShakeObject"` | как у базы | как у базы |
+| `ActionCameraShake(frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode, _direction_degrees)` | `"CameraShake"` | как у базы | снимает `active` (откат оффсета делает агрегатный тикер) |
 | `ActionPlaySFX(_sound_or_key, _volume, _pitch)` | `"PlaySFX"` | мгновенное | — |
 | `ActionEmote(target_ref, _sprite, _duration, _ox, _oy, _scale, _wait_for_finish)` | `"Emote"` | мгновенное; при `wait_for_finish` ждёт `started_emote.active == false` | — |
 | `ActionSetEmotion(target_ref, emotion, apply_to_sprite, apply_to_portrait)` | `"SetEmotion"` | мгновенное | — |
@@ -94,7 +97,7 @@ function CutsceneAction() constructor {
 | `ActionParallel(actions_array)` | `"Parallel"` | тикает все ветки; done, когда все `sub_done` или `__abort_requested` | `cleanup` незавершённых веток (идемпотентно) |
 | `ActionScheduleAction(delay_seconds, inner_action, blocking, tag)` | `"ScheduleAction"` | ждёт delay (кадры = `delay_seconds * fps`), запускает `inner`; blocking: тикает `inner.update` | `inner.cleanup` только в blocking-режиме |
 | `ActionAttachToTarget(target_ref, parent_ref, _offset_x, _offset_y, follow_facing, follow_scale, follow_depth, duration_seconds, detach_on_cutscene_end)` | `"AttachToTarget"` | при `duration > 0`: твин позиции к родителю, иначе мгновенное | снимает флаг `tweening` при прерывании твина |
-| `ActionDetach(target_ref, destroy_after_detach)` | `"Detach"` | мгновенное | — |
+| `ActionDetach(target_ref, destroy_after_detach, keep_world_position)` | `"Detach"` | мгновенное | — |
 | `ActionBranch(condition_func, true_actions, false_actions)` | `"Branch"` | мгновенное | — |
 | `ActionBranchFlag(flag_key, operator, expected_val, true_actions, false_actions)` | `"BranchFlag"` | мгновенное | — |
 | `ActionGuardGlobal(var_name, equals_value, inner_actions, _if_false, _stop_when, _end_var, _end_equals, _end_node, _end_timeout_frames)` | `"GuardGlobal"` | `skip`: сразу; `wait_until_true`: ждёт условие или end-condition | — |
@@ -227,6 +230,10 @@ function CutsceneAction() constructor {
 
 `cleanup`: при `block_queue == false` окно остаётся жить и доигрывать диалог (его уничтожит сам `textboxTest_scribble` по окончании речи или `finish_cutscene`). При `stay_open == true` окно тоже не трогается: его переиспользует следующий `ActionDialogue` или закроет `ActionClearDialogue`. Иначе `manager.dialogue_controller` уничтожается, в том числе когда это «чужое» окно, принятое под контроль в `start`.
 
+### `ActionWaitDialogueLine`
+
+Каждый кадр ищет `{cue, phase}` в `dialogue_cue_log` контроллера диалога (`__cutscene_find_dialogue_ctrl` — менеджерский контроллер или активный `textboxTest_scribble`). `textboxTest_scribble` пишет журнал по метаданным `#cue:имя`: `start` — в `apply_current_dialogue_state()` при показе строки (dedup по content index), `end` — перед `ChatterboxContinue`/`ChatterboxSelect` и при остановке/закрытии диалога; журнал сбрасывается при старте нового диалога. Уже записанная метка завершает действие сразу. `timeout_frames` 0 — без лимита; по таймауту warning и завершение. Без контроллера ждёт — таймаут при этом отсчитывается. В instant/skip — мгновенное завершение.
+
 ### `ActionMarkNode` и `ActionGoToNode`
 
 - `ActionMarkNode` — служебная метка: `start` вызывает `manager.mark_node_reached(node_name)` (менеджер пишет имя в `reached_nodes` с лимитом `reached_nodes_limit = 50`; повтор подряд игнорируется). При отсутствии метода у менеджера пишется warning. Метки читаются `ActionGoToNode` и `ActionGuardGlobal` (`stop_when = "node_reached"`).
@@ -300,7 +307,7 @@ function CutsceneAction() constructor {
 
 ### `ActionAttachToTarget` / `ActionDetach`
 
-`ActionAttachToTarget` регистрирует запись в `global.__cutscene_attachments` (`{target_inst, parent_inst, offset_*, follow_*, detach_on_cutscene_end, tweening, owner_inst}`), предварительно удаляя старую привязку цели. При `duration_seconds > 0` позиция твинится в `update` (конечная точка пересчитывается по текущей позиции родителя), иначе телепорт + немедленное применение `follow_facing` (`image_xscale`) и `follow_scale` (`image_yscale`). `follow_depth`: для наследников `par_depth` пишется `attached_target` (их depth ведёт `par_depth/Step`), для прочих целей depth копирует `__cutscene_update_attachments` напрямую. `detach_on_cutscene_end` обрабатывает `finish_cutscene`; прерванный твин снимает флаг `tweening` в `cleanup`. `ActionDetach` удаляет запись (`__cutscene_attachments_remove_by_target`, заодно сбрасывает `attached_target`) и при `destroy_after_detach` уничтожает инстанс.
+`ActionAttachToTarget` регистрирует запись в `global.__cutscene_attachments` (`{target_inst, parent_inst, pre_attach_x, pre_attach_y, offset_*, follow_*, detach_on_cutscene_end, tweening, owner_inst}`), предварительно удаляя старую привязку цели; `pre_attach_x/y` — позиция актёра до привязки. При `duration_seconds > 0` позиция твинится в `update` (конечная точка пересчитывается по текущей позиции родителя), иначе телепорт + немедленное применение `follow_facing` (`image_xscale`) и `follow_scale` (`image_yscale`). `follow_depth`: для наследников `par_depth` пишется `attached_target` (их depth ведёт `par_depth/Step`), для прочих целей depth копирует `__cutscene_update_attachments` напрямую. `detach_on_cutscene_end` обрабатывает `finish_cutscene`; прерванный твин снимает флаг `tweening` в `cleanup`. `ActionDetach` при `keep_world_position = false` до удаления записи возвращает актёра в `pre_attach_x/y` (без записи или без полей — warning, позиция не меняется), затем удаляет запись (`__cutscene_attachments_remove_by_target`, заодно сбрасывает `attached_target`) и при `destroy_after_detach` уничтожает инстанс.
 
 ### `ActionCheckpointState` / `ActionRestoreState`
 
