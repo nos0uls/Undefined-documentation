@@ -274,7 +274,7 @@ DESC_OVERRIDES = {
     "scr_cutscene_make": "Заглушка (DELETE_CANDIDATE): сборка катсцен идёт через `c_begin`/`c_play` или `cutscene_load_json`; возвращает `noone`",
     "draw_debug_collider": "Отрисовка bbox/спрайта всех инстансов типа объекта для debug-оверлея",
     "emote_hide_all_for": "Скрывает все эмоции цели — тело зачищено (DELETE_CANDIDATE)",
-    "emote_hide_all": "Скрывает все эмоции — тело зачищено (DELETE_CANDIDATE)",
+    "emote_hide_all": "Скрывает все эмоции (тело зачищено, живой вызов в scr_cutscene_classes.gml — баг RT-01/E2B-01)",
     "__cutscene_room_entry_spawn": "Мёртвая функция спавна по entry-записи — тело зачищено (DELETE_CANDIDATE)",
     "scr_input_normalize_key": "Приводит сохранённый код клавиши к допустимому vk-значению",
     "__music_fade_lerp": "Значение time-based фейда по оставшемуся времени таймера",

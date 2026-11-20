@@ -95,7 +95,7 @@ tags:
 
 | Объект | Родитель | Persistent | Спрайт | События | Док-страница |
 | --- | --- | --- | --- | --- | --- |
-| `obj_cutsceneTest` | — | нет | `spr_save` | Create, Step, Draw, Draw GUI | [Отладка и тесты](../systems/debug-and-testing.md) |
+| `obj_cutsceneTest` | — | да | `spr_save` | Create, Step, Draw, Draw GUI | [Отладка и тесты](../systems/debug-and-testing.md) |
 | `obj_devLoader` | — | нет | — | Create, Step, Draw GUI | [Отладка и тесты](../systems/debug-and-testing.md) |
 | `obj_menuTest` | — | нет | `spr_black` | Create, Step, Begin Step, End Step, Draw, Draw GUI, Draw GUI Begin, Draw GUI End, Pre Draw, Post Draw | [Отладка и тесты](../systems/debug-and-testing.md) |
 | `obj_sound_test` | — | нет | `spr_save` | Create, Draw GUI, Step | [Отладка и тесты](../systems/debug-and-testing.md) |

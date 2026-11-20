@@ -1,15 +1,17 @@
 # datafiles.txt — дерево datafiles/ с размерами (байты)
-# Файлов: 103, всего байт: 73927
+# Файлов: 119, всего байт: 707144
 
+    610083  datafiles/gamecontrollerdb.txt
       1090  datafiles/scribble_license.txt
-       595  datafiles/Dialogues/fountain.yarn
+      1206  datafiles/Dialogues/fountain.yarn
       1369  datafiles/Dialogues/testChoices.yarn
-      2115  datafiles/Dialogues/testDialogue.yarn
+       221  datafiles/Dialogues/testCues.yarn
+      2861  datafiles/Dialogues/testDialogue.yarn
        582  datafiles/Dialogues/testDialogueBlue.yarn
       4138  datafiles/cutscenes/cutscene.json
        475  datafiles/cutscenes/cutscene1.json
        350  datafiles/cutscenes/cutscene_demo_888.yarn
-       494  datafiles/cutscenes/cutscene_engine_settings.json
+      2784  datafiles/cutscenes/cutscene_engine_settings.json
       2012  datafiles/cutscenes/test_actors.json
       3512  datafiles/cutscenes/test_animation.json
       2882  datafiles/cutscenes/test_checkpoint_restore_extreme.json
@@ -18,8 +20,9 @@
        472  datafiles/cutscenes/tests/actor_create.json
        421  datafiles/cutscenes/tests/animate.json
       1153  datafiles/cutscenes/tests/attach_detach.json
-       588  datafiles/cutscenes/tests/auto_facing.json
+       774  datafiles/cutscenes/tests/auto_facing.json
        667  datafiles/cutscenes/tests/auto_walk.json
+      1174  datafiles/cutscenes/tests/boss_music_phase.json
        596  datafiles/cutscenes/tests/branch_false.json
        594  datafiles/cutscenes/tests/branch_true.json
        219  datafiles/cutscenes/tests/camera_center.json
@@ -30,15 +33,18 @@
        515  datafiles/cutscenes/tests/camera_track.json
        610  datafiles/cutscenes/tests/camera_track_until_stop.json
        727  datafiles/cutscenes/tests/checkpoint_restore.json
+      2135  datafiles/cutscenes/tests/checkpoint_restore_extreme.json
        544  datafiles/cutscenes/tests/clear_dialogue.json
        493  datafiles/cutscenes/tests/crossfade_music.json
+      1037  datafiles/cutscenes/tests/detach_keep_world.json
        527  datafiles/cutscenes/tests/dialogue.json
-       470  datafiles/cutscenes/tests/dialogue_auto_advance.json
+       492  datafiles/cutscenes/tests/dialogue_auto_advance.json
+      2762  datafiles/cutscenes/tests/dialogue_chain.json
        815  datafiles/cutscenes/tests/dialogue_control.json
-      1113  datafiles/cutscenes/tests/dialogue_prevent_skip.json
-       843  datafiles/cutscenes/tests/dialogue_skip_typing.json
+      1135  datafiles/cutscenes/tests/dialogue_prevent_skip.json
+       865  datafiles/cutscenes/tests/dialogue_skip_typing.json
        625  datafiles/cutscenes/tests/dialogue_speed.json
-      1540  datafiles/cutscenes/tests/dialogue_stay_open.json
+      1562  datafiles/cutscenes/tests/dialogue_stay_open.json
        648  datafiles/cutscenes/tests/emote.json
         60  datafiles/cutscenes/tests/empty_sequence.json
        594  datafiles/cutscenes/tests/fade_in.json
@@ -49,21 +55,27 @@
        804  datafiles/cutscenes/tests/guard_node_reached.json
        640  datafiles/cutscenes/tests/guard_timeout.json
        938  datafiles/cutscenes/tests/guard_wait_until_true.json
-       710  datafiles/cutscenes/tests/halt.json
+      2536  datafiles/cutscenes/tests/halt.json
+      1574  datafiles/cutscenes/tests/halt_replay.json
        299  datafiles/cutscenes/tests/invalid_target.json
        583  datafiles/cutscenes/tests/jump.json
        250  datafiles/cutscenes/tests/mark_node.json
        580  datafiles/cutscenes/tests/move_basic.json
-       661  datafiles/cutscenes/tests/move_collision.json
+       828  datafiles/cutscenes/tests/move_collision.json
        600  datafiles/cutscenes/tests/move_direct.json
        650  datafiles/cutscenes/tests/move_path.json
        730  datafiles/cutscenes/tests/move_rel_dir.json
        705  datafiles/cutscenes/tests/move_relative.json
+       633  datafiles/cutscenes/tests/move_to_target_offset.json
+      1350  datafiles/cutscenes/tests/move_to_target_offset_follow.json
        647  datafiles/cutscenes/tests/music_duck_unduck.json
+      1137  datafiles/cutscenes/tests/music_intro_layered.json
+       903  datafiles/cutscenes/tests/music_intro_loop.json
        508  datafiles/cutscenes/tests/music_pause_resume.json
        522  datafiles/cutscenes/tests/music_pitch.json
        418  datafiles/cutscenes/tests/music_volume.json
        836  datafiles/cutscenes/tests/parallel.json
+      1027  datafiles/cutscenes/tests/parallel_splice_abort.json
        396  datafiles/cutscenes/tests/partial_control.json
        532  datafiles/cutscenes/tests/play_boss_music.json
        517  datafiles/cutscenes/tests/play_music.json
@@ -76,6 +88,7 @@
        632  datafiles/cutscenes/tests/sequence.json
        492  datafiles/cutscenes/tests/set_animation_frame.json
        383  datafiles/cutscenes/tests/set_depth.json
+       913  datafiles/cutscenes/tests/set_depth_auto.json
        504  datafiles/cutscenes/tests/set_emotion.json
        559  datafiles/cutscenes/tests/set_facing.json
        372  datafiles/cutscenes/tests/set_flag.json
@@ -83,8 +96,10 @@
        300  datafiles/cutscenes/tests/set_plot.json
        400  datafiles/cutscenes/tests/set_position.json
        608  datafiles/cutscenes/tests/set_position_relative.json
+       843  datafiles/cutscenes/tests/set_position_to_target.json
        494  datafiles/cutscenes/tests/set_property.json
        566  datafiles/cutscenes/tests/set_visible.json
+       480  datafiles/cutscenes/tests/shake_nonblocking.json
        701  datafiles/cutscenes/tests/shake_object.json
        508  datafiles/cutscenes/tests/skippable_flag.json
        409  datafiles/cutscenes/tests/spawn_entity.json
@@ -92,6 +107,7 @@
        513  datafiles/cutscenes/tests/stop_music.json
        579  datafiles/cutscenes/tests/tween.json
        396  datafiles/cutscenes/tests/tween_camera.json
+      1031  datafiles/cutscenes/tests/wait_dialogue_cue.json
        572  datafiles/cutscenes/tests/wait_for_dialogue.json
       1166  datafiles/cutscenes/tests/wait_for_interact.json
        419  datafiles/cutscenes/tests/wait_typing.json

@@ -17,7 +17,7 @@ tags:
     - Внутренний тестовый фреймворк: `scr_test_*`, `scr_stress_tests`.
     - Макрос-файлы без функций (`currentENUMS`, конфиги библиотек).
 
-Всего функций: **414** в **127** файлах. Колонка «Док-страница» ведёт на тематический раздел; `—`: отдельной страницы нет.
+Всего функций: **453** в **127** файлах. Колонка «Док-страница» ведёт на тематический раздел; `—`: отдельной страницы нет.
 
 ## Системные скрипты (`scripts/scr_*`)
 
@@ -92,6 +92,13 @@ tags:
 | `__cutscene_parallel_pop` | `__cutscene_parallel_pop(_manager)` | Снимает верхнюю parallel-группу со стека. | [Action-классы](../cutscenes/action-classes.md) |
 | `__cutscene_parallel_splice` | `__cutscene_parallel_splice(_parallel, _branch_index, _actions)` | Вставляет действия в продолжение конкретной ветки parallel-группы. | [Action-классы](../cutscenes/action-classes.md) |
 | `__cutscene_parallel_request_abort` | `__cutscene_parallel_request_abort(_manager)` | Помечает ближайшую (внутреннюю) parallel-группу на прерывание. | [Action-классы](../cutscenes/action-classes.md) |
+| `__cutscene_scope_push` | `__cutscene_scope_push(_manager, _scope)` | Помещает область выполнения на стек (вершина = самая внутренняя). | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_scope_pop` | `__cutscene_scope_pop(_manager)` | Снимает верхнюю область выполнения со стека. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_scope_seq` | `__cutscene_scope_seq(_entry)` | Возвращает sequence-объект области: структуру с полями sub_actions/current_index, через которую идёт адресация меток и вставка продолжения. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_scope_top_seq` | `__cutscene_scope_top_seq(_manager)` | Sequence вершины стека областей или undefined. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_lane_search_array` | `__cutscene_lane_search_array(_parallel, _lane_index)` | Массив для поиска меток внутри ветки parallel-группы: sub_actions sequence-ветки или одноэлементный массив для одиночной ветки (само действие ветки может оказаться… | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_scope_search_array` | `__cutscene_scope_search_array(_entry)` | Массив верхнего уровня области для поиска меток. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_scope_splice` | `__cutscene_scope_splice(_entry, _actions)` | Вставляет действия в продолжение самой внутренней области стека. | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_resolve_targets` | `__cutscene_resolve_targets(_manager, _target)` | Резолвит цель в массив instance id (несколько актёров по ключу) | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_resolve_copy_source` | `__cutscene_resolve_copy_source(_manager, _copy_target)` | Нормализует copy_target до реального instance id, чтобы ActionActorCreate не вызывал instance_exists() на строке. | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_is_instant` | `__cutscene_is_instant(_manager)` | Возвращает флаг instant-режима менеджера | [Архитектура катсцен](../cutscenes/architecture.md) |
@@ -112,15 +119,23 @@ tags:
 | `__cutscene_ease_value` | `__cutscene_ease_value(_t, _easing)` | Вычисляет easing-коэффициент прогресса по имени кривой | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_runtime_get_value` | `__cutscene_runtime_get_value(_kind, _target, _property)` | Читает свойство цели runtime-эффекта (`instance`/`camera`) | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_runtime_set_value` | `__cutscene_runtime_set_value(_kind, _target, _property, _value)` | Пишет свойство цели runtime-эффекта (`instance`/`camera`) | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_actor_key_of` | `__cutscene_actor_key_of(_manager, _inst)` | Ищет ключ инстанса в actor_map менеджера; для obj_player возвращает зарезервированный "player". | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_snapshot_instance` | `__cutscene_snapshot_instance(_inst)` | Создаёт snapshot состояния инстанса (позиция, спрайт, трансформация). | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_create_snapshot` | `__cutscene_create_snapshot(_manager, _config)` | Создаёт полный snapshot состояния катсцены (актёры, камера, музыка, глобальные переменные). | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_cleanup_transients` | `__cutscene_cleanup_transients(_manager, _snapshot = undefined)` | Удаляет временные объекты, созданные после checkpoint (актеры, не существовавшие в snapshot). | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_apply_instance_snapshot` | `__cutscene_apply_instance_snapshot(_inst, _data, _with_move = true)` | Применяет к инстансу визуальные поля из snapshot-записи (x/y/sprite/image_*/depth/visible). | [Архитектура катсцен](../cutscenes/architecture.md) |
-| `__cutscene_restore_actor_states` | `__cutscene_restore_actor_states(_actor_map, _actors_snap)` | Восстанавливает состояния актёров actor_map из snapshot-секции actors. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_restore_actor_states` | `__cutscene_restore_actor_states(_manager, _actors_snap)` | Восстанавливает состояния актёров из snapshot-секции actors. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_respawn_from_snapshot` | `__cutscene_respawn_from_snapshot(_manager, _key, _data)` | Пересоздаёт актёра, уничтоженного после checkpoint: сначала через spec-рецепт (restore внешности через copy/sprite), иначе: по object_index, записанному в snapshot. | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_restore_camera_state` | `__cutscene_restore_camera_state(_cam_data)` | Возвращает view-позицию камеры и global.camera_x/y по snapshot-секции camera. | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_restore_music_state` | `__cutscene_restore_music_state(_music_data)` | Восстанавливает трек и громкость из snapshot-секции music и перезапускает сохранённый трек, если это валидный звуковой ассет. | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_restore_global_states` | `__cutscene_restore_global_states(_globals)` | Восстанавливает глобальные переменные из snapshot-секции globals с проверкой типов: при смене типа значение пропускается с warning. | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_restore_instance_states` | `__cutscene_restore_instance_states(_instances)` | Восстанавливает зарегистрированные в snapshot инстансы по имени объекта. move_-поля им не применяются: секция хранит только визуальное состояние. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_drain_deferred` | `__cutscene_drain_deferred(_manager)` | Останавливает background- и scheduled-действия менеджера с вызовом cleanup у уже запущенных: после отката они принадлежат «будущему» точки checkpoint и перезаписали бы… | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_restore_attachments` | `__cutscene_restore_attachments(_manager, _att_list)` | Откатывает реестр привязок: удаляет все записи владельца (и CP-, и post-CP: последних в откаченном мире быть не должно), затем пересоздаёт записи checkpoint по ключам… | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_restore_dialogue_state` | `__cutscene_restore_dialogue_state(_manager, _dialogue_active)` | Откатывает диалог: если на checkpoint окна не было, текущие textbox: пост-CP транзиенты, закрываем их и чистим dialogue_controller. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_restore_fade` | `__cutscene_restore_fade(_fade_snap)` | Возвращает singleton fade-эффект к состоянию checkpoint: без этого завершённый post-CP fade_out оставлял чёрный экран навсегда. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_restore_manager_state` | `__cutscene_restore_manager_state(_manager, _mgr_snap)` | Возвращает состояние диспетчера: reached_nodes, режим частичного управления и счётчик goto-возвратов: читаемые guard'ами и вводом состояния, а не транзиенты тика. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_apply_snapshot` | `__cutscene_apply_snapshot(_manager, _snapshot, _opt_cleanup, _opt_camera, _opt_music)` | Общий порядок восстановления мира из snapshot: единый для ActionRestoreState и debug-rollback: гашение отложенных действий и runtime-эффектов → транзиенты → актёры →… | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_tween_to` | `cutscene_runtime_tween_to(_target, _property, _to_value, _frames, _easing = __CUTSCENE_EASE_LINEAR, _from_value = undefined, _kind = __CUTSCENE_KIND_INSTANCE)` | Регистрирует runtime-твин свойства инстанса/камеры | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_fade_to` | `cutscene_runtime_fade_to(_alpha, _frames, _color = c_black)` | Управляет runtime fade-оверлеем (альфа, цвет) | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_resolve_emote_sprite` | `cutscene_runtime_resolve_emote_sprite(_sprite = undefined)` | Резолвит спрайт эмоции в asset-индекс: строка ищется по имени ресурса, real: проверяется sprite_exists; при undefined/неразрешённом входе подставляется fallback из… | [Архитектура катсцен](../cutscenes/architecture.md) |
@@ -128,10 +143,12 @@ tags:
 | `cutscene_runtime_play_sfx` | `cutscene_runtime_play_sfx(_sound_or_key, _volume = 1, _pitch = 1)` | Проигрывает SFX из катсцены через `scr_play_sfx` | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_set_visible` | `cutscene_runtime_set_visible(_target, _visible)` | Меняет `visible` цели из runtime-эффектов | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_flip_x` | `cutscene_runtime_flip_x(_target, _flipped)` | Отражает спрайт цели по горизонтали (`image_xscale`) | [Архитектура катсцен](../cutscenes/architecture.md) |
-| `cutscene_runtime_halt` | `cutscene_runtime_halt(_target)` | Останавливает движение цели из runtime-эффектов | [Архитектура катсцен](../cutscenes/architecture.md) |
-| `__cutscene_make_shake_entry` | `__cutscene_make_shake_entry(_kind, _target, _frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency)` | Собирает запись shake-эффекта: общий конструктор для object- и camera-вариантов (различаются только kind/target и проверкой цели). | [Архитектура катсцен](../cutscenes/architecture.md) |
-| `cutscene_runtime_shake_object` | `cutscene_runtime_shake_object(_target, _frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1)` | Регистрирует runtime-тряску объекта | [Архитектура катсцен](../cutscenes/architecture.md) |
-| `cutscene_runtime_shake_camera` | `cutscene_runtime_shake_camera(_frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1)` | Регистрирует runtime-тряску камеры | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_halt_skip_hit` | `__cutscene_halt_skip_hit(_skip, _key)` | Есть ли тип действия в skip-листе halt. _skip: массив канонических имён JSON-типов; любой другой тип входа трактуется как «не пропускать». | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_halt_gen_get` | `__cutscene_halt_gen_get(_inst, _key)` | Текущее «поколение» остановок для типа действия на актёре. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `cutscene_runtime_halt` | `cutscene_runtime_halt(_target, _skip = undefined)` | Останавливает движение цели из runtime-эффектов | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_make_shake_entry` | `__cutscene_make_shake_entry(_kind, _target, _frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0)` | Собирает запись shake-эффекта: общий конструктор для object- и camera-вариантов (различаются только kind/target и проверкой цели). | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `cutscene_runtime_shake_object` | `cutscene_runtime_shake_object(_target, _frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0)` | Регистрирует runtime-тряску объекта | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `cutscene_runtime_shake_camera` | `cutscene_runtime_shake_camera(_frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0)` | Регистрирует runtime-тряску камеры | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_spin_object` | `cutscene_runtime_spin_object(_target, _speed, _frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES)` | Регистрирует runtime-вращение объекта | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_jump_to` | `cutscene_runtime_jump_to(_target, _x, _y, _frames, _height = __CUTSCENE_JUMP_HEIGHT, _easing = __CUTSCENE_EASE_LINEAR)` | Регистрирует runtime-прыжок цели в точку | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_ensure_state` | `cutscene_runtime_ensure_state()` | Ленивая инициализация `global.__cutscene_runtime` | [Архитектура катсцен](../cutscenes/architecture.md) |
@@ -142,6 +159,13 @@ tags:
 | `cutscene_runtime_draw_gui` | `cutscene_runtime_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y)` | Рисует fade-оверлей катсцены в Draw GUI (вызывается из obj_globalManager/Draw_64). | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `ActionWait` | `ActionWait(frames) constructor` | Пауза очереди на N кадров | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionMarkNode` | `ActionMarkNode(_name) constructor` | Записывает имя достигнутой ноды (`last_reached_node` менеджера) | [Action-классы](../cutscenes/action-classes.md) |
+| `__cutscene_goto_find_mark` | `__cutscene_goto_find_mark(_arr, _name)` | Индекс mark_node с именем _name в массиве действий или -1. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_goto_reset_range` | `__cutscene_goto_reset_range(_arr, _lo, _hi, _manager)` | Снимает флаги завершённости с диапазона [lo..hi] в очереди, чтобы обратный прыжок переиграл эти действия. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_goto_back_budget` | `__cutscene_goto_back_budget(_manager)` | Учёт обратных переходов: легитимные схемы («вернуться к выбору») прыгают десятки раз, битая схема «goto → goto» — тысячи. Лимит того же порядка, что instant_guard_limit. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_goto_terminate_lane` | `__cutscene_goto_terminate_lane(_parallel, _lane_index)` | Завершает ветку parallel-группы: помечает sub_done и исчерпывает курсор её очереди: обычный тик сам доведёт cleanup текущего действия (срабатывает та же цепочка, что… | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_goto_unwind_scopes` | `__cutscene_goto_unwind_scopes(_stack, _stop_index)` | Завершает все области стека строго выше _stop_index (внутренняя: последней): исчерпывает курсоры seq/branch-очередей и абортирует пройденные parallel-группы целиком —… | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_goto_jump_seq` | `__cutscene_goto_jump_seq(_manager, _stack, _level, _seq, _found, _name)` | Переход к метке внутри области _level: закрывает области выше неё и сдвигает курсор её очереди. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_goto_cross_lane` | `__cutscene_goto_cross_lane(_manager, _stack, _level, _parallel, _target_lane, _found, _name)` | Переход из текущей ветки на метку другой ветки той же parallel-группы: своя ветка завершается (sub_done + закрытие всех её открытых областей: обычный тик доведёт… | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `ActionGoToNode` | `ActionGoToNode(_target_name) constructor` | Переход очереди к ноде, помеченной `ActionMarkNode` | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSequence` | `ActionSequence(actions_array) constructor` | Последовательное выполнение массива действий | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionFollowPath` | `ActionFollowPath(target_ref, points_array, speed, _use_collision = false, auto_facing = true) constructor` | Движение актёра по массиву точек `{x, y}` | [Action-классы](../cutscenes/action-classes.md) |
@@ -158,21 +182,25 @@ tags:
 | `ActionWaitForDialogue` | `ActionWaitForDialogue(dialogue_controller_ref = undefined) constructor` | Ожидание завершения реплики диалогового окна | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetDialogueSpeed` | `ActionSetDialogueSpeed(speed) constructor` | Устанавливает скорость печати текста в диалоговом окне. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionWaitTyping` | `ActionWaitTyping() constructor` | Ждет завершения печати текста в диалоговом окне. | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionWaitDialogueLine` | `ActionWaitDialogueLine(_cue, _phase = "start", _timeout_frames = 0) constructor` | Ждёт, пока в dialogue_cue_log контроллера появится {cue, phase} из yarn-метаданных `#cue:имя`. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionDialogueControl` | `ActionDialogueControl(prevent_skip, stay_open, auto_advance) constructor` | Устанавливает флаги управления поведением диалогового окна. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetPortraitNext` | `ActionSetPortraitNext(target, emotion) constructor` | Устанавливает эмоцию портрета для следующей реплики. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetPortraitNow` | `ActionSetPortraitNow(target, emotion) constructor` | Немедленно устанавливает эмоцию портрета в obj_face. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionClearDialogue` | `ActionClearDialogue() constructor` | Уничтожает активное диалоговое окно. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetProperty` | `ActionSetProperty(target_ref, _property_name, value, _target_kind = __CUTSCENE_KIND_INSTANCE) constructor` | Присвоение свойства инстанса или камеры | [Action-классы](../cutscenes/action-classes.md) |
-| `ActionSetDepth` | `ActionSetDepth(target_ref, depth_value) constructor` | Установка `depth` цели и перевод в manual-режим | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionSetDepth` | `ActionSetDepth(target_ref, depth_value, _mode = __CUTSCENE_DEPTH_MODE_MANUAL) constructor` | Установка `depth` цели и перевод в manual-режим | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionMoveRelative` | `ActionMoveRelative(_target, _dx, _dy, _speed_pf, _use_collision = false) constructor` | Cutscene action: двигает актёра от текущей позиции на offset (_dx, _dy). Target-координаты вычисляются в start(), чтобы учесть актуальную позицию. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetXY` | `ActionSetXY(target_ref, _x, _y) constructor` | Мгновенный телепорт цели в точку | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetPositionRelative` | `ActionSetPositionRelative(_target, _dx, _dy) constructor` | Cutscene action: мгновенно сдвигает актёра на (_dx, _dy) от текущей позиции. | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionMoveToTargetOffset` | `ActionMoveToTargetOffset(_target, _reference, _offset_x, _offset_y, _speed_pf, _use_collision = false, _follow = false, _timeout_frames = 0) constructor` | Cutscene action: двигает актёра к точке reference + (offset_x, offset_y). | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionSetPositionToTarget` | `ActionSetPositionToTarget(_target, _reference, _offset_x = 0, _offset_y = 0, _copy_facing = false) constructor` | Cutscene action: телепортирует актёра в reference + (offset_x, offset_y). copy_facing копирует image_xscale референса (знак: направление взгляда). | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetInstantMode` | `ActionSetInstantMode(enabled = true) constructor` | Включает instant-режим: действия выполняются за один кадр | [Action-классы](../cutscenes/action-classes.md) |
-| `ActionHalt` | `ActionHalt(target_ref) constructor` | Остановка текущего движения цели | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionHalt` | `ActionHalt(target_ref, _delay_frames = 0, _skip = undefined) constructor` | Остановка текущего движения цели | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionBackground` | `ActionBackground(inner_action) constructor` | Обёртка «запустить и не ждать»: на старте переносит внутреннее действие в manager.background_actions, где оно тикает независимо от основной очереди. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionFlip` | `ActionFlip(target_ref, flipped) constructor` | Переворачивает спрайт актора по горизонтали через image_xscale. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSpin` | `ActionSpin(target_ref, speed, frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES) constructor` | Вращение цели (`image_angle`) | [Action-классы](../cutscenes/action-classes.md) |
-| `ActionShakeBase` | `ActionShakeBase(_frames, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1) constructor` | Базовый класс для shake эффектов. Содержит общую логику для ActionShakeObject и ActionCameraShake. | [Action-классы](../cutscenes/action-classes.md) |
-| `ActionShakeObject` | `ActionShakeObject(target_ref, frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1) constructor` | Тряска объекта (runtime-эффект) | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionShakeBase` | `ActionShakeBase(_frames, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) constructor` | Базовый класс для shake эффектов. Содержит общую логику для ActionShakeObject и ActionCameraShake. | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionShakeObject` | `ActionShakeObject(target_ref, frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) constructor` | Тряска объекта (runtime-эффект) | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionPlaySFX` | `ActionPlaySFX(_sound_or_key, _volume = 1, _pitch = 1) constructor` | Проигрывание звука | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionEmote` | `ActionEmote(target_ref, _sprite = undefined, _duration = __CUTSCENE_EMOTE_DURATION, _offset_x = 0, _offset_y = __CUTSCENE_EMOTE_OFFSET_Y, _scale = 1, _wait_for_finish = false) constructor` | Эмоция (попап) над актёром | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetEmotion` | `ActionSetEmotion(target_ref, emotion = "default", apply_to_sprite = true, apply_to_portrait = true) constructor` | Команда катсцены для установки emotional state актёру. | [Action-классы](../cutscenes/action-classes.md) |
@@ -182,13 +210,14 @@ tags:
 | `ActionTween` | `ActionTween(target_ref, _property_name, to_value, frames, easing = __CUTSCENE_EASE_LINEAR, from_value = undefined, _target_kind = __CUTSCENE_KIND_INSTANCE) constructor` | Твин свойства цели к значению за N кадров | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionLerp` | `ActionLerp(target_ref, _property_name, to_value, factor = 0.1, threshold = 0.5, _target_kind = __CUTSCENE_KIND_INSTANCE) constructor` | Пошаговое линейное приближение (lerp) свойства объекта или камеры к целевому значению. Использует реальный коэффициент factor (0..1) на каждый шаг. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionJump` | `ActionJump(target_ref, _x, _y, frames, height = __CUTSCENE_JUMP_HEIGHT, easing = __CUTSCENE_EASE_LINEAR) constructor` | Прыжок цели в точку по параболе | [Action-классы](../cutscenes/action-classes.md) |
-| `ActionCameraShake` | `ActionCameraShake(frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1) constructor` | Тряска камеры (runtime-эффект) | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionCameraShake` | `ActionCameraShake(frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) constructor` | Тряска камеры (runtime-эффект) | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionGroup` | `ActionGroup(_targets, _context, _generator_fn) constructor` | Создаёт параллельное действие по генератору для каждой цели. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionParallel` | `ActionParallel(actions_array) constructor` | Параллельное выполнение веток действий | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionScheduleAction` | `ActionScheduleAction(delay_seconds, inner_action, blocking, tag) constructor` | Запуск вложенного действия с задержкой (schedule) | [Action-классы](../cutscenes/action-classes.md) |
 | `__cutscene_update_attachments` | `__cutscene_update_attachments()` | Обновляет привязанных к родителям актёров (attachments) | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `ActionAttachToTarget` | `ActionAttachToTarget(target_ref, parent_ref, _offset_x, _offset_y, follow_facing, follow_scale, follow_depth, duration_seconds, detach_on_cutscene_end) constructor` | Привязка актёра к родителю со смещением | [Action-классы](../cutscenes/action-classes.md) |
-| `ActionDetach` | `ActionDetach(target_ref, destroy_after_detach) constructor` | Отвязывает актёра от родителя и опционально уничтожает его. | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionDetach` | `ActionDetach(target_ref, destroy_after_detach, keep_world_position = true) constructor` | Отвязывает актёра от родителя и опционально уничтожает его. | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionBranchScope` | `ActionBranchScope(arm_actions) constructor` | — | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionBranch` | `ActionBranch(condition_func, true_actions, false_actions) constructor` | Ветвление очереди по функции-условию | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionBranchFlag` | `ActionBranchFlag(flag_key, operator, expected_val, true_actions, false_actions) constructor` | Ветвление катсцены на основе значения в global.flag[flag_key]. | [Action-классы](../cutscenes/action-classes.md) |
 | `__cutscene_resolve_state_value` | `__cutscene_resolve_state_value(var_path)` | Разрешает значение переменной состояния мира по имени или dot-пути. | [Архитектура катсцен](../cutscenes/architecture.md) |
@@ -268,7 +297,7 @@ tags:
 | --- | --- | --- | --- |
 | `emote_show` | `emote_show(_target, _sprite = undefined, _duration = 60, _offset_x = 0, _offset_y = -24, _scale = 1)` | Показывает всплывающую эмоцию (попап) над головой персонажа. | [Диалоги](../systems/dialogue.md) |
 | `emote_hide_all_for` | `emote_hide_all_for(_target)` | Скрывает все эмоции цели: тело зачищено (DELETE_CANDIDATE) | [Диалоги](../systems/dialogue.md) |
-| `emote_hide_all` | `emote_hide_all()` | Скрывает все эмоции: тело зачищено (DELETE_CANDIDATE) | [Диалоги](../systems/dialogue.md) |
+| `emote_hide_all` | `emote_hide_all()` | Скрывает все эмоции (тело зачищено, живой вызов в scr_cutscene_classes.gml: баг RT-01/E2B-01) | [Диалоги](../systems/dialogue.md) |
 | `__emote_system_ready` | `__emote_system_ready()` | Проверяет, что глобальная система эмоций уже создана в obj_Init. | [Диалоги](../systems/dialogue.md) |
 | `__emote_sprite_speed_per_frame` | `__emote_sprite_speed_per_frame(_spr)` | Переводит авторскую скорость анимации спрайта в кадры за один кадр игры. | [Диалоги](../systems/dialogue.md) |
 | `emote_resolve_sprite` | `emote_resolve_sprite(_sprite)` | Превращает входные данные (строку или индекс) в валидный индекс спрайта. | [Диалоги](../systems/dialogue.md) |
@@ -312,7 +341,8 @@ tags:
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
 | `__debug_jump_room` | `__debug_jump_room(_direction)` | Debug-прыжок по игровым комнатам с безопасным спавном (F5 назад, F6 вперёд). | [Отладка и тесты](../systems/debug-and-testing.md) |
-| `scr_global_debug_hotkeys` | `scr_global_debug_hotkeys()` | Обрабатывает функциональные клавиши дебага (F1-F7, F9). | [Отладка и тесты](../systems/debug-and-testing.md) |
+| `scr_game_restart` | `scr_game_restart()` | Безопасный и полный перезапуск игры. Очищает персистентные сущности, сбрасывает звук, диалоги Chatterbox и флаг инициализации перед game_restart(). | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_global_debug_hotkeys` | `scr_global_debug_hotkeys()` | Обрабатывает функциональные клавиши дебага (F1-F7, F9-F11). | [Отладка и тесты](../systems/debug-and-testing.md) |
 
 ### `scripts/scr_global_handle_dev_spawn/`
 
@@ -375,8 +405,12 @@ tags:
 | `scr_input__keys_for_action` | `scr_input__keys_for_action(action)` | Возвращает массив клавиш, назначенных на указанное действие (например, "jump" -> [vk_space, ord("Z")]). | [Ввод](../systems/input.md) |
 | `scr_input_actions_list` | `scr_input_actions_list()` | Единый список переназначаемых действий ввода. | [Ввод](../systems/input.md) |
 | `scr_input_normalize_key` | `scr_input_normalize_key(code)` | Приводит сохранённый код клавиши к допустимому vk-значению | [Ввод](../systems/input.md) |
+| `scr_input__is_ui_caller` | `scr_input__is_ui_caller()` | true, если вызывающий объект: UI (читает реальный ввод даже во время катсцены). | [Ввод](../systems/input.md) |
+| `scr_input__hard_alias_code` | `scr_input__hard_alias_code(_action)` | Жёсткий клавиатурный дублёр действия: непереназначаемый и не являющийся целью бинда (Enter (confirm, Esc) back). Дополняет бинды из input_map, а не заменяет их. | [Ввод](../systems/input.md) |
+| `scr_input__ui_arrow_code` | `scr_input__ui_arrow_code(_action)` | Стрелочный алиас направления: работает только для UI-вызывающих (меню), чтобы в меню действовали и стрелки, и выбранные бинды. | [Ввод](../systems/input.md) |
 | `scr_input__is_cutscene_blocked_here` | `scr_input__is_cutscene_blocked_here(_action = "")` | Проверяет, должен ли ввод быть заблокирован из-за активной катсцены. | [Ввод](../systems/input.md) |
 | `scr_input__partial_control_allows` | `scr_input__partial_control_allows(_mgr, _action)` | Проверяет, разрешено ли действие ввода в WHITELIST-режиме partial_control. | [Частичный контроль](../cutscenes/partial-control.md) |
+| `scr_gamepad_init` | `scr_gamepad_init()` | Инициализирует обнаруженные геймпады: выставляет deadzone и регистрирует SDL-маппинги. | [Обзор архитектуры](../architecture/overview.md) |
 | `scr_input_gamepad_update` | `scr_input_gamepad_update()` | Обновляет состояние осей стиков геймпада раз за кадр (вызывается из obj_globalManager/Step_0). | [Ввод](../systems/input.md) |
 | `scr_input__gamepad_down` | `scr_input__gamepad_down(action)` | Проверяет ввод с геймпада (удержание кнопки или отклонение стика). | [Ввод](../systems/input.md) |
 | `scr_input__gamepad_pressed` | `scr_input__gamepad_pressed(action)` | Проверяет одиночное нажатие кнопки геймпада или отклонение стика. | [Ввод](../systems/input.md) |
@@ -612,7 +646,7 @@ tags:
 
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
-| `scr_settings_step_rebind` | `scr_settings_step_rebind(actions)` | Обработка режима переназначения клавиш. | [UI и меню](../systems/ui-and-menus.md) |
+| `scr_settings_step_rebind` | `scr_settings_step_rebind(actions)` | Обработка режима переназначения клавиш (слот 1: клавиатура, слот 2: геймпад). | [UI и меню](../systems/ui-and-menus.md) |
 
 ### `scripts/scr_settings_step_root/`
 
@@ -932,6 +966,11 @@ tags:
 | `__cutscene_json_get_seconds` | `__cutscene_json_get_seconds(_map, _default = 0)` | Берёт длительность в секундах из struct | [JSON-экшены](../cutscenes/json-actions.md) |
 | `__cutscene_json_points_to_array` | `__cutscene_json_points_to_array(_data)` | Преобразует массив точек из JSON в массив {x,y}-struct | [JSON-экшены](../cutscenes/json-actions.md) |
 | `__cutscene_json_seconds_to_frames` | `__cutscene_json_seconds_to_frames(_seconds, _fps)` | Конвертирует секунды в кадры | [JSON-экшены](../cutscenes/json-actions.md) |
+| `__cutscene_json_has_subsequent_halt` | `__cutscene_json_has_subsequent_halt(_actions, _start_index, _target)` | Проверяет, следует ли за действием _start_index команда halt для того же актёра: непосредственно или через любое число промежуточных wait. | [JSON-экшены](../cutscenes/json-actions.md) |
+| `__cutscene_json_is_haltable_type` | `__cutscene_json_is_haltable_type(_type)` | Тип действия, которое halt реально умеет прерывать (см. | [JSON-экшены](../cutscenes/json-actions.md) |
+| `__cutscene_json_scan_halt_ctx` | `__cutscene_json_scan_halt_ctx(_seq, _nested, _stats)` | Помечает blocking:false останавливаемые действия, за которыми в той же последовательности (с учётом промежуточных wait) идёт halt той же цели. | [JSON-экшены](../cutscenes/json-actions.md) |
+| `__cutscene_json_field_is_action_seq` | `__cutscene_json_field_is_action_seq(_name, _arr)` | Поле-массив (это последовательность действий, а не массив данных? Известные контейнеры схемы) по имени ("actions" у parallel и repeat/while,… | [JSON-экшены](../cutscenes/json-actions.md) |
+| `__cutscene_json_scan_halt_fields` | `__cutscene_json_scan_halt_fields(_entry, _stats)` | Спускается в поля JSON-действия: массивы-последовательности: как вложенные контексты (whitelist по схеме + эвристика "элементы выглядят как действия"), одиночные struct… | [JSON-экшены](../cutscenes/json-actions.md) |
 
 ### `scripts/cutscene_move/`
 

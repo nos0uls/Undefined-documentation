@@ -132,7 +132,7 @@ events:     7
 file:       objects/obj_cutsceneTest/obj_cutsceneTest.yy
 parent:     -
 spriteId:   spr_save
-persistent: False
+persistent: True
 events:     4
   - Create (eventType=0, eventNum=0)
   - Step (eventType=3, eventNum=0)

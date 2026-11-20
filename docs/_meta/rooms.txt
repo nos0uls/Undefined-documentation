@@ -123,7 +123,7 @@ instances total: 9
 file:  rooms/rm_road_curve/rm_road_curve.yy
 size:  500 x 340 (roomSettings.Width x .Height)
 layers: 8
-  - collis [GMRInstanceLayer, depth=-3200] — instances: 4
+  - collis [GMRInstanceLayer, depth=-500] — instances: 4
   - depth [GMRInstanceLayer, depth=-400] — instances: 7
   - Instances_1 [GMRInstanceLayer, depth=-300] — instances: 4
   - tree [GMRInstanceLayer, depth=-200] — instances: 24
