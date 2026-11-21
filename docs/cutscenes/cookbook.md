@@ -16,6 +16,11 @@ tags:
 
 Готовые JSON-сцены для `datafiles/cutscenes/`. Все поля проверены по фабрике `cutscene_action_factory` и тестовым файлам `datafiles/cutscenes/tests/`; полный список типов и полей см. в [JSON-действиях](json-actions.md). Время везде задаётся в секундах (конвертация по `settings.fps`, дефолт `60`).
 
+!!! abstract "Кратко"
+    - Восемь готовых шаблонов: спавн, диалог, parallel, branch_flag, partial control, переход комнаты, затемнение+музыка, attach.
+    - Все примеры — валидный JSON для `datafiles/cutscenes/`, время в секундах.
+    - Подводный камень: раздел Troubleshooting в конце — типовые ошибки полей и типов.
+
 ## Спавн актёра и движение
 
 `actor_create` регистрирует инстанс в `actor_map` под ключом `key`, дальше ключ адресует его во всех `target`. `actor_sprite` со sprite-ассетом ставит спрайт на дефолтный `obj_actor`; с object-ассетом (`"obj_dummy"`) спавнится сам объект.
@@ -96,7 +101,10 @@ tags:
 { "type": "dialogue", "file": "testDialogue.yarn", "node": "Cutscene-Bridge-Demo" }
 ```
 
-Пустой `allowed_actions` пропускает только `confirm`; `whitelist` фильтрует, с какими объектами можно взаимодействовать. Цель `wait_for_interact` обязана быть объектом, реально обрабатывающим взаимодействие (вызывает `scr_interaction`: наследники `par_interactable` вроде NPC/`obj_bench`, или `obj_save`): очередь `global.__interacted_targets` пишут только они. Голый `obj_actor` (`guard` из первого рецепта) интеракцию не регистрирует, поэтому ожидание сработает только по `timeout`. Механика режимов и софтлоки: [Частичный контроль](partial-control.md); поля `partial_control` и `wait_for_interact` описаны в [json-actions.md](json-actions.md).
+Помните о двух ограничениях связки:
+
+- Пустой `allowed_actions` оставляет только `confirm`; `whitelist` фильтрует интерактивные объекты через `scr_interaction`.
+- Цель `wait_for_interact` обязана вызывать `scr_interaction` (наследники `par_interactable` или `obj_save`), иначе очередь `__interacted_targets` не пополнится (голый `obj_actor` сработает только по `timeout`). Подробнее: [Частичный контроль](partial-control.md), [json-actions.md](json-actions.md).
 
 ## Переход комнаты внутри катсцены
 
@@ -160,10 +168,10 @@ tags:
     Слоя `"Instances"` в комнате может не быть: `scr_layer_ensure_instances()` создаёт его на depth `0`; им пользуются `cutscene_load_json` (менеджер) и `ActionDialogue` (текстбокс). Сами актёры спавнятся через `instance_create_depth` и слоя не требуют. Ручные `instance_create_layer` на `"Instances"` в комнатах без слоя делайте через тот же хелпер.
 
 !!! warning "Камера не едет / стоит"
-    Пока играет катсцена, follow-камера игрока выключена (`global.cutscene_camera_override`), поэтому без camera-действия вид застывает на стартовой позиции. У `camera_pan` поля `x`/`y`: абсолютная позиция **верхнего левого угла** вида; `camera_pan_obj` (`target`) и `camera_center` (`x`/`y`) центрируют вид на цели/точке. В `camera_pan_speed` `x`/`y`: скорости px/кадр, а `speed`/`speed_px_sec` игнорируются. `camera_track` без `seconds` завершается почти мгновенно (таймер ~1 кадр), поэтому для долгого слежения берите `camera_track_until_stop`.
+    При активной катсцене follow-камера игрока выключена (`global.cutscene_camera_override`). У `camera_pan` координаты задают левый верхний угол вида; `camera_pan_obj` и `camera_center` центрируются на цели; у `camera_pan_speed` поля `x`/`y` — скорость px/кадр; `camera_track` без `seconds` длится 1 кадр (берите `camera_track_until_stop`).
 
 !!! warning "Актёр не дошёл"
-    `move` с `collision: true` у актёра на `obj_actor` при препятствии ставит `move_blocked` и warning `движение остановлено коллизией`, то есть действие завершается «не у цели». `follow_path` идёт другим драйвером: зависание снимает stall-таймаут (~60 кадров) с warning `move stalled by collision`, точка считается недостижимой, а `move_blocked` не пишется. Проверяйте маршрут или выключайте `collision` для сценовых перемещений.
+    `move` с `collision: true` (`obj_actor`) ставит `move_blocked = true` и warning `движение остановлено коллизией`, завершая шаг не у цели. `follow_path` при застревании срабатывает по stall-таймауту (~60 кадров, `move stalled by collision`) без установки `move_blocked`.
 
 !!! danger "Софтлок ожидания"
     `wait_for_interact` с `timeout: 0` под `partial_control` без `confirm`/`interact` в `allowed_actions` вешает очередь навсегда: ввод глушится, очередь взаимодействий не пополняется. Указывайте `timeout` или разрешайте `interact`. Подробно: [Частичный контроль](partial-control.md).

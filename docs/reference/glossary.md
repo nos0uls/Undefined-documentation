@@ -9,11 +9,16 @@ tags:
 
 Термины Undefinedtale-888 в том виде, в каком они встречаются в коде: имена объектов, глобалов, форматов и механик. Каждая статья ссылается на страницу с подробным описанием.
 
+!!! abstract "Кратко"
+    - Алфавитный словарь терминов: объекты, глобалы, форматы файлов, механики.
+    - Каждая статья — краткое определение + ссылка на основную страницу.
+    - Подводный камень: имя скрипта ≠ имени функции внутри (`interactionWithNPCsOrObjects.gml` → `scr_interaction`).
+
 ## Архитектура и комнаты
 
 ### Persistent-объект
 
-Объект с `"persistent": true` в `.yy`: инстанс не уничтожается при `room_goto` и переживает смену комнат. Persistent в проекте: `obj_Init`, `obj_globalManager`, `obj_changingRoomsController`, `obj_cutsceneManager`, `obj_music_ctrl`, `obj_player`, `obj_pointMarker`, `o_SharedTweener`, `screenshot`.
+Объект с `"persistent": true` в `.yy`: инстанс не уничтожается при `room_goto` и переживает смену комнат. Persistent в проекте (10 объектов): `obj_Init`, `obj_globalManager`, `obj_changingRoomsController`, `obj_cutsceneManager`, `obj_cutsceneTest`, `obj_music_ctrl`, `obj_player`, `obj_pointMarker`, `o_SharedTweener`, `screenshot`.
 
 Подробнее: [Архитектура — persistent-объекты](../architecture/overview.md#persistent)
 

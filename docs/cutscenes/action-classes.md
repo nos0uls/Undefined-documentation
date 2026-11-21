@@ -9,7 +9,16 @@ tags:
 
 # Классы действий катсцен (Action*)
 
-Все действия катсцены — struct-классы по паттерну Command, наследники `CutsceneAction`. Большинство классов объявлено в `scripts/scr_cutscene_classes/scr_cutscene_classes.gml`; музыкальные действия (`ActionMusic*`) живут в `scripts/scr_cutscene_music/scr_cutscene_music.gml`. JSON-экшены из `datafiles/cutscenes/*.json` фабрика `cutscene_action_factory` конструирует через `new Action*(...)` (соответствие типов см. в [JSON-экшенах](json-actions.md)).
+Все действия катсцены — struct-классы по паттерну Command, наследники `CutsceneAction`:
+
+- Основные классы объявлены в `scripts/scr_cutscene_classes/scr_cutscene_classes.gml`;
+- Музыкальные классы (`ActionMusic*`) живут в `scripts/scr_cutscene_music/scr_cutscene_music.gml`;
+- JSON-экшены из `datafiles/cutscenes/*.json` собирает фабрика `cutscene_action_factory` через `new Action*(...)` ([JSON-экшены](json-actions.md)).
+
+!!! abstract "Кратко"
+    - Контракт `CutsceneAction`: `start` (один раз) → `update` (до `true`) → `cleanup` (один раз); опциональный `reset`.
+    - ~80 классов: движение, камера, диалог, эффекты, музыка (`ActionMusic*` всегда мгновенные).
+    - Подводный камень: при `instant_mode` действия обязаны завершаться телепортом/no-op — иначе гард 1024 действий за кадр.
 
 ## Контракт `CutsceneAction`
 
@@ -33,6 +42,23 @@ function CutsceneAction() constructor {
 | `update(manager)` | `function` → `bool` | Вызывается каждый кадр; `true`: действие завершено. Отдельного метода `is_done` нет: готовность — это возвращаемое значение `update`. |
 | `cleanup(manager)` | `function` | Вызывается один раз после завершения или при прерывании. Действия с runtime-эффектами обязаны гасить свои записи (`tween_ref.active = false` и т.п.). |
 | `reset(manager)` | `function` (опционально) | Точка расширения: вызывается `ActionGoToNode` при обратном переходе поверх сброса `started`/`__cleanup_done`/`timer`/`elapsed`, если метод реализован. |
+
+```mermaid
+sequenceDiagram
+    participant M as obj_cutsceneManager
+    participant Q as action_queue[i]
+    participant RT as cutscene_runtime
+    M->>Q: update() → started==false?
+    M->>Q: start(manager): резолв target, спавн эффектов
+    loop каждый кадр
+        M->>Q: update(manager) → bool
+        Q-->>RT: тики tween/fade/jump/spin/shake (owner_id)
+    end
+    Q-->>M: update → true
+    M->>Q: cleanup(manager): гасить эффекты
+    M->>M: current_action_index++
+    Note over M: __cutscene_finished? — реентерабельный выход
+```
 
 Правила, которые выдерживают все наследники:
 
@@ -121,7 +147,11 @@ function CutsceneAction() constructor {
 
 ### Музыкальные классы (`scr_cutscene_music.gml`)
 
-Все музыкальные действия мгновенные: `start` дёргает глобальную функцию движка через `__cutscene_music_call(name, args)` (безопасный вызов `global.<name>` с развёртыванием массива аргументов (`method_call`/`script_execute_ext`) и warning при отсутствии функции). `update` всегда `true`, `cleanup` не определён. Блокировки очереди нет: фейды идут в `obj_music_ctrl` независимо. Там же живут shorthand-обёртки `cutscene_music_pitch`, `cutscene_music_pause` и `cutscene_music_resume`, возвращающие готовые действия для билдера/фабрики.
+Все музыкальные действия мгновенные:
+
+- `start` вызывает глобальную функцию движка через `__cutscene_music_call(name, args)` (безопасный вызов `global.<name>` с разворачиванием массива аргументов и warning при отсутствии функции);
+- `update` всегда `true`, `cleanup` не определён: фейды идут в `obj_music_ctrl` без блокировки очереди;
+- shorthand-обёртки `cutscene_music_pitch`, `cutscene_music_pause` и `cutscene_music_resume` возвращают готовые действия для билдера и фабрики.
 
 | Класс | `action_type` | Вызов в `start` |
 |-------|---------------|-----------------|
@@ -138,6 +168,9 @@ function CutsceneAction() constructor {
 | `ActionMusicSetIntensity(intensity, fade_sec = 1.0)` | `"MusicSetIntensity"` | `set_music_layer_intensity(intensity, fade)` |
 | `ActionMusicIntroLayered(intro, calm, battle, fade, start_intensity)` | `"MusicIntroLayered"` | `play_music_intro_layered(...)` |
 | `ActionMusicPhaseSequence(phases, fade_sec)` | `"MusicPhaseSequence"` | `play_music_phase_sequence(phases, fade)`; фазы: struct `{intro, calm, battle, intensity, fade}` |
+| `ActionRestorePreviousMusic(resume_mode, fade_sec)` | `"RestorePreviousMusic"` | снимает верх `music_restore_stack`, `play_music_immediate`/`play_music_fade`; `from_position` → `audio_sound_set_track_position` |
+| `ActionMarkBeat(beat_name)` | `"MarkBeat"` | пишет имя в `manager.beat_log` (сброс при старте катсцены) |
+| `ActionWaitBeat(beat_name, timeout_frames)` | `"WaitBeat"` | ждёт beat в `beat_log`; таймаут → warning, instant → сразу |
 
 ## Хелперы уровня файла
 
@@ -232,12 +265,17 @@ function CutsceneAction() constructor {
 
 ### `ActionWaitDialogueLine`
 
-Каждый кадр ищет `{cue, phase}` в `dialogue_cue_log` контроллера диалога (`__cutscene_find_dialogue_ctrl` — менеджерский контроллер или активный `textboxTest_scribble`). `textboxTest_scribble` пишет журнал по метаданным `#cue:имя`: `start` — в `apply_current_dialogue_state()` при показе строки (dedup по content index), `end` — перед `ChatterboxContinue`/`ChatterboxSelect` и при остановке/закрытии диалога; журнал сбрасывается при старте нового диалога. Уже записанная метка завершает действие сразу. `timeout_frames` 0 — без лимита; по таймауту warning и завершение. Без контроллера ждёт — таймаут при этом отсчитывается. В instant/skip — мгновенное завершение.
+Каждый кадр ищет `{cue, phase}` в `dialogue_cue_log` контроллера (`__cutscene_find_dialogue_ctrl` — менеджерский контроллер или активный `textboxTest_scribble`):
+
+- `textboxTest_scribble` пишет журнал по метаданным `#cue:имя`: `start` при показе строки (`apply_current_dialogue_state`), `end` перед `Continue`/`Select` и при закрытии; журнал очищается на старте диалога;
+- уже записанная метка завершает действие сразу; `timeout_frames = 0` ждёт без лимита (иначе warning); без контроллера таймаут всё равно тикает; в instant/skip завершается сразу.
 
 ### `ActionMarkNode` и `ActionGoToNode`
 
-- `ActionMarkNode` — служебная метка: `start` вызывает `manager.mark_node_reached(node_name)` (менеджер пишет имя в `reached_nodes` с лимитом `reached_nodes_limit = 50`; повтор подряд игнорируется). При отсутствии метода у менеджера пишется warning. Метки читаются `ActionGoToNode` и `ActionGuardGlobal` (`stop_when = "node_reached"`).
-- `ActionGoToNode` — переход курсора очереди, а не прыжок актёра. `start` ищет в `manager.action_queue` действие с `action_type == "MarkNode"` и `node_name == target_name`, и только в основной очереди (метки внутри `parallel`/`sequence` недостижимы: warning, переход пропущен). Самопрыжок (метка == текущий индекс): warning, no-op. Прыжок назад: инкремент `manager.__goto_back_jumps`, при превышении 1024: warning и отмена (защита от бесконечных циклов `goto → goto`); действиям диапазона `[метка..текущий]` сбрасываются `started`, `__cleanup_done`, числовые `timer`/`elapsed`, и вызывается `reset(manager)`, если реализован. Индекс ставится в `метка - 1`, поскольку диспетчер после `cleanup` инкрементирует до метки.
+- **`ActionMarkNode`**: вызывает `manager.mark_node_reached(node_name)` (`reached_nodes` до 50 записей, повтор подряд игнорируется); читается в `ActionGoToNode` и `ActionGuardGlobal` (`stop_when = "node_reached"`).
+- **`ActionGoToNode`**: переносит курсор в основной `manager.action_queue` на `MarkNode` с `node_name == target_name` (метки внутри `parallel`/`sequence` недостижимы — warning):
+  - самопрыжок даёт warning/no-op; обратный прыжок инкрементит `__goto_back_jumps` (свыше 1024 — отмена с warning);
+  - действиям `[метка..текущий]` сбрасываются `started`, `__cleanup_done`, `timer`/`elapsed` и вызывается `reset(manager)`; индекс ставится на `метка - 1`.
 
 ### `ActionBranchFlag`
 
@@ -265,7 +303,10 @@ function CutsceneAction() constructor {
 
 ### `ActionLerp`
 
-Покадровое приближение свойства без runtime-твина: `lerp_factor` зажат в `[0.001, 1]` (нечисловой → `0.1`), `snap_threshold` имеет минимум `0.01` (нечисловой → `0.5`). `update` читает текущее значение через `__cutscene_runtime_get_value` (нечисловое → завершение), пишет `lerp(cur, end, factor)`; при `|next - end| <= snap_threshold`: точная запись `end_value` и `true`. Поддерживает `target_kind = "camera"` (тогда `target` не резолвится, работа идёт с `view_camera[0]`); при instant-режиме: одноразовая запись цели в `start`.
+Покадровое приближение свойства без runtime-твина:
+
+- `lerp_factor` зажат в `[0.001, 1]` (нечисловой → `0.1`), `snap_threshold >= 0.01` (нечисловой → `0.5`);
+- `update` читает значение через `__cutscene_runtime_get_value`, пишет `lerp(cur, end, factor)` и на `|next - end| <= threshold` ставит точный `end_value`; поддерживает `target_kind = "camera"` и `instant_mode`.
 
 ### `ActionPartialControl`
 
@@ -277,7 +318,10 @@ function CutsceneAction() constructor {
 | `1` | `WHITELIST` | Взаимодействие только с объектами из `whitelist` (проверяет `scr_interaction`, каждая запись резолвится через `manager.resolve_target`); ввод фильтруется по `allowed_actions` |
 | `2` | `FREE` | Полная свобода: движение и любое взаимодействие, катсцена идёт в фоне |
 
-Фильтр ввода (`scr_input__partial_control_allows` в `scr_inputApi.gml`): записи `allowed_actions` сравниваются с именами действий `input_map`; алиасы-группы `"move"` (покрывает `up`/`down`/`left`/`right`/`run`) и `"interact"` (покрывает `confirm`) разворачиваются. Пустой `allowed_actions` — legacy-дефолт: пропускается только `confirm`, без него `wait_for_interact` никогда бы не срабатывал. Мусорный `control_type` вне `0/1/2`: однократный warning и трактовка как «заблокировано».
+Фильтр ввода (`scr_input__partial_control_allows` в `scr_inputApi.gml`):
+
+- `allowed_actions` сопоставляются с именами `input_map`, раскрывая алиасы `"move"` (`up`/`down`/`left`/`right`/`run`) и `"interact"` (`confirm`);
+- пустой `allowed_actions` оставляет только `confirm` (нужно для `wait_for_interact`); мусорный `control_type` вне `0/1/2` трактуется как блокировка с warning.
 
 ### `ActionRoomChange`
 
@@ -300,19 +344,23 @@ function CutsceneAction() constructor {
 
 ### Контейнеры: `ActionSequence`, `ActionParallel`, `ActionGroup`, `ActionScheduleAction`
 
-- `ActionSequence` — последовательность под-действий как одно действие. В обычном режиме за кадр завершает одно под-действие и стартует следующее; в instant-режиме крутит цепочку до конца с бюджетом `__CUTSCENE_INSTANT_GUARD_LIMIT = 1024` на кадр (остаток дорабатывает на следующем тике, warning в лог). Перед прогоном сбрасывает `started` у всех под-действий (переиспользование через `insert_actions`). `cleanup` вызывает `cleanup` только текущего действия.
-- `ActionParallel` — параллельные ветки: каждая тикается до `true`, `sub_done[i]` защищает завершённую ветку от повторного update, `sub_cleaned[i]` защищает от двойного cleanup (ветки чистятся сразу при завершении, не в конце группы). `__active_branch` показывает индекс тикающей ветки, по нему `manager.insert_actions` через `__cutscene_parallel_splice` вставляет продолжение внутрь ветки (sequence-ветка: за текущим действием, одиночная оборачивается в `ActionSequence`). `__cutscene_parallel_request_abort` ставит `__abort_requested`: группа досрочно чистит оставшиеся ветки и возвращает `true`. `cleanup` идемпотентен (`__cleaned`).
-- `ActionGroup` генерирует действие на каждую цель из `__cutscene_resolve_targets` через `_generator_fn` (callable оборачивается в `method(context, fn)`; невызываемый генератор → warning и no-op) и гонит их как `ActionParallel`.
-- `ActionScheduleAction` — отложенный запуск `inner_action`: `delay_seconds` конвертируется в кадры через `game_get_speed(gamespeed_fps)` в `start`. `blocking = false`: fire-and-forget, `inner` уходит в `manager.scheduled_actions` (тикает Step менеджера, чистится `finish_cutscene`), действие завершается сразу. `blocking = true`: очередь ждёт `inner.update`. Параметр `tag` принимается для совместимости сигнатуры, но не хранится.
+- **`ActionSequence`**: последовательность под-действий; в обычном режиме крутит по одному шагу, в `instant_mode` — до конца с бюджетом `__CUTSCENE_INSTANT_GUARD_LIMIT = 1024` (сброс `started` перед прогоном, `cleanup` для текущего под-действия).
+- **`ActionParallel`**: тикает все ветки параллельно (`sub_done[i]` и немедленный `sub_cleaned[i]`); `manager.insert_actions` вставляет шаги в активную ветку (`__cutscene_parallel_splice`), а `__cutscene_parallel_request_abort` досрочно чистит ветки и завершает группу.
+- **`ActionGroup`**: строит по действию на каждую цель из `__cutscene_resolve_targets` через `_generator_fn` (невызываемый генератор → warning/no-op) и запускает их как `ActionParallel`.
+- **`ActionScheduleAction`**: отложенный старт `inner_action` (кадры `delay_seconds * fps`); при `blocking = false` отправляет `inner` в `manager.scheduled_actions` и сразу завершается, при `blocking = true` ждёт `inner.update`.
 
 ### `ActionAttachToTarget` / `ActionDetach`
 
-`ActionAttachToTarget` регистрирует запись в `global.__cutscene_attachments` (`{target_inst, parent_inst, pre_attach_x, pre_attach_y, offset_*, follow_*, detach_on_cutscene_end, tweening, owner_inst}`), предварительно удаляя старую привязку цели; `pre_attach_x/y` — позиция актёра до привязки. При `duration_seconds > 0` позиция твинится в `update` (конечная точка пересчитывается по текущей позиции родителя), иначе телепорт + немедленное применение `follow_facing` (`image_xscale`) и `follow_scale` (`image_yscale`). `follow_depth`: для наследников `par_depth` пишется `attached_target` (их depth ведёт `par_depth/Step`), для прочих целей depth копирует `__cutscene_update_attachments` напрямую. `detach_on_cutscene_end` обрабатывает `finish_cutscene`; прерванный твин снимает флаг `tweening` в `cleanup`. `ActionDetach` при `keep_world_position = false` до удаления записи возвращает актёра в `pre_attach_x/y` (без записи или без полей — warning, позиция не меняется), затем удаляет запись (`__cutscene_attachments_remove_by_target`, заодно сбрасывает `attached_target`) и при `destroy_after_detach` уничтожает инстанс.
+`ActionAttachToTarget` пишет связь `{target_inst, parent_inst, pre_attach_x, pre_attach_y, offset_*, follow_*, detach_on_cutscene_end, tweening, owner_inst}` в `global.__cutscene_attachments`:
+
+- при `duration_seconds > 0` позиция твинится за движущимся родителем, иначе телепорт + копирование `image_xscale`/`yscale`;
+- для наследников `par_depth` ставится `attached_target`, для прочих depth обновляет `__cutscene_update_attachments`;
+- `ActionDetach` при `keep_world_position = false` возвращает актёра в `pre_attach_x/y` (иначе оставляет на месте), снимает запись и при `destroy_after_detach` уничтожает инстанс.
 
 ### `ActionCheckpointState` / `ActionRestoreState`
 
-- `ActionCheckpointState` пишет snapshot (`__cutscene_create_snapshot`) в `global.__cutscene_checkpoints[id]` с монотонным `timestamp_frames = max(existing) + 1` и прогоняет LRU-чистку (`__CUTSCENE_MAX_CHECKPOINTS = 10`). `_config`: `include_actors/player/camera/music` (bool, дефолт `true`), `include_globals` и `include_instances`: массив строк или legacy-строка с JSON-массивом внутри (`json_parse` под `try/catch`). Секция `instances` снимает только первый инстанс каждого объекта (`instance_find(obj, 0)`); ссылочные значения глобалов клонируются через `variable_clone`.
-- `ActionRestoreState`: `options`: `cleanup_transients`, `restore_camera`, `restore_music` (дефолт `true`), `on_missing` (`"warn"` по умолчанию; `"fail"` пишет ERROR-лог, но сцену не прерывает: `update` всегда `true`). Порядок: `cutscene_runtime_cleanup_owner(manager)` + `__cutscene_runtime_rollback_owner_shakes(manager)` (живые эффекты этой катсцены не должны доехать до старых целей после отката) → `__cutscene_cleanup_transients` → секции `actors` / `player` / `camera` / `music` / `globals` / `instances`.
+- **`ActionCheckpointState`**: снимает snapshot (`__cutscene_create_snapshot`) в `global.__cutscene_checkpoints[id]` (`timestamp_frames = max + 1`, LRU до `__CUTSCENE_MAX_CHECKPOINTS = 10`); `instances` берёт первый инстанс каждого объекта, глобалы клонируются через `variable_clone`.
+- **`ActionRestoreState`**: откатывает в порядке `cutscene_runtime_cleanup_owner` + `__cutscene_runtime_rollback_owner_shakes` → `__cutscene_cleanup_transients` → `actors`/`player`/`camera`/`music`/`globals`/`instances` (`on_missing = "fail"` пишет ERROR, но сцену не рвёт).
 
 ## См. также
 
@@ -327,4 +375,4 @@ function CutsceneAction() constructor {
 - [Смена комнат](../systems/room-transitions.md): `obj_changingRoomsController`, `scr_global_on_room_change`
 - [Ввод](../systems/input.md): `input_map`, фильтр `partial_control`
 
-<!-- sources: scripts/scr_cutscene_classes/scr_cutscene_classes.gml:1-5035; scripts/scr_cutscene_music/scr_cutscene_music.gml:1-283; scripts/scr_inputApi/scr_inputApi.gml:49-137; scripts/interactionWithNPCsOrObjects/interactionWithNPCsOrObjects.gml:1-70; scripts/scr_music_init/scr_music_init.gml:562-618; scripts/scr_global_on_room_change/scr_global_on_room_change.gml:33; objects/obj_cutsceneManager/Create_0.gml:8-61,293-316,428-430,501-545,704-705 -->
+<!-- sources: scripts/scr_cutscene_classes/scr_cutscene_classes.gml:1-6577; scripts/scr_cutscene_music/scr_cutscene_music.gml:1-283; scripts/scr_inputApi/scr_inputApi.gml:49-137; scripts/interactionWithNPCsOrObjects/interactionWithNPCsOrObjects.gml:1-70; scripts/scr_music_init/scr_music_init.gml:562-618; scripts/scr_global_on_room_change/scr_global_on_room_change.gml:33; objects/obj_cutsceneManager/Create_0.gml:8-61,293-316,428-430,501-545,704-705 -->

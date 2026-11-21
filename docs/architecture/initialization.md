@@ -12,6 +12,11 @@ tags:
 
 Стартовая цепочка Undefinedtale-888: первая комната `rm_init` содержит единственный инстанс `obj_Init`, который в событии Create инициализирует все `global.*`, создаёт persistent-менеджеры и переводит игру в `rm_roomMenu`.
 
+!!! abstract "Кратко"
+    - Единая точка холодной инициализации: `obj_Init/Create_0.gml` (421 строка, 25 упорядоченных блоков).
+    - Защита от дублей двухступенчатая: дедуп `instance_number` → гард `global.__init_done`.
+    - Подводные камни: `global.debug` принудительно `true`; флаг `-cutscene-test` ведёт в `rm_cutsceneTest`.
+
 ## Обзор
 
 `rm_init` — первый узел `RoomOrderNodes` в `Undefinedtale888.yyp`. Вся холодная инициализация сосредоточена в `obj_Init/Create_0.gml`; `obj_globalManager` и `obj_music_ctrl` создаются оттуда же через `instance_create_layer` на слой `"Instances"` (`scr_layer_ensure_instances`).
@@ -55,7 +60,10 @@ sequenceDiagram
 
 ## obj_Init.Create: порядок инициализации
 
-`obj_Init` — `persistent` (выставлено и в `.yy`, и первой строкой Create), без спрайта, с единственным событием Create. Первым делом проверяется `global.__init_done`: при повторном запуске событие выходит, а лишний экземпляр самоуничтожается. Флаг выставляется последней строкой события. Если инициализация прервётся раньше, следующий экземпляр выполнит её заново.
+`obj_Init` — `persistent` (выставлено и в `.yy`, и первой строкой Create), без спрайта, с единственным событием Create. Защита от дублей двухступенчатая:
+
+1. **Дедуп `instance_number`**: при `> 1` выживает последний экземпляр в `rm_init` (свежий комнатный) и первый в любой другой комнате (пережитый инициализатор); проигравший `instance_destroy()` + `exit`.
+2. **Гард `global.__init_done`**: вне `rm_init` при уже выполненной инициализации событие сразу выходит. Флаг выставляется последней строкой события: если инициализация прервётся до этой строки, следующий экземпляр выполнит её заново; в `rm_init` инициализация обязана пройти всегда, чтобы перевести игру в `rm_roomMenu`.
 
 | # | Блок | Код / функция | Что создаёт |
 |---|------|---------------|-------------|
@@ -66,7 +74,7 @@ sequenceDiagram
 | 5 | Дефолты аудио | — | `global.__current_master_volume`, `__music_volume`, `__sfx_volume`, плейсхолдеры `__music_get_settings_volume` и `music_instance`: нужны до `scr_applySettings` |
 | 6 | Дефолты окна | — | `global.__window_prev_x/y/w/h`, `__window_borderless_active` |
 | 7 | Состояние игры | `scr_game_state_load()` | `global.game_state_file`, `global.game_state`, счётчики `__save_playtime_seconds` и `__total_playtime_seconds` |
-| 8 | Настройки | `scr_loadSettings()` → `scr_applySettings()` | `global.player_settings`; применяет окно и громкость; `global.debug = player_settings.debug_enabled` |
+| 8 | Настройки | `scr_loadSettings()` → `scr_applySettings()` | `global.player_settings`; применяет окно и громкость; `global.debug = player_settings.debug_enabled`, после чего ниже в Create `global.debug` принудительно выставляется в `true` |
 | 9 | Ввод | `scr_buildInputMap(global.player_settings)` | `global.input_map`, `input_repeater_defaults` (`delay: 200`, `interval: 120`), `__input_repeat_state`, `__gamepad_axis_prev` / `__gamepad_axis_pressed` |
 | 10 | SFX интерфейса | — | `global.ui_snd_select`, `global.ui_sfx_map` (все действия — `snd_text_ch1`, единственный задействованный SFX-ассет; `snd_wobble` в проекте есть, но не вызывается) |
 | 11 | Спавн и DEV-LOAD | — | `global.__dev_spawn`, `__dev_spawn_x/y` (`__dev_spawn_facing` намеренно не инициализируется: писатели ставят его в том же кадре), `global.obj_player`, `__next_spawn_x/y/facing`, `__transition_safety_frames` |
@@ -76,13 +84,14 @@ sequenceDiagram
 | 15 | Реестры комнат | — | `global.__service_menu_rooms`, функция `global.is_menu_room()`, карта `global.rooms_by_name` (цикл по `room_first`/`room_next`) |
 | 16 | Слоты сейвов | — | `global.current_save_slot`, `last_played_save_slot` (приоритет: `game_state` → `last_played` → `"save1"`); кэш `__save_slot_metadata_cache` по списку `scr_save_slot_names()` через `scr_save_metadata_defaults` + `scr_save_read_metadata` |
 | 17 | Эмоции и музыка | инлайн + `scr_music_init()` | `global.global_emote_system` (инлайн); все `global.music_*` и функции `play_music*`/`stop_music`/`set_music_pitch` из `scr_music_init` |
-| 18 | Chatterbox | `cutscene_register_chatterbox_functions()` + `ChatterboxLoadFromFile()` | `global.__cutscene_chatterbox_registered` (инлайн `false`, функция выставляет `true`); загрузка `testDialogue.yarn` |
+| 18 | Chatterbox | `ChatterboxVariablesResetAll()` + `ChatterboxVariablesClearVisitedAll()` + `cutscene_register_chatterbox_functions()` + `ChatterboxLoadFromFile()` | чистый scope переменных и visited-меток; `global.__cutscene_chatterbox_registered` (инлайн `false`, функция выставляет `true`); загрузка `testDialogue.yarn` |
 | 19 | Контроллер музыки | — | `obj_music_ctrl` (persistent), если его ещё нет |
 | 20 | Уведомления и первый запуск | — | функция `global.show_notification()`; при `_is_first_launch`: подгон окна под экран, центрирование, `scr_saveSettings` |
 | 21 | Глобальный менеджер | — | `obj_globalManager` (persistent), если его ещё нет |
 | 22 | Прогресс | инлайн + `scr_inventory_init()` | `global.flag`, `global.plot`, `global.entity_state` (инлайн до вызова); `scr_inventory_init`: инвентарь на 8 слотов со стартовыми предметами, `equipped_weapon`/`equipped_armor`, статы `stat_*`, `player_name`, `camera_x/y`, `current_sprite`, `current_voice` |
-| 23 | Переход | `room_goto(rm_roomMenu)` | Только если `room == rm_init`; вызов стоит последним: движок откладывает переход до конца события |
-| 24 | Финал | — | `global.__init_done = true` |
+| 23 | CLI-флаг тестов | `parameter_string(i)` | При аргументе `-cutscene-test` [группа]: `global.__cutscene_test_autorun = true`, `__cutscene_test_group = <группа>` (по умолчанию `"all"`); используется `tools/run_cutscene_tests.sh` |
+| 24 | Переход | `room_goto(__cutscene_test_autorun ? rm_cutsceneTest : rm_roomMenu)` | Только если `room == rm_init`; вызов стоит предпоследним: движок откладывает переход до конца события |
+| 25 | Финал | — | `global.__init_done = true` |
 
 !!! note "Глобал вне конвейера"
     `global.default_settings` — единственный глобал вне `obj_Init`: его присваивает код верхнего уровня `scr_settingsManager.gml` при загрузке программы, до первой комнаты. `scr_loadSettings` копирует его как базу дефолтов.
@@ -116,9 +125,12 @@ sequenceDiagram
 
 Ветка с существующим сейвом идёт через `scr_saveLoad` (см. [Система сохранений](../systems/save-system.md)).
 
-## scr_get_next_game_room: dev-навигация по комнатам
+## `scr_get_next_game_room`: dev-навигация по комнатам
 
-`scr_get_next_game_room(direction)` возвращает следующую (`1`) или предыдущую (`-1`) комнату по `room_next`/`room_previous`, пропуская имена из `scr_room_is_dev_navigation_excluded`: все комнаты `global.__service_menu_rooms`, `rm_init` и `SCREENSHOTS`. Единственный вызов — `__debug_jump_room` в `scr_global_debug_hotkeys` (F5/F6), который перед `room_goto` выставляет `__dev_spawn` с `undefined`-координатами (спавн в центре целевой комнаты).
+`scr_get_next_game_room(direction)` возвращает следующую (`1`) или предыдущую (`-1`) комнату по `room_next`/`room_previous`:
+
+- Имена из `scr_room_is_dev_navigation_excluded` пропускаются (`global.__service_menu_rooms`, `rm_init`, `SCREENSHOTS`).
+- Единственный вызов — `__debug_jump_room` в `scr_global_debug_hotkeys` (F5/F6), взводящий dev-спавн в центр комнаты.
 
 ## Что гарантировано к Create игрока
 
@@ -140,4 +152,4 @@ sequenceDiagram
 - [Ввод](../systems/input.md) — `input_map`, ребинды, геймпад
 - [Отладка и тестирование](../systems/debug-and-testing.md) — F-клавиши, DEV-LOAD
 
-<!-- sources: objects/obj_Init/Create_0.gml:1-354; objects/obj_Init/obj_Init.yy; rooms/rm_init/rm_init.yy; Undefinedtale888.yyp (RoomOrderNodes); objects/obj_globalManager/{Create_0,Step_0,Step_2,Draw_64,Other_3}.gml; objects/obj_globalManager/obj_globalManager.yy; scripts/scr_defaultLoad/scr_defaultLoad.gml; scripts/scr_get_next_game_room/scr_get_next_game_room.gml; scripts/scr_global_handle_dev_spawn/scr_global_handle_dev_spawn.gml; scripts/scr_inventory_init/scr_inventory_init.gml; scripts/scr_music_init/scr_music_init.gml:1-94; scripts/scr_constants/scr_constants.gml; scripts/scr_settingsManager/scr_settingsManager.gml:1-75,80-134,262-314,442-457; scripts/scr_game_state/scr_game_state.gml; scripts/scr_layer_ensure_instances/scr_layer_ensure_instances.gml; scripts/scr_global_debug_hotkeys/scr_global_debug_hotkeys.gml:1-40; scripts/scr_global_on_room_change/scr_global_on_room_change.gml:1-20; objects/obj_saveManager/Step_0.gml:100-159; objects/obj_menu/Create_0.gml; objects/obj_player/Create_0.gml; docs/_meta/rooms.txt; docs/_meta/objects.txt -->
+<!-- sources: objects/obj_Init/Create_0.gml:1-421; objects/obj_Init/obj_Init.yy; rooms/rm_init/rm_init.yy; Undefinedtale888.yyp (RoomOrderNodes); objects/obj_globalManager/{Create_0,Step_0,Step_2,Draw_64,Other_3}.gml; objects/obj_globalManager/obj_globalManager.yy; scripts/scr_defaultLoad/scr_defaultLoad.gml; scripts/scr_get_next_game_room/scr_get_next_game_room.gml; scripts/scr_global_handle_dev_spawn/scr_global_handle_dev_spawn.gml; scripts/scr_inventory_init/scr_inventory_init.gml; scripts/scr_music_init/scr_music_init.gml:1-94; scripts/scr_constants/scr_constants.gml; scripts/scr_settingsManager/scr_settingsManager.gml:1-75,80-134,262-314,442-457; scripts/scr_game_state/scr_game_state.gml; scripts/scr_layer_ensure_instances/scr_layer_ensure_instances.gml; scripts/scr_global_debug_hotkeys/scr_global_debug_hotkeys.gml:1-40; scripts/scr_global_on_room_change/scr_global_on_room_change.gml:1-20; objects/obj_saveManager/Step_0.gml:100-159; objects/obj_menu/Create_0.gml; objects/obj_player/Create_0.gml; docs/_meta/rooms.txt; docs/_meta/objects.txt -->

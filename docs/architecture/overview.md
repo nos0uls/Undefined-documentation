@@ -14,6 +14,11 @@ tags:
 объекты исполняются в кадре. Источник истины — код проекта; страница служит оглавлением
 для детальных разделов.
 
+!!! abstract "Кратко"
+    - Карта подсистем, граф зависимостей и порядок Step-кадра.
+    - Persistent-объектов десять: девять менеджеров/сервисов + `screenshot`.
+    - Главный масштабный риск: `scr_cutscene_classes.gml` — god-file на 6 577 строк (~21 % собственного кода).
+
 ## Подсистемы { #subsystems }
 
 | Подсистема | Ключевые файлы | Страница |
@@ -25,7 +30,7 @@ tags:
 | Коллизии и depth | `par_depth` (`depth = -y`), `obj_collider`, `obj_slopeCollider`, `scr_collision_resolve`, `scr_player_slope_resolve` | [Игрок](../systems/player.md) |
 | Переходы комнат | `objRoomChanger`, `obj_changingRoomsController`, `scr_room_fade_update` | [Переходы комнат](../systems/room-transitions.md) |
 | Диалоги (Chatterbox + Scribble) | `textboxTest_scribble`, `readDialogue`, `obj_face`, `datafiles/Dialogues/*.yarn` | [Диалоги](../systems/dialogue.md) |
-| Взаимодействие | `par_interactable`, `scr_interaction` (`interactionWithNPCsOrObjects`), `obj_pointMarker` | [Взаимодействие](../systems/interaction.md) |
+| Взаимодействие | `par_interactable`, `scr_interaction`, `obj_pointMarker` | [Взаимодействие](../systems/interaction.md) |
 | Катсцены | `obj_cutsceneManager`, `scr_cutscene_classes`, `cutscene_action_factory`, `c_begin`/`c_play`/`c_end`, `cutscene_load_json` | [Катсцены](../cutscenes/overview.md) |
 | Инвентарь и статы | `scr_inventory_init`, `script_items`, `scr_stats_recalc` | [Инвентарь и статы](../systems/inventory-and-stats.md) |
 | Сейвы | `scr_saveLoad`, `scr_saveSave`, `scr_game_state`, `obj_saveManager`, `obj_save` | [Система сохранений](../systems/save-system.md) |
@@ -83,17 +88,18 @@ graph LR
 
 ## Persistent-объекты { #persistent }
 
-Из 53 объектов проекта `persistent: true` выставлен у девяти (по `_meta/objects.txt`):
+Из 53 объектов проекта `persistent: true` выставлен у десяти:
 
 | Объект | Зачем persistent |
 |--------|------------------|
-| `obj_Init` | Разово инициализирует глобалы в `rm_init` и переходит в `rm_roomMenu`; дубли самоуничтожаются по `global.__init_done` |
+| `obj_Init` | Разово инициализирует глобалы в `rm_init` и переходит в `rm_roomMenu` либо `rm_cutsceneTest`; дубли уничтожаются дедупом `instance_number` и гардом `global.__init_done` |
 | `obj_globalManager` | Кадровый тик: ввод геймпада, смена комнат, debug, уведомления, playtime; дубли уничтожаются в Create |
 | `obj_player` | Переживает переходы комнат; дедуп по `__room_born`/`__dedup_survivor`, ссылка в `global.obj_player` |
 | `obj_pointMarker` | Маркер перед игроком для проверки взаимодействий; создаётся и уничтожается вместе с игроком (`marker_id`, CleanUp) |
 | `obj_music_ctrl` | Обновляет фейды и слои музыки каждый кадр; создаётся из `obj_Init` |
 | `obj_cutsceneManager` | Живёт между комнатами, чтобы катсцена могла содержать переход комнаты внутри себя |
 | `obj_changingRoomsController` | Держит фейд перехода через границу комнаты |
+| `obj_cutsceneTest` | Раннер внутриигрового тест-меню катсцен (`~`), переживает `room_goto` во время прогонов |
 | `o_SharedTweener` | Синглтон TweenGMS: общий тик твинов в Begin/End Step |
 | `screenshot` | Служебный раннер тайловых скриншотов комнат (debug-инструмент) |
 
@@ -104,26 +110,25 @@ graph LR
 
 ## Самые крупные файлы { #god-files }
 
-Топ по `wc -l` (запуск от ревизии 7ee444a). Три из пяти самых больших —
-внешние библиотеки (TweenGMS/TGMX, Scribble), которые не рефакторятся.
+Топ-15 `.gml` файлов по числу строк. Внешние библиотеки (TweenGMS/TGMX, Scribble) в рефакторинг не входят.
 
 | Файл | Строк | Почему крупный |
 |------|------:|----------------|
-| `scripts/scr_cutscene_classes/scr_cutscene_classes.gml` | 5035 | Все классы `Action*` (более 130 объявлений function/constructor), runtime-эффекты (tween/shake/spin/jump/emote), снапшоты и restore состояния |
+| `scripts/scr_cutscene_classes/scr_cutscene_classes.gml` | 6577 | Все классы `Action*` (более 130 объявлений function/constructor), runtime-эффекты (tween/shake/spin/jump/emote), снапшоты и restore состояния |
 | `scripts/TGMX_System/TGMX_System.gml` | 3012 | Ядро внешнего tween-движка TweenGMS |
-| `scripts/__scribble_class_element/__scribble_class_element.gml` | 1867 | Класс текстового элемента Scribble (внешняя библиотека) |
+| `scripts/__scribble_class_element/__scribble_class_element.gml` | 1874 | Класс текстового элемента Scribble (внешняя библиотека) |
 | `scripts/__scribble_gen_2_parser/__scribble_gen_2_parser.gml` | 1769 | Парсер разметки Scribble |
-| `scripts/cutscene_action_factory/cutscene_action_factory.gml` | 1245 | Фабрика JSON-действий: handler на каждый тип `f[$ "..."]` с валидацией полей |
+| `scripts/cutscene_action_factory/cutscene_action_factory.gml` | 1397 | Фабрика JSON-действий: handler на каждый тип `f[$ "..."]` с валидацией полей |
+| `scripts/scr_stress_tests/scr_stress_tests.gml` | 1356 | Внутренние стресс-тесты катсцен (не публичный API) |
+| `objects/obj_cutsceneManager/Create_0.gml` | 1265 | Инициализация менеджера катсцен и его методы (`start_cutscene`, `finish_cutscene`, `cutscene_step_tick`, трекинг нод) |
 | `scripts/TGMX_7_Properties/TGMX_7_Properties.gml` | 1048 | Таблицы свойств TGMX |
-| `scripts/scr_stress_tests/scr_stress_tests.gml` | 1016 | Внутренние стресс-тесты катсцен (не публичный API) |
-| `scripts/scr_music_init/scr_music_init.gml` | 980 | Глобалы музыкального движка + функции play/fade/layer/duck |
-| `scripts/__scribble_class_typist/__scribble_class_typist.gml` | 940 | Typist Scribble (побуквенная печать текста) |
-| `objects/obj_cutsceneManager/Create_0.gml` | 934 | Инициализация менеджера катсцен и его методы (`start_cutscene`, `finish_cutscene`, `cutscene_step_tick`, трекинг нод) |
+| `scripts/scr_music_init/scr_music_init.gml` | 1004 | Глобалы музыкального движка + функции play/fade/layer/duck |
+| `scripts/scr_test_asserts/scr_test_asserts.gml` | 972 | Ассерты внутреннего тестового раннера |
+| `scripts/__scribble_class_typist/__scribble_class_typist.gml` | 948 | Typist Scribble (побуквенная печать текста) |
 | `scripts/TGMX_5_TweenGetSet/TGMX_5_TweenGetSet.gml` | 917 | Геттеры/сеттеры TGMX |
 | `scripts/TGMX_2_EaseFunctions/TGMX_2_EaseFunctions.gml` | 815 | Библиотека easing-функций TGMX |
-| `scripts/scr_test_asserts/scr_test_asserts.gml` | 770 | Ассерты внутреннего тестового раннера |
-| `scripts/TGMX_0_MainTweens/TGMX_0_MainTweens.gml` | 688 | Публичные `Tween*`-функции TGMX |
-| `scripts/TGMX_4_TweenState/TGMX_4_TweenState.gml` | 620 | Запросы состояния твинов TGMX |
+| `scripts/scr_inputApi/scr_inputApi.gml` | 779 | Единый API ввода (клавиатура, геймпад, репитер, ребинд, фильтр катсцен) |
+| `scripts/scr_test_probes/scr_test_probes.gml` | 778 | Автоматизированные runtime- и визуальные QA-зонды |
 
 ## Основные принципы { #principles }
 
@@ -158,4 +163,4 @@ graph LR
 - [Ввод](../systems/input.md) — `scr_input_*`, ребинды, геймпад
 - [Катсцены: обзор](../cutscenes/overview.md) — `obj_cutsceneManager`, очередь действий
 
-<!-- sources: objects/obj_Init/Create_0.gml; objects/obj_Init/obj_Init.yy; objects/obj_globalManager/Create_0.gml; objects/obj_globalManager/Step_0.gml; objects/obj_globalManager/Step_2.gml; objects/obj_globalManager/Draw_64.gml; objects/obj_globalManager/Other_3.gml; objects/obj_player/Step_0.gml; objects/obj_player/Step_1.gml; objects/obj_player/Step_2.gml; objects/obj_player/Draw_0.gml; objects/obj_player/CleanUp_0.gml; objects/obj_player/Create_0.gml; objects/obj_player/obj_player.yy; objects/par_depth/Step_0.gml; objects/objRoomChanger/Collision_obj_player.gml; objects/objRoomChanger/Step_0.gml; objects/obj_changingRoomsController/Step_0.gml; objects/obj_cutsceneManager/Create_0.gml:1-60; objects/obj_cutsceneManager/Step_0.gml; objects/obj_music_ctrl/Step_0.gml; objects/obj_menu/Create_0.gml; objects/obj_inGameMenu/Create_0.gml; objects/obj_settingsManager/Create_0.gml; objects/obj_saveManager/Create_0.gml; objects/obj_p3r_pause/Create_0.gml; objects/obj_devLoader/Create_0.gml; objects/screenshot/Create_0.gml; objects/textboxTest_scribble/Create_0.gml; objects/textboxTest_scribble/Step_0.gml:1-40; scripts/scr_inputApi/scr_inputApi.gml; scripts/scr_checkUIBlocking/scr_checkUIBlocking.gml; scripts/scr_inventory_init/scr_inventory_init.gml; scripts/scr_saveLoad/scr_saveLoad.gml:1-60; scripts/scr_music_init/scr_music_init.gml:1-50; scripts/scr_settingsManager/scr_settingsManager.gml:52-450; scripts/scr_entity_state/scr_entity_state.gml; scripts/interactionWithNPCsOrObjects/interactionWithNPCsOrObjects.gml:1-100; scripts/scr_callMenuInit/scr_callMenuInit.gml; scripts/scr_cutscene_make/scr_cutscene_make.gml; scripts/cutscene_action_factory/cutscene_action_factory.gml:1-40; scripts/scr_cutscene_classes/scr_cutscene_classes.gml:1-64; scripts/scr_test_runner/scr_test_runner.gml; scripts/scr_test_framework/scr_test_framework.gml; scripts/scr_global_debug_hotkeys/scr_global_debug_hotkeys.gml; objects/obj_face/Step_2.gml; objects/obj_face/Draw_64.gml; objects/textboxTest_scribble/Draw_64.gml; objects/obj_inGameMenu/Draw_64.gml; objects/obj_p3r_background/Draw_64.gml; objects/obj_music_ctrl/Create_0.gml; objects/obj_pointMarker/Create_0.gml; objects/o_SharedTweener/Step_1.gml; objects/o_SharedTweener/Step_2.gml; objects/obj_changingRoomsController/Create_0.gml; objects/obj_cutsceneManager/obj_cutsceneManager.yy; objects/screenshot/screenshot.yy; scripts/scr_menu_shader_guard/scr_menu_shader_guard.gml; scripts/scr_global_on_room_change/scr_global_on_room_change.gml; scripts/scr_saveSave/scr_saveSave.gml; scripts/readDialogue/readDialogue.gml; scripts/scr_player_ui_blocking/scr_player_ui_blocking.gml; _meta/objects.txt; _meta/rooms.txt; _meta/globals.txt; _meta/scripts.txt; wc -l над scripts/ + objects/ (rev 7ee444a) -->
+<!-- sources: objects/obj_Init/Create_0.gml; objects/obj_Init/obj_Init.yy; objects/obj_globalManager/Create_0.gml; objects/obj_globalManager/Step_0.gml; objects/obj_globalManager/Step_2.gml; objects/obj_globalManager/Draw_64.gml; objects/obj_globalManager/Other_3.gml; objects/obj_player/Step_0.gml; objects/obj_player/Step_1.gml; objects/obj_player/Step_2.gml; objects/obj_player/Draw_0.gml; objects/obj_player/CleanUp_0.gml; objects/obj_player/Create_0.gml; objects/obj_player/obj_player.yy; objects/par_depth/Step_0.gml; objects/objRoomChanger/Collision_obj_player.gml; objects/objRoomChanger/Step_0.gml; objects/obj_changingRoomsController/Step_0.gml; objects/obj_cutsceneManager/Create_0.gml:1-60; objects/obj_cutsceneManager/Step_0.gml; objects/obj_music_ctrl/Step_0.gml; objects/obj_menu/Create_0.gml; objects/obj_inGameMenu/Create_0.gml; objects/obj_settingsManager/Create_0.gml; objects/obj_saveManager/Create_0.gml; objects/obj_p3r_pause/Create_0.gml; objects/obj_devLoader/Create_0.gml; objects/screenshot/Create_0.gml; objects/textboxTest_scribble/Create_0.gml; objects/textboxTest_scribble/Step_0.gml:1-40; scripts/scr_inputApi/scr_inputApi.gml; scripts/scr_checkUIBlocking/scr_checkUIBlocking.gml; scripts/scr_inventory_init/scr_inventory_init.gml; scripts/scr_saveLoad/scr_saveLoad.gml:1-60; scripts/scr_music_init/scr_music_init.gml:1-50; scripts/scr_settingsManager/scr_settingsManager.gml:52-450; scripts/scr_entity_state/scr_entity_state.gml; scripts/interactionWithNPCsOrObjects/interactionWithNPCsOrObjects.gml:1-100; scripts/scr_callMenuInit/scr_callMenuInit.gml; scripts/scr_cutscene_make/scr_cutscene_make.gml; scripts/cutscene_action_factory/cutscene_action_factory.gml:1-40; scripts/scr_cutscene_classes/scr_cutscene_classes.gml:1-64; scripts/scr_test_runner/scr_test_runner.gml; scripts/scr_test_framework/scr_test_framework.gml; scripts/scr_global_debug_hotkeys/scr_global_debug_hotkeys.gml; objects/obj_face/Step_2.gml; objects/obj_face/Draw_64.gml; objects/textboxTest_scribble/Draw_64.gml; objects/obj_inGameMenu/Draw_64.gml; objects/obj_p3r_background/Draw_64.gml; objects/obj_music_ctrl/Create_0.gml; objects/obj_pointMarker/Create_0.gml; objects/o_SharedTweener/Step_1.gml; objects/o_SharedTweener/Step_2.gml; objects/obj_changingRoomsController/Create_0.gml; objects/obj_cutsceneManager/obj_cutsceneManager.yy; objects/screenshot/screenshot.yy; scripts/scr_menu_shader_guard/scr_menu_shader_guard.gml; scripts/scr_global_on_room_change/scr_global_on_room_change.gml; scripts/scr_saveSave/scr_saveSave.gml; scripts/readDialogue/readDialogue.gml; scripts/scr_player_ui_blocking/scr_player_ui_blocking.gml; _meta/objects.txt; _meta/rooms.txt; _meta/globals.txt; _meta/scripts.txt; wc -l по scripts/ и objects/ (rev f561629) -->

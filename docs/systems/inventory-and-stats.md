@@ -12,11 +12,30 @@ tags:
 
 ООП-инвентарь на 8 слотов (`global.inventory`), классы предметов с методом `use()`, экипировка и статы персонажа (`global.stat_*`), сериализуемые в save-файл.
 
+!!! abstract "Кратко"
+    - `global.inventory` — массив 8 слотов struct-предметов; `use()` → `scr_item_apply_use` + нотификация.
+    - Статы `stat_*` пересчитываются только через `scr_stats_recalc`; экипировка — `equipped_weapon`/`equipped_armor`.
+    - Подводный камень: `inventory_add` рабочий, но прод-вызывателей нет — пока зовут только стресс-тесты.
+
 ## Обзор
 
 Инвентарь — массив `global.inventory` ровно на 8 слотов, где `undefined` означает пустую ячейку. Инвариант размера зашит в `inventory_deserialize` и читается UI напрямую через `array_length`. Инициализация — `scr_inventory_init()` из `obj_Init/Create_0`; тот же вызов выполняют `scr_defaultLoad` (новая игра) и `scr_saveLoad` (фолбэк при отсутствии секции инвентаря в сейве).
 
 Предметы — экземпляры struct-классов из `scripts/constructorsForInventory/`. Тип предмета определяет поле `itemType` (enum `ITEMTYPE` из `scripts/currentENUMS/`).
+
+```mermaid
+flowchart LR
+    Inv["global.inventory: 8 слотов"] --> UI["obj_inGameMenu: USE / INFO / DROP"]
+    UI -->|"use()"| Apply["scr_item_apply_use"]
+    Apply -->|WEAPON| EW["equipped_weapon"]
+    Apply -->|DEFENSE| EA["equipped_armor"]
+    Apply -->|FOOD| HP["stat_hp + heal"]
+    EW --> Rec["scr_stats_recalc"]
+    EA --> Rec
+    Rec --> ATK["stat_atk = base + dmg"]
+    Rec --> DEF["stat_def = base + def"]
+    Inv --> Save["inventory_serialize → сейв строка 6"]
+```
 
 ## Конструкторы предметов
 
@@ -60,8 +79,8 @@ tags:
 - При переполнении показывает `"Inventory is full"` и возвращает `-1`.
 - До `scr_inventory_init` (нет `global.inventory`) вызов логирует WARN и возвращает `-1`.
 
-!!! warning "Не проверено"
-    `inventory_add` задекларирован как точка входа для катсцен, дропов и чит-кодов, но в ревизии `7ee444a` прод-вызывателей нет: `item_database` зовут только стресс-тесты (`scr_stress_tests`).
+!!! warning "Нет вызова в геймплее"
+    `inventory_add` задекларирован как точка входа для катсцен, дропов и чит-кодов, но в игровой логике вызывателей нет: `item_database` зовут только стресс-тесты (`scr_stress_tests`).
 
 ## Применение эффекта (`scr_item_apply_use`)
 

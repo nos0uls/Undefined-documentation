@@ -11,7 +11,37 @@ tags:
 
 Полный список типов `type`, которые разбирает фабрика `cutscene_action_factory` из массива `actions` JSON-катсцены. Для каждого типа указаны поля, значения по умолчанию и создаваемый `Action*`-класс.
 
-## Формат файла
+!!! abstract "Кратко"
+    - ~70 типов экшенов: `normalize_action` → `cutscene_action_factory` → `Action*`-struct.
+    - Единицы времени: `seconds`/`duration` — секунды × `settings.fps`; `frames` — кадры; у `tween` поле `duration_frames` исторически читается как секунды.
+    - Подводный камень: неизвестный `type` не валит сцену — превращается в `ActionLog` с warning.
+
+## Содержание
+
+- [Формат файла](#file-format)
+- [Общие правила полей](#common-fields)
+- [Алиасы типов](#type-aliases)
+- [Движение и анимация](#movement-animation)
+- [Актёры](#actors)
+- [Камера](#camera)
+- [Диалог](#dialogue)
+- [Музыка и звук](#audio)
+- [Управление потоком](#flow-control)
+- [Состояние и мир](#state-and-world)
+- [Ввод](#input)
+- [UI и прочее](#ui-misc)
+
+```mermaid
+flowchart LR
+    JF["JSON-файл: actions[]"] --> Norm["normalize_action: алиасы + дефолты"]
+    Norm --> Fab["cutscene_action_factory"]
+    Fab -->|"известный type"| Act["new Action*(...)"]
+    Fab -->|"неизвестный type"| Log["ActionLog: warning, no-op"]
+    Act --> Queue["action_queue"]
+    Log --> Queue
+```
+
+## Формат файла { #file-format }
 
 Корень JSON — объект; массив `actions` обязателен:
 
@@ -41,7 +71,7 @@ tags:
 
 Служебные элементы `actions` — не действия фабрики: `{"type": "start", "debug": true}` (работает только первым элементом; включает `manager.debug_enabled`) и `{"type": "end"}` (останавливает разбор; всё после него не выполняется).
 
-## Общие правила полей
+## Общие правила полей { #common-fields }
 
 Поля читаются типизированными хелперами `__cutscene_json_get_*` из `cutscene_load_json.gml`:
 
@@ -53,13 +83,13 @@ tags:
 - **Направление**: `"right"`/`"r"`, `"left"`/`"l"`, `"up"`/`"u"`, `"down"`/`"d"`; число `global.DIR.*` (`RIGHT=0`, `LEFT=1`, `UP=2`, `DOWN=3`) принимает только `set_facing`; у `move_relative_direction` поле `direction` читается строкой (`__cutscene_json_get_string`), поэтому JSON-число превращается в строку `"2"` и деградирует в `DOWN` с warning.
 - **Easing** (`tween`, `tween_camera`, `jump`): `"linear"` (по умолчанию), `"ease_in"`/`"in"`, `"ease_out"`/`"out"`, `"ease_in_out"`/`"in_out"`/`"ease"`.
 - **Свойства камеры** (`set_property`/`tween`/`lerp` с `kind:"camera"`, `tween_camera`): `"x"`, `"y"`, `"view_x"`, `"view_y"`, `"camera_x"`, `"camera_y"`: левый верхний угол view.
-- **Dot-нотация состояния** (`branch_flag.key`, `guard_global.var`/`end_var`): резолвер `__cutscene_resolve_state_value` понимает `"flag.x"`/`"flags.x"` → `global.flag[$ "x"]`, `"stat.hp"` → `global.stat_hp`, `"entity_state.rm:eid[.field]"` → запись `global.entity_state`, `"struct.field"` → `global[$ struct][$ field]`; префикс `global.` срезается. Ключ без точки читается как `global.flag[key]` (в `branch_flag`) или целая global-переменная (в `guard_global`).
+- **Dot-нотация состояния** (`branch_flag.key`, `guard_global.var`/`end_var`): резолвер `__cutscene_resolve_state_value` срезает ведущий `global.` и понимает `flag.*`/`flags.*`, `stat.*`, `entity_state.rm:eid[.field]` и `struct.field`; ключ без точки берёт `global.flag[key]` (`branch_flag`) или глобал целиком (`guard_global`).
 
 - **`blocking`**: любое действие принимает `"blocking": false` (алиас `"wait": false`): загрузчик оборачивает его в `ActionBackground` и паркует в `manager.background_actions` — очередь идёт дальше, не дожидаясь завершения. Исключения: `wait` и `schedule_action`, у них `blocking`/`wait` означают своё.
 
 Действие с невалидными обязательными полями не создаётся: фабрика возвращает `noone` и пишет `[CUTSCENE] FACTORY: action '<type>' rejected — …` в лог.
 
-## Алиасы типов
+## Алиасы типов { #type-aliases }
 
 `type` приводится к нижнему регистру и прогоняется через `__cutscene_json_normalize_action_type` до обращения к фабрике:
 
@@ -76,7 +106,7 @@ tags:
 | `destroy_entity`, `destroy` | `actor_destroy` | фабрика (`f[$ "destroy_entity"] = f[$ "actor_destroy"]`) |
 | `emote` | `show_emote` | фабрика |
 
-## Движение и анимация
+## Движение и анимация { #movement-animation }
 
 ### `move`
 
@@ -460,7 +490,7 @@ tags:
 { "type": "set_visible", "target": "test_actor", "visible": false }
 ```
 
-## Актёры
+## Актёры { #actors }
 
 ### `actor_create`
 
@@ -573,7 +603,7 @@ tags:
 { "type": "set_emotion", "target": "test_actor", "emotion": "happy", "apply_to_sprite": false, "apply_to_portrait": true }
 ```
 
-## Камера
+## Камера { #camera }
 
 ### `camera_track`
 
@@ -691,7 +721,7 @@ tags:
 { "type": "tween_camera", "property": "x", "to_value": 100, "seconds": 0.5, "easing": "linear" }
 ```
 
-## Диалог
+## Диалог { #dialogue }
 
 ### `dialogue`
 
@@ -819,7 +849,7 @@ Chara [chara:question]: First cue line. #cue:first #line:c1
 { "type": "clear_dialogue" }
 ```
 
-## Музыка и звук
+## Музыка и звук { #audio }
 
 Все music-действия идут через глобальные `play_music_*`/`set_music_*`-функции (`__cutscene_music_call`); отсутствующая функция даёт warning, а не ошибку.
 
@@ -935,6 +965,44 @@ Chara [chara:question]: First cue line. #cue:first #line:c1
 { "type": "music_resume" }
 ```
 
+### `restore_previous_music`
+
+Возвращает трек, вытесненный прошлым `play_music` этой же катсцены (`manager` кладёт `{track, position}` в стек до 8 записей, старые вытесняются; стек чистится в конце сцены). При пустом стеке пишет warning и пропускается; создаёт `ActionRestorePreviousMusic`.
+
+| Поле | Тип | Обяз. | По умолчанию |
+|------|-----|-------|--------------|
+| `resume` | string | нет | `"from_position"`: продолжить с сохранённой позиции; `"from_start"` — с начала |
+| `fade_seconds` | number | нет | `0`: длительность кроссфейда в секундах |
+
+```json title="datafiles/cutscenes/tests/restore_previous_music.json"
+{ "type": "restore_previous_music", "resume": "from_position", "fade_seconds": 0.5 }
+```
+
+### `mark_beat`
+
+Отмечает cinematic beat — имя пишется в `beat_log` менеджера (журнал сбрасывается при старте катсцены). Поток проходит мгновенно: это веха синхронизации, а не пауза. В редакторе beat-нода дополнительно хранит `description`, `color`, `tags` — они editor-only и в JSON игры не попадают. Создаёт `ActionMarkBeat`.
+
+| Поле | Тип | Обяз. | По умолчанию |
+|------|-----|-------|--------------|
+| `beat_name` | string | да | — имя beat'а |
+
+```json
+{ "type": "mark_beat", "beat_name": "reveal" }
+```
+
+### `wait_beat`
+
+Ждёт появления `beat_name` в `beat_log` менеджера — паттерн `wait_dialogue_line`. Уже достигнутый beat засчитывается сразу. По таймауту — warning и завершение. Типовой сценарий — дорожка `parallel`: `wait_beat` → `play_music` («музыка меняется на beat X»). Создаёт `ActionWaitBeat`.
+
+| Поле | Тип | Обяз. | По умолчанию |
+|------|-----|-------|--------------|
+| `beat_name` | string | да | — имя beat'а |
+| `timeout_seconds` | number | нет | `0`: без лимита |
+
+```json title="datafiles/cutscenes/tests/beat_wait_beat.json"
+{ "type": "wait_beat", "beat_name": "hit", "timeout_seconds": 5 }
+```
+
 ### `play_boss_music`
 
 Запускает два слоя синхронно: calm + battle. Создаёт `ActionMusicPlayLayered`.
@@ -1017,7 +1085,7 @@ Chara [chara:question]: First cue line. #cue:first #line:c1
 { "type": "crossfade_music", "intensity": 0.8, "fade": 0.3 }
 ```
 
-## Управление потоком
+## Управление потоком { #flow-control }
 
 ### `wait`
 
@@ -1154,7 +1222,7 @@ Chara [chara:question]: First cue line. #cue:first #line:c1
 { "type": "set_instant", "enabled": true }
 ```
 
-## Состояние и мир
+## Состояние и мир { #state-and-world }
 
 ### `set_flag`
 
@@ -1257,7 +1325,7 @@ Chara [chara:question]: First cue line. #cue:first #line:c1
 { "type": "room_change", "room": "rm_cutsceneTest", "player_x": 160, "player_y": 120 }
 ```
 
-## Ввод
+## Ввод { #input }
 
 ### `partial_control`
 
@@ -1290,7 +1358,7 @@ Chara [chara:question]: First cue line. #cue:first #line:c1
 { "type": "wait_for_interact", "target": "test_actor", "timeout": 1, "timeout_action": "abort_parallel", "interact_action": "continue" }
 ```
 
-## UI и прочее
+## UI и прочее { #ui-misc }
 
 ### `fade_in`
 
@@ -1331,4 +1399,4 @@ Chara [chara:question]: First cue line. #cue:first #line:c1
 - [Диалоги](../systems/dialogue.md) — Chatterbox, `textboxTest_scribble`, yarn-файлы
 - [Музыка](../systems/music.md) — `play_music_*`, layered-треки
 
-<!-- sources: scripts/cutscene_action_factory/cutscene_action_factory.gml:1-1245; scripts/cutscene_load_json/cutscene_load_json.gml:7-538; scripts/scr_cutscene_classes/scr_cutscene_classes.gml:64-5035 (ActionWait:1753, ActionMarkNode:1770, ActionGoToNode:1802, ActionFollowPath:1988, ActionActorCreate:2109, ActionMoveBase:2211, ActionMoveRelativeDirection:2318, ActionMoveDirect:2387, ActionAnimate:2428, ActionSetAnimationFrame:2472, ActionDialogue:2505, ActionRunFunction:2644, ActionSetFacing:2686, ActionWaitForDialogue:2701, ActionSetDialogueSpeed:2741, ActionWaitTyping:2767, ActionDialogueControl:2788, ActionSetPortraitNext:2815, ActionSetPortraitNow:2847, ActionClearDialogue:2897, ActionSetInstantMode:3028, ActionHalt:3037, ActionFlip:3055, ActionSpin:3072, ActionShakeBase:3107, ActionEmote:3175, ActionSetEmotion:3216, ActionTween:3319, ActionLerp:3352, ActionJump:3396, ActionCameraShake:3422, ActionParallel:3496, ActionScheduleAction:3614, ActionAttachToTarget:3760, ActionDetach:3921, ActionBranch:3945, ActionBranchFlag:3988, __cutscene_resolve_state_value:4067, ActionGuardGlobal:4185, ActionCameraCenter:4300, ActionCameraPanToObj:4399, ActionCameraTrackBase:4457, ActionWaitForInteract:4536, ActionSetFlag:4608, ActionSetPlot:4626, ActionSpawnEntity:4637, ActionDestroy:4684, ActionRoomChange:4716, ActionPartialControl:4813, ActionCheckpointState:4880, ActionRestoreState:4936); scripts/scr_cutscene_music/scr_cutscene_music.gml:1-283; scripts/scr_inputApi/scr_inputApi.gml:81-137; scripts/interactionWithNPCsOrObjects/interactionWithNPCsOrObjects.gml:1-70; objects/obj_cutsceneManager/Create_0.gml:500-535; datafiles/cutscenes/cutscene.json; datafiles/cutscenes/tests/*.json -->
+<!-- sources: scripts/cutscene_action_factory/cutscene_action_factory.gml:1-1397; scripts/cutscene_load_json/cutscene_load_json.gml:7-677; scripts/scr_cutscene_classes/scr_cutscene_classes.gml:64-6577; scripts/scr_cutscene_music/scr_cutscene_music.gml:1-283; scripts/scr_inputApi/scr_inputApi.gml:81-137; scripts/interactionWithNPCsOrObjects/interactionWithNPCsOrObjects.gml:1-70; objects/obj_cutsceneManager/Create_0.gml:500-535; datafiles/cutscenes/cutscene.json; datafiles/cutscenes/tests/*.json -->

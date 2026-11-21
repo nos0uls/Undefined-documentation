@@ -12,6 +12,11 @@ tags:
 
 Дерево наследования всех 53 объектов проекта и контракты родителей `par_*`: глубина (`par_depth`), персистентное состояние сущностей (`par_interactable`), декорации (`par_decor`), актёры (`par_actor`) и маркер gameplay-объектов (`par_entity`).
 
+!!! abstract "Кратко"
+    - Два корня: `par_depth` (Z-сортировка `depth = -y`) и `par_entity` (маркер без полей).
+    - `par_interactable` несёт контракт `entity_id`/`entity_state` для сейвов.
+    - Подводный камень: persistent-объектов десять, включая `obj_cutsceneTest`; родителей у них нет.
+
 ## Дерево наследования { #tree }
 
 Построено по `parentObjectId` из `objects/*/*.yy`. Два корня-родителя: `par_depth` (Z-сортировка) и `par_entity` (маркер без родителя).
@@ -47,14 +52,26 @@ par_entity                       # корень-маркер, без родит�
 └── obj_slopeCollider            # треугольный коллайдер склона
 ```
 
+```mermaid
+flowchart TD
+    PD["par_depth: depth = -y, depth_mode"] --> PA["par_actor"]
+    PD --> PD2["par_decor: is_static"]
+    PD --> PI["par_interactable: entity_state"]
+    PA --> OA["obj_actor"]
+    OA --> OD["obj_dummy"]
+    PA --> PL["obj_player (persistent)"]
+    PE["par_entity"] --> OC["obj_collider"]
+    PE --> OS["obj_slopeCollider"]
+```
+
 !!! note "obj_slopeCollider: прямой наследник par_entity"
     `obj_slopeCollider` наследует `par_entity` напрямую, минуя `obj_collider`: под `obj_collider` склон вёл себя как прямоугольная стена, и узкая треугольная проверка `collision()` не доходила до дела (`objects/obj_slopeCollider/Create_0.gml`).
 
 Объекты без родителя (не входят в gameplay-иерархию):
 
-- **Persistent-контроллеры**: `obj_Init`, `obj_globalManager`, `obj_cutsceneManager`, `obj_music_ctrl`, `obj_changingRoomsController`, `obj_pointMarker`, `o_SharedTweener`, `screenshot`;
+- **Persistent-контроллеры**: `obj_Init`, `obj_globalManager`, `obj_cutsceneManager`, `obj_music_ctrl`, `obj_changingRoomsController`, `obj_pointMarker`, `obj_cutsceneTest`, `o_SharedTweener`, `screenshot`;
 - **Меню и UI**: `obj_menu`, `obj_inGameMenu`, `obj_settingsManager`, `obj_saveManager`, `obj_menuBGSpriteChanger`, `obj_p3r_background`, `obj_p3r_pause`, `obj_p3r_settings`, `obj_p3r_title`, `obj_p3r_transition`;
-- **Прочее**: `objRoomChanger`, `obj_anim`, `obj_face`, `textboxTest_scribble`, `obj_devLoader`, `obj_cutsceneTest`, `obj_menuTest`, `obj_sound_test`.
+- **Прочее**: `objRoomChanger`, `obj_anim`, `obj_face`, `textboxTest_scribble`, `obj_devLoader`, `obj_menuTest`, `obj_sound_test`.
 
 ## `par_depth`: контракт глубины { #par-depth }
 
@@ -125,7 +142,15 @@ par_entity                       # корень-маркер, без родит�
 
 ### Контракт взаимодействия
 
-У `par_interactable` нет метода `interact()`: наследники в `Step_0` вызывают `scr_interaction(dialogue_filename, dialogue_node, [_use_mask_check])` из `scripts/interactionWithNPCsOrObjects/` (ресурс называется `interactionWithNPCsOrObjects` по историческим причинам). Функция проверяет: `scr_input_pressed("confirm")` → маркер `obj_pointMarker` игрока → `is_interactable` → `scr_checkUIBlocking` → режим partial control активной катсцены → касание маркера. При успехе: пушит `id` в `global.__interacted_targets` (очередь для `ActionWaitForInteract`, максимум 32), открывает диалог `readDialogue`, инкрементит `interaction_count`, дописывает `"файл:нода"` в `seen_dialogues` и сразу вызывает `__entity_state_save()`.
+У `par_interactable` нет метода `interact()`: наследники в `Step_0` вызывают `scr_interaction(dialogue_filename, dialogue_node, [_use_mask_check])` из `scripts/interactionWithNPCsOrObjects/` (имя ресурса историческое).
+
+Проверки перед срабатыванием: `scr_input_pressed("confirm")` → маркер `obj_pointMarker` игрока → `is_interactable` → `scr_checkUIBlocking` → `partial_control` активной катсцены → касание маркера.
+
+При успехе:
+
+- `id` пушится в `global.__interacted_targets` (очередь для `ActionWaitForInteract`, максимум 32);
+- открывается диалог `readDialogue`, инкрементится `interaction_count`, в `seen_dialogues` дописывается `"файл:нода"`;
+- сразу вызывается `__entity_state_save()`.
 
 `dialogue_filename`/`dialogue_node` задаются в object properties наследника и переопределяются на инстансе в комнате; пустые значения делают объект молчаливым (`npc1/Step_0.gml`).
 

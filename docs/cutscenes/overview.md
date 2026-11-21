@@ -11,6 +11,24 @@ tags:
 
 Катсцена в Undefinedtale-888 — очередь action-структур с контрактом `start`/`update`/`cleanup`, которую покадрово исполняет persistent-объект `obj_cutsceneManager`. Сцена управляет актёрами, камерой, музыкой и диалогами, забирая у игрока частичный или полный контроль до конца очереди.
 
+!!! abstract "Кратко"
+    - Три способа задать сцену: JSON-файл (`cutscene_load_json`), GML-конструкторы `Action*`, `c_*`-DSL из кода и Yarn.
+    - Persistent `obj_cutsceneManager` исполняет `action_queue` покадрово; глобалы `cutscene_active`, `active_cutscene_manager`, `cutscene_camera_override`.
+    - Подводный камень: `scr_cutscene_make` — пустая заглушка; менеджер создают `c_begin`/`cutscene_load_json`.
+
+```mermaid
+flowchart LR
+    J["JSON в datafiles/cutscenes"] --> L["cutscene_load_json + фабрика типов"]
+    C["c_begin + c_* или Yarn &lt;&lt;c_*&gt;&gt;"] --> B["__cutscene_build_mgr"]
+    G["new Action* из кода"] --> A["cutscene_add"]
+    B --> A
+    L --> M["obj_cutsceneManager"]
+    A --> M
+    M --> Q["action_queue → start_cutscene"]
+    Q --> S["Step: cutscene_step_tick"]
+    S --> F["finish_cutscene → destroy"]
+```
+
 ## Три способа задать катсцену
 
 ### JSON-файл: канонический

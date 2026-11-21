@@ -9,6 +9,11 @@ hide:
 
 **Undefinedtale-888** — сюжетно-ориентированная RPG с пазлами на GameMaker (GML 2.3+). Документация описывает архитектуру проекта, игровые системы, движок катсцен и визуальный редактор **Undefscene**.
 
+!!! abstract "Кратко"
+    - Навигационный хаб: установка, архитектура, системы, катсцены, Undefscene, справочник.
+    - Источник истины — код проекта и полный аудит 2026-11 (`audit/2026-11-full-audit/`).
+    - Стек: GameMaker IDE Beta `2026.100.0.1161`, runtime `2026.100.0.1106`, GML 2.3+, MkDocs Material.
+
 <div class="grid cards" markdown>
 
 -   :material-rocket-launch:{ .lg .middle } **Начало работы**
@@ -64,7 +69,7 @@ hide:
     3. [Справочник GML-скриптов](reference/gml-scripts.md): сигнатуры функций.
 
 !!! info "В разработке"
-    Документация обновляется параллельно с развитием проекта. Источник истины — код на ветке `audit-fixes-2026-09` (ревизия `7ee444a`).
+    Документация обновляется параллельно с развитием проекта. Источник истины — код на ветке `audit-fixes-2026-09` (ревизия `f561629`).
 
 ## См. также
 
@@ -73,4 +78,4 @@ hide:
 - [Отладка и тестирование](systems/debug-and-testing.md) — debug-флаг, хоткеи, тест-фреймворк.
 - [FAQ Undefscene](undefscene/faq.md) — частые вопросы по редактору.
 
-<!-- sources: audit_2026-09/08_DOCS_REWRITE_SWARM.md (структура разделов nav); docs/_meta/CODE_REV.txt (ревизия кода 7ee444a); Undefinedtale888/README.md; Undefinedtale888/Undefinedtale888.yyp -->
+<!-- sources: mkdocs.yml (nav); docs/_meta/CODE_REV.txt (ревизия кода f561629); Undefinedtale888/README.md; Undefinedtale888/Undefinedtale888.yyp -->

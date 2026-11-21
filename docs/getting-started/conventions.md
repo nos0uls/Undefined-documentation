@@ -10,6 +10,11 @@ tags:
 
 Правила именования и оформления кода в `Undefinedtale888/`. Формальный стандарт зафиксирован в `guide.md` в корне проекта; ниже приведено то, что реально соблюдено в коде, с расхождениями.
 
+!!! abstract "Кратко"
+    - Префиксы ресурсов (`obj_`, `par_`, `scr_`, `c_*`, `rm_`, `spr_`) и их фактические исключения.
+    - Контракты кода: `self`-поля инстансов, `global.*` для API, dirty-flag пересчёты.
+    - Подводный камень: имена ресурсов ≠ именам функций (`interactionWithNPCsOrObjects.gml` экспортирует `scr_interaction`).
+
 ## Именование ресурсов { #naming-assets }
 
 | Префикс | Ресурс | Примеры из проекта |
@@ -27,7 +32,11 @@ tags:
 | `shd_` | Шейдеры | `shd_grayscale`, `shd_p3r_glow`, `shd_Chara_Eyes` |
 
 !!! note "Фактические исключения"
-    Часть ресурсов именуется без префикса или по-своему: объекты `bush`, `npc1`, `npc2`, `pinkBench`, `sand`, `screenshot`, `textboxTest_scribble`, `spr_pinkBench` (объект с именем в спрайтовом префиксе), `objRoomChanger` (camelCase без подчёркивания); комнаты `DevRoom1`, `SCREENSHOTS`, `roomForDialogueTesting`; музыка встречается и как `mus_`, и как `music_`; спрайты `bush2`, `npc`, `kachela` без `spr_`. `guide.md` предписывает `fnt_`/`snd_`/`shd_`/`tls_`, но шрифты фактически идут как `ft_*`, а тайлсеты: `grassTile`, `ts_main`.
+    Часть ресурсов названа без стандартного префикса или со смещённым шаблоном:
+
+    - **объекты**: `bush`, `npc1`, `npc2`, `pinkBench`, `sand`, `screenshot`, `textboxTest_scribble`, `spr_pinkBench`, `objRoomChanger`;
+    - **комнаты и аудио**: `DevRoom1`, `SCREENSHOTS`, `roomForDialogueTesting`, префиксы `mus_` и `music_`;
+    - **спрайты, шрифты, тайлсеты**: `bush2`/`npc`/`kachela` без `spr_`; шрифты `ft_*` вместо `fnt_*`; тайлсеты `grassTile`, `ts_main` вместо `tls_*`.
 
 ## Именование в коде { #naming-code }
 

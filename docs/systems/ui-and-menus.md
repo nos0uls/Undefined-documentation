@@ -10,6 +10,11 @@ tags:
 
 Экраны меню Undefinedtale-888: главное меню (`obj_menu`), in-game меню (`obj_inGameMenu`), настройки (`obj_settingsManager`), всплывающие уведомления и механизм блокировки ввода `scr_checkUIBlocking`. Все меню читают ввод через единый слой `scr_ui_read_actions` и рисуются в Draw GUI.
 
+!!! abstract "Кратко"
+    - Три экрана: `obj_menu`, `obj_inGameMenu` (ITEM/STAT/OPT), `obj_settingsManager` (4 состояния).
+    - Единый ввод `scr_ui_read_actions` + кэшированная `scr_checkUIBlocking` (dirty-флаги от `obj_globalManager`).
+    - Подводный камень: Esc — жёсткий алиас `back`, работает только у объектов из `scr_ui_objects_list()`.
+
 ## Общие строительные блоки
 
 | Скрипт | Назначение |
@@ -66,7 +71,11 @@ tags:
 
 ### Отрисовка и указатель
 
-`Draw_64` рисует `application_surface` через `shd_grayscale`, затем UI в цвете. Масштаб мир→GUI единый: `s = min(gui_w/view_w, gui_h/view_h)` с letterbox-центрированием; все координаты заданы в view-единицах и домножаются на `s`. Окно списка предметов анимировано: `height` интерполируется `66 ↔ 176`, `yBox`: `88 ↔ 32`. Сердце-указатель `spr_StatHeart` движется через `menu_move_heart()` (lerp по `menu_heartpos`), цель вычисляется в `Step_0` от текущего экрана.
+`Draw_64` рисует `application_surface` через `shd_grayscale`, затем UI в цвете:
+
+- **Масштаб**: единый `s = min(gui_w/view_w, gui_h/view_h)` с letterbox-центрированием (координаты в view-единицах × `s`).
+- **Анимация окна предметов**: `height` интерполируется `66 ↔ 176`, `yBox`: `88 ↔ 32`.
+- **Указатель**: `spr_StatHeart` движется через `menu_move_heart()` (`lerp` по `menu_heartpos`), цель считается в `Step_0`.
 
 Возврат фокуса после закрытия настроек — одноразовый `global.ingame_menu_return_index` (инициализируется `-1` в `obj_Init`): `obj_settingsManager` пишет туда `INGAME_MENU_OPT_INDEX`, а новый `obj_inGameMenu` клэмпит значение в `sel_option`.
 
@@ -94,14 +103,24 @@ tags:
 
 `settings_categories`: `Управление`, `Звук`, `Разное`, `Выйти в меню`.
 
-- **Управление**: строки берутся из `scr_input_actions_list()` (9 действий) плюс «Назад»; два слота `input_<action>1/2`, `left`/`right` переключают `selected_col`. Confirm входит в `REBIND` для `rebind_action`/`rebind_slot`. Правила ребинда: слот 1 нельзя очистить (Backspace/Delete → `error` и уведомление), слот 2 очищается в `-1`; запрещены `vk_enter`, `vk_f1..vk_f12` и Shift для всех действий кроме `run` (для `run` боковые `vk_lshift`/`vk_rshift` нормализуются в `vk_shift`); запрещённая клавиша даёт уведомление. Занятая клавиша отклоняется с уведомлением только если она дефолтна для чужого слота; прочие коллизии `scr_input_rebind_slot` освобождает, возвращая слот к дефолту или `-1`. Детали: [Ввод](input.md).
-- **Звук**: `master_volume`, `music_volume`, `sfx_volume`: шаг `0.1`, клэмп `0..1`. Изменение применяется сразу (`audio_master_gain`, `global.set_music_volume_fade` для музыки), а запись файла отложена до выхода из меню.
-- **Разное**: раскладка берётся из единого источника `scr_settings_misc_items()`: `borderless`, `debug`, `reset_controls`, `full_reset`, затем условные `playtime` (при `__total_playtime_seconds > 0`) и `devload` (при `global.debug`), последним всегда `back`. `borderless` переключает `fullscreen_borderless` (поле `fullscreen` принудительно `false`, нативный полный экран не используется); `debug` нельзя включить при `global.clean_state` (уведомление; выключение не блокируется); `playtime`: readonly, confirm показывает уведомление со `scr_format_playtime`; `devload` переключает `devload_focus` (стартовый фокус на кнопке DEV-LOAD в `obj_saveManager` в режиме загрузки).
+- **Управление**: строки из `scr_input_actions_list()` (9 действий) + «Назад»; два слота `input_<action>1/2` (`left`/`right` выбирают `selected_col`).
+  - Confirm входит в `REBIND` для `rebind_action`/`rebind_slot`.
+  - Слот 1 очистить нельзя (`Backspace`/`Delete` → `error`); слот 2 очищается в `-1`.
+  - Запрещены `vk_enter`, `vk_f1..vk_f12` и `Shift` (кроме `run`, где `vk_lshift`/`vk_rshift` нормализуются в `vk_shift`).
+  - Дефолтная клавиша чужого слота отклоняется; прочие коллизии `scr_input_rebind_slot` освобождает (дефолт или `-1`). Детали: [Ввод](input.md).
+- **Звук**: `master_volume`, `music_volume`, `sfx_volume`: шаг `0.1`, клэмп `0..1`. Изменение применяется сразу (`audio_master_gain`, `global.set_music_volume_fade`), запись файла отложена до выхода.
+- **Разное**: пункты из `scr_settings_misc_items()`: `borderless`, `debug`, `reset_controls`, `full_reset`, условные `playtime` (`__total_playtime_seconds > 0`) и `devload` (`global.debug`), и `back`.
+  - `borderless` переключает `fullscreen_borderless` (`fullscreen` принудительно `false`).
+  - `debug` заблокирован на включение при `global.clean_state` (выключение не блокируется).
+  - `playtime`: readonly, confirm выводит уведомление со `scr_format_playtime`; `devload` ставит стартовый фокус `DEV-LOAD` в `obj_saveManager`.
 - **Выйти в меню**: сохраняет настройки, уничтожает `obj_player`, снимает volume/shader-стеки (`scr_menu_volume_pop`, `scr_menu_shader_pop`), ставит `global.menu_return_focus = 1` и уходит в `rm_roomMenu`, минуя `handle_back`.
 
 ### Применение и сохранение
 
-Редактируется локальная копия `local_settings = scr_settings_deep_copy(global.player_settings)`: все ключи из `global.default_settings` (`scr_settingsManager.gml`). `scr_settings_apply_and_save(local_settings, mode)` принимает `mode` = `"apply"`, `"save"` или `"both"`, обновляет `global.player_settings` и вызывает `scr_applySettings` (окно borderless через `window_set_showborder`/`window_set_size`/`window_set_position`, громкости, `global.debug`, пересборка `global.input_map`) и/или `scr_saveSettings` (текстовый файл `ключ=значение` в `global.settings_file`).
+Редактируется копия `local_settings = scr_settings_deep_copy(global.player_settings)` по ключам `global.default_settings` (`scr_settingsManager.gml`):
+
+- `scr_settings_apply_and_save(local_settings, mode)` (`"apply"` / `"save"` / `"both"`) обновляет `global.player_settings`.
+- `scr_applySettings` применяет borderless-окно (`window_set_showborder`/`size`/`position`), громкость, `global.debug` и `global.input_map`; `scr_saveSettings` пишет `player_settings.dat`.
 
 `handle_back()` из корня: `apply_and_save_settings()` → ветвление по режиму: `return_to_ingame_menu` пересоздаёт `obj_inGameMenu` с фокусом на OPT; `overlay_mode` размораживает игрока; комнатный режим уходит в `rm_roomMenu`. Затем `scr_menu_volume_pop()`, `scr_menu_shader_pop()`, `shader_guard_owned = false` и `instance_destroy()`. `Destroy_0` — страховка: снимает shader-guard, если меню уничтожено извне.
 
@@ -110,7 +129,10 @@ tags:
 
 ## Уведомления
 
-`global.show_notification(text)` (определена в `obj_Init/Create_0`) пишет в единственный слот `obj_globalManager`: `notification_text`, `notification_active = true`, `notification_timer = notification_duration`. Очереди нет: новый вызов перезаписывает текущее уведомление и сбрасывает таймер. `scr_global_handle_notifications()` декрементит таймер по `delta_time` (FPS-независимо, `notification_duration = 1` секунда) и вызывается из `obj_globalManager/Step_0`; `scr_global_on_room_change` сбрасывает слот при смене комнаты. Рисуется в `Draw_64` менеджера: жёлтый текст `ft_inGameFont` по центру view.
+`global.show_notification(text)` (`obj_Init/Create_0`) пишет в слот `obj_globalManager`: `notification_text`, `notification_active = true`, `notification_timer = notification_duration` (`1` с). Очереди нет — новый вызов перезаписывает текст и сбрасывает таймер.
+
+- `scr_global_handle_notifications()` декрементит таймер по `delta_time` (`Step_0`); `scr_global_on_room_change` очищает слот на смене комнаты.
+- Отрисовка в `Draw_64` менеджера: жёлтый текст `ft_inGameFont` по центру view (при длинной строке в `rm_settings` центр уведомления перекрывает пункт «Разное»).
 
 Вызывают её, в частности, `INFO` предмета, отказы ребинда, блокировка debug-переключателя и `obj_p3r_title`.
 
@@ -130,7 +152,25 @@ return [
 ];
 ```
 
-`scr_checkUIBlocking(exclude_self = false, include_cutscene = true)` возвращает `true`, если существует инстанс хотя бы одного объекта из списка (пропускаются инстансы с `non_blocking = true` и вызывающий инстанс при `exclude_self`), открыт `obj_sound_test.is_open` либо при `include_cutscene` активны `global.cutscene_active` / `cutscene_camera_override`. Результат кэшируется в `global.__ui_blocking_cache*`: dirty-флаги каждый Step выставляет `obj_globalManager`, поэтому пересчёт идёт раз в кадр; вызовы с `exclude_self` не кэшируются. Тот же список читает слой ввода (`scr_input__is_cutscene_blocked_here`): перечисленные объекты продолжают видеть реальный ввод во время катсцены.
+```mermaid
+flowchart TD
+    Q["scr_checkUIBlocking(exclude_self, include_cutscene)"] --> Ex{"exclude_self?"}
+    Ex -->|нет| Cache{"кэш свеж: __ui_blocking_dirty?"}
+    Cache -->|да| Hit["вернуть кэш"]
+    Cache -->|нет| Scan["скан scr_ui_objects_list + obj_sound_test.is_open"]
+    Ex -->|да| Scan
+    Scan --> Found{"есть активный UI без non_blocking?"}
+    Found -->|да| RetTrue["true"]
+    Found -->|нет| CS{"include_cutscene и cutscene_active/override?"}
+    CS -->|да| RetTrue
+    CS -->|нет| RetFalse["false"]
+```
+
+Порядок проверки `scr_checkUIBlocking(exclude_self = false, include_cutscene = true)`:
+
+- **UI-инстансы**: истина, если жив хотя бы один объект из `scr_ui_objects_list()` (пропускаются `non_blocking = true` и вызывающий при `exclude_self`) или открыт `obj_sound_test.is_open`.
+- **Катсцена**: при `include_cutscene` дополнительно учитываются `global.cutscene_active` и `global.cutscene_camera_override`.
+- **Кэширование**: результат хранится в `global.__ui_blocking_cache*` и пересчитывается раз в кадр (`obj_globalManager` поднимает dirty-флаги каждый Step); вызовы с `exclude_self` кэш обходят.
 
 Игрок и интерактивные объекты проверяют блокировку перед движением и взаимодействием (см. [Игрок](player.md), [Взаимодействие](interaction.md)).
 
@@ -170,7 +210,11 @@ return [
 
 ## P3R-прототип
 
-Семейство `obj_p3r_title` / `obj_p3r_pause` / `obj_p3r_settings` / `obj_p3r_background` / `obj_p3r_transition` — экспериментальные меню в стилистике с твинами (TweenGMS) и палитрой `scr_p3r_palette`. Боевым UI не являются: созданы под `DevRoom1`, где триггер `obj_menuTest` открывает title по `K` и pause по `L`. Используют `scr_p3r_menu_state_create`/`scr_p3r_menu_nav` (обёртка над `scr_ui_nav_vertical`); guard'ы `scr_menu_shader_*`/`scr_menu_volume_*` поднимает только `obj_p3r_pause`: title/settings обходятся без них. Title, pause и settings включены в список UI-блокеров, чтобы не пропускать ввод игрока.
+Семейство `obj_p3r_title` / `obj_p3r_pause` / `obj_p3r_settings` / `obj_p3r_background` / `obj_p3r_transition` — экспериментальные меню в стилистике с твинами (TweenGMS) и палитрой `scr_p3r_palette`.
+
+- **Точки входа**: боевым UI не являются; созданы под `DevRoom1`, где триггер `obj_menuTest` открывает title по `K` и pause по `L`.
+- **Ввод и guard'ы**: используют `scr_p3r_menu_state_create`/`nav` и входят в `scr_ui_objects_list()`. Guard'ы `scr_menu_shader_*`/`volume_*` поднимает только `obj_p3r_pause`.
+- **Известный дефект (`S09-01`)**: одиночное нажатие `back` одновременно закрывает открытые `obj_p3r_settings` и лежащий под ним `obj_p3r_pause`.
 
 ## См. также
 

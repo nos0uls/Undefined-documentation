@@ -11,7 +11,22 @@ tags:
 
 Актёр катсцены — инстанс, зарегистрированный в `actor_map` менеджера под строковым ключом и адресуемый из действий через `target`. Камера — это `view_camera[0]`: пока играет катсцена, ею владеют camera-действия, а follow-камера игрока отключена флагом `global.cutscene_camera_override`.
 
+!!! abstract "Кратко"
+    - `actor_map[ключ] → инстанс`: спавн `actor_create`/`spawn_entity`, движение `move_to_point`, attach-реестр `__cutscene_attachments`.
+    - Камера: `view_camera[0]`, camera-действия и `kind:"camera"` у `tween`/`set_property`/`lerp`.
+    - Подводный камень (`X3-01`): в 6 комнатах встроенный `view[0].objectId = obj_player` перехватывает `ActionCameraPan` (в `rm_uphill_school` камеру оттягивает обратно к игроку на `view_x=222`, тогда как edge-кламп в `rm_playground` работает чисто `view_x=0`).
+
 ## Объекты актёров
+
+```mermaid
+flowchart LR
+    Spawn["actor_create / spawn_entity"] --> AM["actor_map: ключ → инстанс"]
+    Src["player / имя объекта / instance id"] --> Resolve["resolve_target"]
+    AM --> Resolve
+    Resolve --> Acts["move_to_point / set_xy / facing / emote / attach"]
+    Cam["camera_* действия"] --> VC["view_camera[0]"]
+    VC -.->|"cutscene_camera_override"| PF["пропуск follow в obj_player/Step_2"]
+```
 
 Иерархия: `par_depth` (Z-сортировка `depth = -y`, `depth_mode`, `attached_target`, `is_static`) → `par_actor` (тонкий родитель, события наследуются) → `obj_actor` (движение, facing, idle) → `obj_dummy` (наследник `obj_actor` со спрайтом `spr_Dummy`, тестовый/заглушечный актёр).
 
@@ -33,7 +48,9 @@ tags:
 
 1. `sprite_or_object`/`actor_sprite` резолвится в object-ассет или sprite-ассет: имя объекта → спавнится этот объект; имя спрайта → спавнится дефолтный объект актёра с подставленным `sprite_index`; ключ отсутствует или имя не резолвится в object/sprite-ассет → дефолтный объект.
 2. Инстанс создаётся через `instance_create_depth(x, y, -y, obj)`: глубина сразу соответствует сортировке `depth = -y`.
-3. Если `copy_from`/`copy_target` резолвится в живой инстанс (через `__cutscene_resolve_copy_source`: тот же `resolve_target`, плюс прямой instance id), копируются `sprite_index`, `image_index`, `image_speed`, `image_xscale`, `image_yscale`, `image_blend`, `image_alpha`, `visible`, а также `facing_direction`, `auto_face`, `auto_walk` (только если поля объявлены у источника). **`depth` не копируется**: isometric sorting пересчитает его из `y`. Явно заданный спрайт перекрывает скопированный.
+3. При `copy_from`/`copy_target` (резолв через `__cutscene_resolve_copy_source`, приоритет у `copy_target`):
+   - копируются `sprite_index`, `image_*`, `visible` и объявленные у источника `facing_direction`, `auto_face`, `auto_walk`;
+   - `depth` не копируется (его ставит `par_depth` из `-y`), а явный `sprite_or_object` перекрывает скопированный спрайт.
 4. Инстанс регистрируется: `actor_map[key] = inst`, `actor_specs[key] = {sprite, x, y, copy}`: `actor_specs` нужен для пересоздания актёра после `room_change` (см. [архитектуру](architecture.md)).
 
 Для произвольных объектов (не «болванок» актёров) есть `spawn_entity`: поля `object`/`actor_sprite` (имя объекта, обязательно хотя бы одно), `x`, `y` (обязательные), `key`/`actor_name`, `depth`, `persistent`. Объект спавнится как есть, ключ тоже попадает в `actor_map`. Для наследников `par_depth` поле `depth` игнорируется: их Create перезаписывает глубину выражением `-y`.
@@ -64,7 +81,10 @@ tags:
 1. `chara_sprites` (struct с полями `up`/`down`/`left`/`right`, значения обязаны быть sprite-ассетами, строковые имена не пройдут проверку `sprite_exists`) — приоритетная таблица; заполняется внешним кодом (`run_function` с whitelisted-скриптом, код комнаты/инстанса). Из JSON напрямую её не собрать.
 2. Fallback Чары срабатывает, только если объявлено поле `actor_id` и `actor_id == "player"`: `spr_Chara_walking_R/L/D/U`. Движок это поле нигде не выставляет (единственный читатель: `obj_actor/Step_0`), поэтому fallback срабатывает лишь на актёрах, которым его присвоили вручную.
 
-Когда актёр стоит (`move_active == false`), через `idle_delay_frames` кадров подставляется idle-спрайт из `chara_idle_sprites` (задаётся методом `set_idle_sprites(up, down, left, right)`): спрайт выбирается по текущему walking-спрайту сравнением `sprite_index` с полями `chara_sprites` либо с `spr_Chara_walking_*` напрямую (вторая проверка не смотрит на `actor_id`, она по факту текущего спрайта). Отсутствующее направление оставляет текущий кадр. `idle_anim_speed = 0`: стоп-кадр на нулевом кадре.
+Когда актёр стоит (`move_active == false`), через `idle_delay_frames` кадров подставляется спрайт из `chara_idle_sprites` (метод `set_idle_sprites(up, down, left, right)`):
+
+- направление определяется сравнением текущего `sprite_index` с полями `chara_sprites` или с `spr_Chara_walking_*` напрямую (вторая ветка не проверяет `actor_id`);
+- отсутствующее направление оставляет текущий кадр; `idle_anim_speed = 0` держит нулевой кадр.
 
 `__cutscene_anim_override = true` (ставят `animate` при `image_speed > 0` и `set_animation_frame`) отключает всю авто-подстановку (ни walking, ни idle) для pose-hold. Актёр без `chara_sprites`, `actor_id` и явного `actor_sprite` остаётся с `sprite_index` по умолчанию объекта (у `obj_actor` его нет, инстанс невидим).
 
@@ -72,7 +92,10 @@ tags:
 
 ## Движение и коллизии
 
-`move_to_point(tx, ty, spd, collision)` взводит `move_active`, движение идёт в `Step_0` покадрово. При `collision: true` проверяется единый solid-набор проекта: `obj_collider` + `par_decor` + `par_interactable` (та же проходимость, что у игрока), включая `collision_line` до точки шага против туннелирования. Остановка о препятствие ставит `move_blocked = true` и пишет warning: это видимый в логе «не дошёл», а не успешное прибытие.
+`move_to_point(tx, ty, spd, collision)` взводит `move_active`, движение идёт в `Step_0` покадрово:
+
+- при `collision: true` проверяется единый solid-набор (`obj_collider`, `par_decor`, `par_interactable`) и `collision_line` до точки шага против туннелирования;
+- столкновение с препятствием ставит `move_blocked = true` и пишет warning (актёр остановился до цели).
 
 ## Привязка: `attach_to_target` / `detach`
 
@@ -89,7 +112,11 @@ tags:
 | `duration_seconds` | `0` | `> 0`: позиция дотвинивается за указанное время, иначе телепорт |
 | `detach_on_cutscene_end` | `true` | Снять привязку в `finish_cutscene` |
 
-`detach` снимает запись (поле `destroy_after_detach: true` дополнительно уничтожает инстанс); позиция при отвязке всегда сохраняется; поле `keep_world_position`, которое пишет экспортёр, не читается и логируется как мёртвое. При уничтожении любой из сторон запись удаляется с warning.
+`detach` (`ActionDetach`) снимает запись из `__cutscene_attachments`:
+
+- `keep_world_position = true` (по умолчанию) сохраняет текущие мировые координаты актёра;
+- `keep_world_position = false` возвращает актёра в `pre_attach_x/y`, сохранённые при `attach_to_target` (при отсутствии записи/полей пишется warning);
+- `destroy_after_detach: true` уничтожает отвязанный инстанс; при гибели любой стороны запись чистится с warning.
 
 ## Камера
 

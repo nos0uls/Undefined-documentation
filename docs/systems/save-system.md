@@ -11,6 +11,11 @@ tags:
 
 Слотовые сейвы в текстовых файлах: три слота `save1`–`save3` в `working_directory`, UI выбора слота (`obj_saveManager`), атомарная запись (`scr_saveSave`), версионируемый разбор (`scr_saveLoad`) и общий счётчик времени (`game_state.dat`).
 
+!!! abstract "Кратко"
+    - 3 слота + сейвпоинт `obj_save` в мире + экран `rm_savesSelect` с `obj_saveManager`.
+    - Формат v3: 14 позиционных строк, атомарная запись через `.tmp`, миграция v1/v2.
+    - Подводный камень: ни перезапись, ни удаление слота не спрашивают подтверждения.
+
 ## Обзор
 
 - **Слоты**: фиксированный список `["save1", "save2", "save3"]`, единый источник: `scr_save_slot_names()` в `scr_saveLoad.gml`. Файл слота: `working_directory + <slot> + ".txt"`.
@@ -22,7 +27,10 @@ tags:
 
 ### `obj_save`: сейвпоинт в мире
 
-Наследник `par_interactable`. В `Step_0` при нажатии `confirm`, когда маркер игрока (`global.obj_player.marker_id`) внутри bbox объекта и UI не заблокирован (`scr_checkUIBlocking`), регистрирует взаимодействие в `global.__interacted_targets` (лимит 32 записей) и при заполненных `dialogue_filename`/`dialogue_node` запускает Yarn-диалог через `readDialogue`. После закрытия текстового окна (`__waiting_dialogue_close`) создаёт `obj_saveManager` с `mode = SAVEMENU_MODE.SAVE`. Без диалога меню открывается в том же кадре.
+Наследник `par_interactable`. В `Step_0` при нажатии `confirm` и маркере игрока (`global.obj_player.marker_id`) внутри bbox (без `scr_checkUIBlocking`):
+
+- регистрирует взаимодействие в `global.__interacted_targets` (лимит 32 записи);
+- при заполненных `dialogue_filename`/`dialogue_node` запускает Yarn-диалог через `readDialogue` и открывает `obj_saveManager` (`mode = SAVEMENU_MODE.SAVE`) после закрытия окна (`__waiting_dialogue_close`); без диалога — в том же кадре.
 
 ### `obj_saveManager`: меню слотов
 
@@ -35,25 +43,39 @@ tags:
 | `up`/`down` | стрелки | выбор слота, звук `move` |
 | `confirm` | `Enter`/`Z` | `SAVE` → `scr_saveSave()` в выбранный слот; `LOAD` → `scr_saveLoad()` для занятого слота или `scr_defaultLoad()` для пустого |
 | `delete` | `B` (геймпад: Select) | только в `LOAD`: удаляет файл слота без подтверждения |
-| `back` | `X`/`Shift` (геймпад: B/Circle) | закрывает меню; в `LOAD` дополнительно `room_goto(rm_roomMenu)` |
+| `back` | `X` (геймпад: B/Circle; `Esc` — жёсткий алиас UI) | закрывает меню; в `LOAD` дополнительно `room_goto(rm_roomMenu)` |
 
 !!! warning "Подтверждений нет"
     Ни перезапись занятого слота, ни удаление не требуют подтверждения: операции выполняются сразу по `confirm`/`delete`.
 
 !!! note "Подсказка в игре"
-    `Draw_64` выводит подсказку «Esc/X - назад», но действие `back` по умолчанию привязано к `X`/`Shift`, а `Esc` назначен на `menu`: `actions.menu` менеджер не обрабатывает, поэтому `Esc` меню не закрывает.
+    `Draw_64` выводит подсказку «Esc/X - назад». Действие `back` по умолчанию привязано к `X` (слот 1) и `gp_face2` (слот 2); `Esc` срабатывает через жёсткий алиас `back` в UI-контексте, поэтому и `Esc`, и `X` меню закрывают.
 
 **Стартовый фокус** (`Step_0`): в `SAVE`: `global.current_save_slot` или первый слот; в `LOAD` по приоритету: dev-load (только `global.debug` и настройка `devload_focus`) → `current_save_slot` → `last_played_save_slot` → первый существующий сейв.
 
-**Дополнительное поведение:**
+**Дополнительное поведение и заметки аудита:**
 
 - Пустой слот в `LOAD` запускает «новую игру»: `scr_defaultLoad()` сбрасывает сессию и ведёт в `rm_uphill_school` (377, 187, `DIR.DOWN`).
-- При неудаче сейва/загрузки `current_save_slot` откатывается к прежнему значению, играется звук `back`, показывается уведомление `"Save failed"`/`"Load failed"`.
-- Удаление слота перекидывает `current_save_slot`/`last_played_save_slot` на первый существующий слот (либо первый слот списка, если сейвов не осталось), если они указывали на удалённый.
-- В `debug` под списком появляется пункт `DEV-LOAD` → `room_goto(rm_devLoad)`; у существующих сейвов у нижней границы рамки слота рисуются координаты `x`, `y`.
-- Отрисовка в `Draw GUI` (`Draw_64`): Scribble-текст, рамка `spr_saveUI`, имя комнаты из метаданных или «Сейв N», кэшированная строка playtime (`playtime_labels`, настройки `playtime_*` в `Create_0`).
+- При неудаче сейва/загрузки `current_save_slot` откатывается, играется `back`, выводится `"Save failed"`/`"Load failed"`.
+- Удаление слота перекидывает `current_save_slot`/`last_played_save_slot` на первый живой слот (или первый слот списка).
+- В `debug` виден пункт `DEV-LOAD` → `rm_devLoad`; у занятых слотов внизу рамки рисуются координаты `x, y` (накладываются поверх текста/времени слота).
+- Отрисовка в `Draw_64`: Scribble-текст, рамка `spr_saveUI`, имя комнаты или «Сейв N», строка playtime; низкий контраст `#762828` текста выделения на рамке `#762828` отмечен как визуальный дефект (`S08-07`).
 
 **Кэш метаданных.** `obj_Init` при старте прогревает `global.__save_slot_metadata_cache` «шапками» всех слотов через `scr_save_read_metadata`. Меню берёт данные из кэша (`variable_clone`, чтобы не мутировать кэш) с fallback на чтение файла; после записи/удаления слота кэш синхронизируется явно.
+
+```mermaid
+sequenceDiagram
+    participant UI as obj_saveManager
+    participant SS as scr_saveSave
+    participant SL as scr_saveLoad
+    participant FS as save*.txt / game_state.dat
+    UI->>SS: confirm на слоте
+    SS->>FS: запись в .tmp → file_rename (атомарно)
+    UI->>SL: confirm на занятом слоте
+    SL->>FS: чтение + валидация в локальные
+    SL->>SL: применить глобалы (битый файл отклонён)
+    SL->>SL: finish_cutscene → очистка → room_goto + __dev_spawn
+```
 
 ## Запись: `scr_saveSave()`
 
@@ -85,9 +107,14 @@ tags:
 
 **Детект версии** по строке после `entity_state`: начинается с `{` → stats_json формата v3 (затем строка Chatterbox и номер версии); число → v2; EOF → v1. Сейв с `_save_version > SAVE_FORMAT_VERSION` отклоняется с ошибкой в логе: раскладка полей новее текущей неизвестна.
 
-**Миграция v1/v2.** Секции статов в старых сейвах нет; применяются стартовые дефолты: `stat_hp = 99`, `stat_maxhp = 99`, `stat_base_atk = 0`, `stat_base_def = 0`, `stat_lv = 20`, `stat_gold = 99`, `player_name = "CHARA"`. Для сейвов v3 без `base_atk`/`base_def` база выводится вычитанием бонуса экипировки из сохранённых `atk`/`def`. Эффективные `stat_atk`/`stat_def` всегда пересчитываются `scr_stats_recalc()`: сохранённым значениям не доверяют.
+**Миграция v1/v2.** В старых сейвах нет секции статов, поэтому подставляются дефолты `scr_inventory_init` (`stat_hp`/`stat_maxhp` `99`, `base_atk`/`base_def` `0`, `lv` `20`, `gold` `99`, `"CHARA"`).
 
-**Chatterbox.** При непустой JSON-строке: `ChatterboxVariablesImport`; при отсутствии данных (v1/v2 или пустая строка): `ChatterboxVariablesResetAll()` + `ChatterboxVariablesClearVisitedAll()`, чтобы переменные и visited-метки прошлой сессии не утекли в загруженную.
+Для v3 без `base_atk`/`base_def` база выводится вычитанием бонуса экипировки; эффективные `stat_atk`/`stat_def` всегда пересчитывает `scr_stats_recalc()`.
+
+**Chatterbox.** При непустой JSON-строке вызывается `ChatterboxVariablesImport`; при отсутствии данных (v1/v2 или пустая строка) запускаются `ChatterboxVariablesResetAll()` + `ChatterboxVariablesClearVisitedAll()`, чтобы переменные прошлой сессии не утекли в загруженную.
+
+!!! warning "Ошибка ResetAll после выборов (`S07-01`)"
+    Если до загрузки в этой сессии игрок проходил диалоговые выборы, `ChatterboxVariablesResetAll()` вызывает `show_error` на константах и на `visited(...)`-ключах с пробелами (например, `RM_002: FOUNTAIN`).
 
 **Применение.** Заполняются `__save_playtime_seconds`, `inventory` (или `scr_inventory_init()` при битой секции), `equipped_weapon`/`equipped_armor` по индексам, `flag`, `plot`, `entity_state`, `stat_*`, `player_name`; координаты уходят в `global.__next_spawn_*`.
 
@@ -104,7 +131,10 @@ tags:
 
 ## Быстрый сейв: `scr_global_quick_save()`
 
-Вызывается по `F7` из `scr_global_debug_hotkeys` (только при включённом `global.debug`). Отказывается, если открыт UI или идёт катсцена (`scr_checkUIBlocking`) и в служебных/menu-комнатах (`global.is_menu_room`). При пустом `current_save_slot` молча берёт первый слот списка. После успешного `scr_saveSave()` обновляет `last_played_save_slot`, `game_state` (включая `total_playtime_seconds`) и запись слота в `__save_slot_metadata_cache`, затем показывает уведомление `"Saved"`.
+Вызывается по `F7` из `scr_global_debug_hotkeys` (только при включённом `global.debug`). Отказывается, если открыт UI, идёт катсцена (`scr_checkUIBlocking`) или текущая комната входит в `global.is_menu_room`:
+
+- при пустом `current_save_slot` выбирает первый слот списка;
+- после `scr_saveSave()` обновляет `last_played_save_slot`, `game_state` (`total_playtime_seconds`) и кэш `__save_slot_metadata_cache`, затем выводит уведомление `"Saved"`.
 
 ## Playtime
 
@@ -120,7 +150,10 @@ tags:
 
 ## `entity_state` и мировые флаги в сейве
 
-`global.entity_state` — реестр состояний сущностей с ключами `"room_name:entity_id"` (`scr_entity_state_get/set/clear`), сериализуется в сейв целиком (строка 11). Персистентные комнатные флаги живут в том же реестре под зарезервированной сущностью `"_room"` (`scr_world_flag_set`/`scr_world_flag_get`). Сессионные `global.room_flags` в сейв не входят и сбрасываются при загрузке/новой игре. См. [Глобальное состояние](../architecture/global-state.md).
+`global.entity_state` — реестр состояний сущностей с ключами `"room_name:entity_id"` (`scr_entity_state_get/set/clear`), целиком сериализуемый в строку 11 сейва.
+
+- Персистентные комнатные флаги лежат в этом же реестре под зарезервированной сущностью `"_room"` (`scr_world_flag_set`/`scr_world_flag_get`).
+- Сессионные `global.room_flags` в сейв не входят и сбрасываются при загрузке и новой игре. См. [Глобальное состояние](../architecture/global-state.md).
 
 ## Что сохраняется / что нет
 

@@ -11,15 +11,20 @@ tags:
 
 Императивный слой поверх очереди действий: функции `c_*` собирают `Action*`-struct'ы в очередь менеджера катсцен между `c_begin()` и `c_play()`, а `cutscene_*`-хелперы создают действия напрямую или управляют загрузкой. Те же команды доступны из Yarn-скриптов через `ChatterboxAddFunction`.
 
+!!! abstract "Кратко"
+    - `c_begin` → `c_*` команды → `c_play`: сборка очереди в `__cutscene_build_mgr` или инъекция в живую сцену.
+    - ~40 имён зарегистрированы в Chatterbox: `<<c_wait(60)>>` из Yarn вызывает тот же билдер.
+    - Подводный камень: девять `c_*`-команд — пустые стабы; вызов вне сессии молча теряется.
+
 ## Как устроена сборка
 
 ```mermaid
 flowchart LR
-    A[c_begin] --> B["global.__cutscene_build_mgr<br/>(obj_cutsceneManager, не запущен)"]
+    A["c_begin"] --> B["global.__cutscene_build_mgr — менеджер сборки"]
     C["c_* команды"] --> D["__cutscene_builder_add"]
     D --> E["cutscene_add(mgr, action)"]
     E --> F["mgr.action_queue"]
-    G[c_play] --> H["mgr.start_cutscene()"]
+    G["c_play"] --> H["mgr.start_cutscene()"]
     F --> H
 ```
 
@@ -30,7 +35,7 @@ flowchart LR
 
 Единицы: длительности задаются в кадрах, скорости в px/кадр (в отличие от JSON-DSL, где секунды и px/sec).
 
-Аргумент `_target` везде одинаков: строковый ключ актёра, object index или instance id; резолвится в рантайме через менеджер. У команд с обязательным target пустой/`undefined` target отклоняет действие и пишет `[CUTSCENE] ПРЕДУПРЕЖДЕНИЕ` в консоль (`__cutscene_cmd_require_target`). Исключения: `c_halt`, `c_shakeobj` и одноаргументные формы `c_flip`/`c_visible`: они всё равно ставят действие в очередь через `__cutscene_selected_actor()` (тоже с предупреждением), но с пустым target `""`, который в рантайме резолвится в `noone`.
+Аргумент `_target` единый: ключ актёра, object index или instance id. Пустой или `undefined` target отклоняется с warning в `__cutscene_cmd_require_target` (кроме `c_halt`, `c_shakeobj` и коротких форм `c_flip`/`c_visible`, которые подставляют `""` → `noone`).
 
 !!! warning "Вызов вне сессии"
     Если нет ни активной катсцены, ни build-менеджера, `__cutscene_builder_add` молча возвращает `noone`, и команда просто теряется. Всегда оборачивайте последовательность в `c_begin`/`c_play` (или вызывайте из идущей катсцены/диалога).
@@ -142,15 +147,32 @@ flowchart LR
 
 ## Примеры
 
-```gml title="Сборка катсцены из GML"
-var _mgr = c_begin("intro_scene");     // obj_cutsceneManager в build-слоте
-c_setxy("npc_guard", 320, 240);        // ActionSetXY → очередь _mgr
-c_facing("npc_guard", "down");         // ActionSetFacing
-c_emote("npc_guard");                  // ActionEmote (спрайт по умолчанию)
-c_sfx("snd_wobble");                   // ActionPlaySFX
-c_wait(30);                            // ActionWait — полсекунды при 60 fps
-c_play(_mgr);                          // start_cutscene() — очередь исполняется
-```
+=== "JSON"
+    ```json title="datafiles/cutscenes/intro_scene.json"
+    {
+      "cutscene_id": "intro_scene",
+      "settings": { "fps": 60 },
+      "actions": [
+        { "type": "set_position", "target": "npc_guard", "x": 320, "y": 240 },
+        { "type": "set_facing", "target": "npc_guard", "direction": "down" },
+        { "type": "show_emote", "target": "npc_guard" },
+        { "type": "play_sfx", "sound": "snd_wobble" },
+        { "type": "wait", "seconds": 0.5 }
+      ]
+    }
+    ```
+    Запуск: `cutscene_play_json("cutscenes/intro_scene.json")` или `<<c_play_json("cutscenes/intro_scene.json")>>`.
+
+=== "GML DSL"
+    ```gml title="Сборка катсцены из GML"
+    var _mgr = c_begin("intro_scene");     // obj_cutsceneManager в build-слоте
+    c_setxy("npc_guard", 320, 240);        // ActionSetXY → очередь _mgr
+    c_facing("npc_guard", "down");         // ActionSetFacing
+    c_emote("npc_guard");                  // ActionEmote (спрайт по умолчанию)
+    c_sfx("snd_wobble");                   // ActionPlaySFX
+    c_wait(30);                            // ActionWait — полсекунды при 60 fps
+    c_play(_mgr);                          // start_cutscene() — очередь исполняется
+    ```
 
 ```yarn title="datafiles/Dialogues/testDialogue.yarn — нода Cutscene-Bridge-Demo"
 <<c_begin("dialogue_bridge_demo")>>

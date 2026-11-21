@@ -9,6 +9,11 @@ tags:
 
 Headless-компиляция проекта через Igor, консольный движок сборки GameMaker. Собирает IFF-пакет (`.zip`) без запуска IDE и самой игры.
 
+!!! abstract "Кратко"
+    - Headless-сборка через Igor → IFF-пакет `.zip`, цель `Linux Compile`, runtime `2026.100.0.1106`.
+    - Игровые проверки идут через `tools/run_qa_probes.sh` и `tools/run_cutscene_tests.sh` в изолированном HOME.
+    - Подводный камень: `run_cutscene_tests.sh` удаляет `BUILD_DIR/game` (и `cache` при `CLEAN_CACHE=1`) — пути проверяют до запуска.
+
 ## Команда
 
 ```bash

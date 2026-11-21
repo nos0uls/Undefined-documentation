@@ -11,6 +11,11 @@ tags:
 
 Единый API ввода (`scr_inputApi`) отделяет физические клавиши от игровых действий: код опрашивает имена действий (`"confirm"`, `"run"`), а привязку к клавишам клавиатуры и кнопкам геймпада разрешает слой ввода.
 
+!!! abstract "Кратко"
+    - 9 действий × 2 слота (клавиатура + геймпад) в `global.input_map`, API `scr_input_down`/`pressed`/`repeater`.
+    - Геймпад: слоты `0..3`, крестовина + левый стик с порогом `±0.5`, фронты через `scr_input_gamepad_update`.
+    - Подводный камень: блокировка двухуровневая — UI (`scr_checkUIBlocking`) и катсцена (`partial_control` + виртуальный ввод).
+
 ## Действия и слоты биндов
 
 `scr_input_actions_list()` возвращает единый список из 9 переназначаемых действий. Его читают UI ребинда, сброс биндов (`scr_resetInputToDefault`) и построение карты ввода (`scr_buildInputMap`):
@@ -19,7 +24,9 @@ tags:
 return ["up","down","left","right","run","confirm","back","menu","delete"];
 ```
 
-Привязки хранятся в `global.player_settings` в виде двух слотов на действие: поле `input_<action>1` — клавиша клавиатуры, поле `input_<action>2` — кнопка геймпада. Значение `-1` означает пустой слот (допустимо только для слота 2). `scr_buildInputMap(settings)` собирает из них `global.input_map`, структуру `действие → [слот1, слот2]`; коды прогоняются через `scr_input_normalize_key`, поэтому мусор из испорченного файла настроек не доходит до `keyboard_check`/`gamepad_button_check`.
+Привязки хранятся в `global.player_settings` в виде двух слотов на действие: `input_<action>1` (клавиатура) и `input_<action>2` (геймпад), `-1` = пустой слот (только для слота 2).
+
+`scr_buildInputMap(settings)` собирает `global.input_map` (`действие → [слот1, слот2]`) и прогоняет коды через `scr_input_normalize_key`, отсеивая невалидные значения из повреждённого файла настроек.
 
 Контракт `input_map`: слот 1 — vk-код клавиатуры (целые `2..255`), слот 2 — код кнопки геймпада (`gp_face1`..`gp_padr`, т.е. `32769..32784`); клавиатурный код в слоте 2 и gp-код в слоте 1 нормализуются в `-1`.
 
@@ -32,7 +39,7 @@ return ["up","down","left","right","run","confirm","back","menu","delete"];
 | `left` | `vk_left` | `gp_padl` + стик влево | Движение, навигация меню |
 | `right` | `vk_right` | `gp_padr` + стик вправо | Движение, навигация меню |
 | `run` | `vk_shift` | `gp_face3` (X / Square) | Модификатор скорости в `scr_player_movement` |
-| `confirm` | `ord("Z")` | `gp_face1` (A / Cross) | Взаимодействие (`interactionWithNPCsOrObjects`), продвижение диалога, подтверждение в меню |
+| `confirm` | `ord("Z")` | `gp_face1` (A / Cross) | Взаимодействие (`scr_interaction`), продвижение диалога, подтверждение в меню |
 | `back` | `ord("X")` | `gp_face2` (B / Circle) | Отмена в меню, пропуск катсцены (`obj_cutsceneManager`) |
 | `menu` | `ord("C")` | `gp_face4` (Y / Triangle) | Открытие/закрытие in-game меню (`scr_callMenuInit`) |
 | `delete` | `ord("B")` | `gp_select` | Удаление слота сохранения (`obj_saveManager`) |
@@ -53,11 +60,29 @@ return ["up","down","left","right","run","confirm","back","menu","delete"];
 
 ## Инициализация
 
-`obj_Init/Create_0.gml` готовит глобалы ввода: `global.input_map = scr_buildInputMap(global.player_settings)` (после `scr_loadSettings`/`scr_applySettings`), дефолты репитера `global.input_repeater_defaults`, пустое состояние `global.__input_repeat_state`, структуры `global.__gamepad_axis_prev`/`__gamepad_axis_pressed` и кэш UI-блокировки. `global.default_settings` с дефолтными биндами создаётся кодом верхнего уровня `scr_settingsManager.gml` при загрузке программы, ещё до `obj_Init`.
+`obj_Init/Create_0.gml` готовит глобалы ввода после `scr_loadSettings`/`scr_applySettings`:
+
+- `global.input_map = scr_buildInputMap(global.player_settings)`, `global.input_repeater_defaults` и `__input_repeat_state`;
+- `global.__gamepad_axis_prev` / `__gamepad_axis_pressed` и кэш UI-блокировки.
+
+База дефолтов `global.default_settings` создаётся на уровне скрипта `scr_settingsManager.gml` ещё до `obj_Init`.
 
 ## API опроса
 
 Три функции покрывают все режимы чтения ввода. Все принимают имя действия и сами проверяют блокировку катсценой.
+
+```mermaid
+flowchart LR
+    KB["keyboard_* + gamepad_*"] --> Map["global.input_map: действие → слоты 1/2"]
+    Map --> Down["scr_input_down (удержание)"]
+    Map --> Press["scr_input_pressed (один кадр)"]
+    Map --> Rep["scr_input_repeater (повтор 200/120 мс)"]
+    Down --> Gate{"cutscene_active?"}
+    Press --> Gate
+    Rep --> Gate
+    Gate -->|"partial_control фильтр"| Virt["__cutscene_virtual_* → false"]
+    Gate -->|"свободно"| Game["obj_player / меню / scr_interaction"]
+```
 
 | Функция | Сигнатура | Поведение |
 |---------|-----------|-----------|
@@ -119,8 +144,13 @@ return ["up","down","left","right","run","confirm","back","menu","delete"];
 
 Два независимых механизма:
 
-- **UI-блокировка** (`scr_checkUIBlocking(exclude_self, include_cutscene)`): `true`, если открыт блокирующий UI (единый список `scr_ui_objects_list()`: `obj_settingsManager`, `obj_menu`, `obj_saveManager`, `obj_inGameMenu`, `textboxTest_scribble`, p3r-меню и др., плюс `obj_sound_test` при `is_open`) или активна катсцена (`global.cutscene_active` / `global.cutscene_camera_override` при `include_cutscene`). Результат кэшируется в пределах кадра (только вызовы без `exclude_self`; с ним идёт полный пересчёт): dirty-флаги `global.__ui_blocking_dirty*` выставляет `obj_globalManager` каждый Step. Инстансы с `non_blocking = true` и вызывающий инстанс при `exclude_self` из проверки исключаются.
-- **Блокировка катсценой** (`scr_input__is_cutscene_blocked_here(action)`): при `global.cutscene_active` ввод не-UI объектов подменяется виртуальным (`__cutscene_virtual_down` на инстансе; продюсеров нет, фактически читается `false`). UI-объекты из того же `scr_ui_objects_list()` продолжают видеть реальный ввод; к ним точечно добавлены `obj_cutsceneManager` и `obj_sound_test`. Режим `partial_control_type` менеджера катсцены сужает блокировку: при `FREE` ввод свободен, при `WHITELIST` пропускаются действия из `partial_control_allowed_actions` (`scr_input__partial_control_allows` разворачивает алиасы `"move"` → направления + `run` и `"interact"` → `confirm`; при пустом списке допустим только `confirm`).
+- **UI-блокировка** (`scr_checkUIBlocking(exclude_self, include_cutscene)`):
+  - `true`, если открыт объект из `scr_ui_objects_list()` (`obj_settingsManager`, `obj_menu`, `obj_saveManager`, `obj_inGameMenu`, `textboxTest_scribble`, p3r-меню и `obj_sound_test.is_open`) или активна катсцена;
+  - кэшируется в пределах кадра через dirty-флаги `obj_globalManager` (`exclude_self` кэш обходит);
+  - инстансы с `non_blocking = true` пропускаются.
+- **Блокировка катсценой** (`scr_input__is_cutscene_blocked_here(action)`):
+  - при `global.cutscene_active` не-UI объекты получают виртуальный ввод (`false`), а UI-объекты (+ `obj_cutsceneManager`, `obj_sound_test`) читают реальный;
+  - при `FREE` ввод открыт, при `WHITELIST` работают действия из `partial_control_allowed_actions` (`"move"`, `"interact"`), пустой список оставляет только `confirm`.
 
 Подробнее о режимах частичного контроля: [Partial Control](../cutscenes/partial-control.md).
 

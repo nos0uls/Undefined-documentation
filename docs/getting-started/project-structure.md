@@ -7,7 +7,12 @@ tags:
 
 # Структура проекта
 
-Карта каталогов GameMaker-проекта `Undefinedtale888/` и роли файлов в корне. Состав указан по фактическому содержимому репозитория (ветка `audit-fixes-2026-09`).
+Карта каталогов GameMaker-проекта `Undefinedtale888/` и роли файлов в корне. Состав указан по фактическому содержимому репозитория и полному аудиту 2026-11.
+
+!!! abstract "Кратко"
+    - Карта каталогов `objects/`, `scripts/`, `rooms/`, `datafiles/` и корневых файлов проекта.
+    - Объём проекта: 53 объекта, 127 собственных скриптов (~20 700 строк), 16 комнат, ~260 библиотечных файлов.
+    - Подводный камень: `scr_cutscene_classes.gml` — god-file на 6 577 строк, треть собственного кода.
 
 ## Корень проекта { #root }
 
@@ -27,7 +32,7 @@ tags:
 | Каталог | Содержимое | Примечания |
 |---|---|---|
 | `objects/` | 53 объекта | Системные `obj_Init`, `obj_globalManager`, `obj_music_ctrl`, `obj_cutsceneManager`; родители `par_depth`, `par_actor`, `par_decor`, `par_entity`, `par_interactable`; библиотечный `o_SharedTweener`. Есть объекты без префикса (`bush`, `npc1`, `pinkBench`, `textboxTest_scribble`) |
-| `scripts/` | 359 скриптов, один ресурс = один `.gml` | Свои: `scr_*` (модули), `c_*` (GML-билдер катсцен), `cutscene_*` (JSON-движок). Библиотеки: `Chatterbox*`/`__Chatterbox*` (103), `scribble*`/`__scribble_*` (110), `TGMX_*` (12) |
+| `scripts/` | 127 собственных скриптов, один ресурс = один `.gml` | Свои: `scr_*` (модули), `c_*` (GML-билдер катсцен), `cutscene_*` (JSON-движок). Библиотеки: `Chatterbox*`/`__Chatterbox*` (103), `scribble*`/`__scribble_*` (110), `TGMX_*` (12) |
 | `rooms/` | 16 комнат | Служебные: `rm_init`, `rm_roomMenu`, `rm_savesSelect`, `rm_settings`, `rm_devLoad`. Игровые и тестовые: `rm_playground`, `rm_uphill_school`, `DevRoom1`, `rm_cutsceneTest`, `SCREENSHOTS` и др. `RoomCreationCode.gml` есть у части комнат |
 | `datafiles/` | Included Files | См. раздел ниже |
 | `sounds/` | 8 аудио-ресурсов | Музыка `mus_*`/`music_*` (`mus_intro`, `music_menu`, `music_SchoolRoutine`), звуки `snd_*` (`snd_text_ch1`, `snd_wobble`) |

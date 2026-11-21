@@ -12,6 +12,11 @@ tags:
 
 `obj_player` — управляемый персонаж: persistent-инстанс, который переживает переходы между комнатами, читает ввод движения, разрешает коллизии со стенами и склонами, держит маркер взаимодействия и центрирует камеру. Родитель — `par_actor` (цепочка `par_actor` → `par_depth`), спрайт и маска — `spr_Chara_walking_D`.
 
+!!! abstract "Кратко"
+    - Persistent-игрок: дедуп по `__room_born`/`__dedup_survivor`, спавн-оверрайд `global.__next_spawn_*`.
+    - Конвейер Step: UI-блок → room-lock → movement → animation → facing → marker → `event_inherited` (depth).
+    - Подводный камень: End-Step follow-камера конфликтует со встроенным `view[0].objectId` в шести комнатах и с `cutscene_camera_override`.
+
 ## События
 
 | Событие | Файл | Содержание |
@@ -20,6 +25,18 @@ tags:
 | Step | `objects/obj_player/Step_0.gml` | Конвейер кадра: `scr_player_debug_ghost` → `scr_player_ui_blocking` → `scr_player_room_lock` → `scr_player_movement` → `scr_player_animation` → `scr_player_facing` → `scr_player_marker_update` → `event_inherited()` (depth) |
 | Begin Step | `objects/obj_player/Step_1.gml` | `__room_born = room`, сброс `__dedup_survivor` |
 | End Step | `objects/obj_player/Step_2.gml` | Follow-камера `view_camera[0]` |
+
+```mermaid
+flowchart LR
+    S1["Step_1: __room_born = room"] --> S0["Step_0"]
+    S0 --> M["scr_player_movement: ввод → xspd/yspd"]
+    M --> C["scr_collision_resolve: стены + склоны"]
+    C --> A["scr_player_animation: спрайт + facing"]
+    A --> MK["scr_player_marker_update: obj_pointMarker"]
+    MK --> D["event_inherited — par_depth: depth = -y"]
+    S0 --> S2["Step_2: clamp камеры к комнате"]
+    S2 -.->|"пропуск при cutscene_camera_override"| Skip["камерой владеет катсцена"]
+```
 | CleanUp | `objects/obj_player/CleanUp_0.gml` | Уничтожение `marker_id`, инвалидация `global.obj_player` |
 
 Draw-событие не зарегистрировано: `Draw_0.gml` — файл-сирота, спрайт рисует движок.
@@ -34,11 +51,14 @@ Draw-событие не зарегистрировано: `Draw_0.gml` — фа
 
 Позиция выжившего разрешается по приоритету:
 
-1. `global.__next_spawn_x` / `global.__next_spawn_y` / `global.__next_spawn_facing`: явный спавн-оверрайд (пишут `scr_saveLoad` при загрузке сейва и `scr_defaultLoad` при новой игре; `obj_Init` лишь инициализирует их в `undefined`). Применяется к выжившему, глобалы обнуляются в `undefined`. Facing дополнительно ставит спрайт через `scr_sprite_for_facing`. DEV-спавн идёт по отдельному каналу `global.__dev_spawn_*` → `scr_global_handle_dev_spawn` и `__next_spawn_*` не трогает.
+1. `global.__next_spawn_x`/`__next_spawn_y`/`__next_spawn_facing`: явный оверрайд (пишут `scr_saveLoad` и `scr_defaultLoad`; `obj_Init` ставит `undefined`). Применяется к выжившему, глобалы сбрасываются, а facing ставит спрайт через `scr_sprite_for_facing` (DEV-спавн идёт отдельно через `__dev_spawn_*`).
 2. Если жив `obj_changingRoomsController`, позицию уже задал переход: контроллер пишет `obj_player.x = newX`, `obj_player.y = newY` сразу после `room_goto` (`scr_room_fade_update`), если переход не помечен `__player_pos_by_manager` (катсценный путь Room Start менеджера).
 3. Иначе редакторские координаты дубля переносятся на выжившего.
 
-После дедупа выживший «оседает»: `__room_born = room`, затем каждый Begin Step обновляет `__room_born` текущей комнатой. Поэтому второй Create от программного спавна отличается от перенесённого: «уроженец» комнаты без метки выжившего уничтожается дедупом нового инстанса. Сам DEV-спавн (`scr_global_handle_dev_spawn`, вызывает `obj_globalManager`) второй инстанс не создаёт: при живом игроке переставляет его, при отсутствии создаёт.
+После дедупа выживший «оседает»: `__room_born = room`, и каждый Begin Step обновляет это поле текущей комнатой.
+
+- Программный спавн второй копии отличает «уроженца» от перенесённого игрока и уничтожает лишний экземпляр.
+- Сам DEV-спавн (`scr_global_handle_dev_spawn` в `obj_globalManager`) дубль не создаёт: живого игрока переставляет, отсутствующего создаёт.
 
 В конце Create инстанс пишет `global.obj_player = id`, глобальную ссылку на единственного игрока. CleanUp обнуляет её в `noone`, если ссылка указывает на уничтожаемый инстанс.
 
@@ -82,7 +102,9 @@ Solid-группы — `obj_collider`, `par_decor`, `par_interactable`. Пров
 
 `scr_collision_resolve` вызывается из `scr_player_movement` до применения `xspd`/`yspd` и работает в контексте игрока:
 
-1. `resolve_solid(obj_collider)` → `resolve_solid(par_decor)` → `resolve_solid(par_interactable)` (инстанс-метод из Create). Каждый проход предиктивно корректирует `xspd`/`yspd`: поджатие к стене попиксельно (лимит `max(1, ceil|xspd|, ceil|yspd|) + 1` шагов), step-up на низкий бортик до `ceil|xspd|` px при свободных клетках подъёма и назначения, snap-down (спуск на уступ до `ceil|xspd|` px), стык к полу/потолку по вертикали.
+1. `resolve_solid` по порядку (`obj_collider` → `par_decor` → `par_interactable`):
+   - попиксельное поджатие к стене (лимит `max(1, ceil|xspd|, ceil|yspd|) + 1` шагов);
+   - step-up на бортик и snap-down до `ceil|xspd|` px, затем стык по вертикали.
 2. Склоны: `instance_place_list` по `obj_slopeCollider` в клетке `(x + xspd, y + yspd)` (broad-phase по прямоугольной маске `spr_collider`); каждый найденный клин резолвится `scr_player_slope_resolve`, следующий клин видит уже подправленные скорости.
 3. Корректирующее выталкивание: резолв предиктивный и не выводит тело, уже сидящее внутри solid (пересекающиеся коллайдеры разных групп, сдвинувшийся коллайдер). Ищется ближайшая свободная клетка кольцами радиусом `1..16` по 8 направлениям (шаг 45°), координаты округляются.
 
@@ -111,7 +133,10 @@ Solid-группы — `obj_collider`, `par_decor`, `par_interactable`. Пров
 
 ## Анимация, facing и маркер
 
-`facing_direction` — направление взгляда (`global.DIR`: `RIGHT=0`, `LEFT=1`, `UP=2`, `DOWN=3`). Источник истины — спрайт: `scr_player_facing` каждый Step синхронизирует поле через `scr_facing_for_sprite` (выходит, пока `global.active_cutscene_manager.is_running`); спрайт вне набора ходьбы (idle, эмоция от катсцены) даёт `-1`; прежний facing сохраняется. При спавне поле ставится из `global.__next_spawn_facing` или `global.DIR.UP`.
+`facing_direction` — направление взгляда (`global.DIR`: `RIGHT=0`, `LEFT=1`, `UP=2`, `DOWN=3`), источник истины — спрайт:
+
+- `scr_player_facing` каждый Step синхронизирует поле через `scr_facing_for_sprite` (пока `global.active_cutscene_manager.is_running`, обновление пропускается);
+- спрайт вне набора ходьбы даёт `-1`, сохраняя прежний facing; при спавне ставится `global.__next_spawn_facing` или `DIR.UP`.
 
 `scr_player_animation(ui_blocking, movement_inputs)`:
 
@@ -128,7 +153,10 @@ Solid-группы — `obj_collider`, `par_decor`, `par_interactable`. Пров
 | `UP` | `(x, y − 15)` |
 | `DOWN` | `(x, y + 5)` |
 
-Читатели маркера — `scr_interaction` (скрипт `interactionWithNPCsOrObjects`: `point_in_rectangle` по bbox интерактива, `position_meeting` по маске при `_use_mask_check`), `obj_save`, `obj_sound_test`; все берут точку через `global.obj_player.marker_id`, а не по object index: при дубле `obj_pointMarker` тот отдал бы чужой инстанс. `instance_find(obj_pointMarker, 0)` применяет только сам игрок: при перехвате живого маркера в Create и в `scr_player_marker_update`. Debug-отрисовку кружка по F3 делает `obj_globalManager` Draw GUI.
+Читатели маркера: `scr_interaction` (скрипт `interactionWithNPCsOrObjects`: `point_in_rectangle` по bbox или `position_meeting` по маске), `obj_save` и `obj_sound_test`.
+
+- Все читатели берут точку через `global.obj_player.marker_id`, а не `instance_find`, чтобы при дубле маркера не прочитать чужой инстанс.
+- `instance_find(obj_pointMarker, 0)` использует только сам `obj_player` при перехвате живого маркера в Create и `scr_player_marker_update`; debug-кружок по F3 рисует `obj_globalManager`.
 
 ## Depth и камера
 

@@ -11,6 +11,11 @@ tags:
 
 Fade-переходы между комнатами: триггер `objRoomChanger` запускает persistent-контроллер `obj_changingRoomsController`, который затемняет экран, выполняет `room_goto` и ставит игрока в целевую точку. Побочные эффекты смены комнаты (музыка, антизастревание) обрабатывает `obj_globalManager` через `scr_global_on_room_change` и `scr_global_transition_safety`.
 
+!!! abstract "Кратко"
+    - Триггер `objRoomChanger` (параметры `room_name`/`x_position`/`y_position`) → persistent-фейд `obj_changingRoomsController`.
+    - `delta_time`-фейд ~0.17 с в чёрное и ~0.33 с обратно; позицию игрока пишет контроллер или катсцена.
+    - Подводный камень: rollback/загрузка сейва не отменяет живой контроллер — внешняя смена комнаты фейд доигрывает на месте.
+
 ## Обзор
 
 Переход строится на двух объектах:
@@ -102,7 +107,7 @@ Draw рисует чёрный прямоугольник `draw_rectangle(0, 0, 
 
 ## Что переживает переход
 
-- Persistent-объекты: `obj_player`, `obj_globalManager`, `obj_Init`, `obj_cutsceneManager`, `obj_music_ctrl`, `obj_changingRoomsController`, `obj_pointMarker`, `o_SharedTweener`, `screenshot`. Дедуп `obj_player` при повторном спавне описан в [Игрок](player.md).
+- Persistent-объекты: `obj_player`, `obj_globalManager`, `obj_Init`, `obj_cutsceneManager`, `obj_music_ctrl`, `obj_changingRoomsController`, `obj_pointMarker`, `obj_cutsceneTest`, `o_SharedTweener`, `screenshot`. Дедуп `obj_player` при повторном спавне описан в [Игрок](player.md).
 - Музыка: трек с пометкой `global.music_persist_track` (ставит катсценное `ActionMusicPlay` с `persist_room_change`) не перезаписывается музыкой комнаты, пока `global.cutscene_active` и пометка совпадает с играющим `music_current`; на финале сцены пометку снимает `finish_cutscene`. Подробнее: [Музыка](music.md).
 - Катсцена: при запущенной сцене `obj_cutsceneManager/Other_5` (Room End) снимает `__transition_actor_snapshot` (позиции актёров и их исходный `persistent`-флаг), актёры со spec помечаются переходным `persistent`; `Other_4` (Room Start) возвращает флаг пережившим и пересоздаёт погибших по spec. Сцена продолжается в новой комнате. Подробнее: [Катсцены: архитектура](../cutscenes/architecture.md).
 

@@ -10,6 +10,11 @@ tags:
 
 В проекте 16 комнат: служебная `rm_init`, четыре меню-комнаты, три связанные игровые локации и набор dev/тест-комнат. Фактический порядок комнат задаёт массив `RoomOrderNodes` в `Undefinedtale888.yyp`: он определяет стартовую комнату и последовательность обхода `room_next`/`room_previous`.
 
+!!! abstract "Кратко"
+    - Список и порядок 16 комнат из `RoomOrderNodes`, слои и Instance Creation Code.
+    - Переходы: `objRoomChanger` → `obj_changingRoomsController` с фейдом.
+    - Подводный камень (`X3-01`): в 6 комнатах (`DevRoom1`, `rm_after_tunnel`, `rm_idk`, `rm_playground`, `rm_road_curve`, `rm_uphill_school`) `view[0].objectId = obj_player` перехватывает `ActionCameraPan` (возвращает камеру к игроку, например в `rm_uphill_school` на `view_x=222`; ручной edge-кламп в `rm_playground` при этом работает ровно).
+
 ## Порядок комнат (Room Order)
 
 Порядок из `RoomOrderNodes` (сверху вниз — от `room_first` к `room_last`):
@@ -96,7 +101,9 @@ function scr_layer_ensure_instances() {
 
 ## Переходы между комнатами
 
-Триггер перехода — `objRoomChanger`. Свойства инстанса в .yy: `room_name` (целевая комната), `x_position`/`y_position` (точка спавна; `-1` по оси = позиция самого триггера), `eyes_glow` (визуальный флаг перехода). При столкновении с `obj_player` снимок свойств пишется в `pending_*`, а в следующем Step создаётся persistent `obj_changingRoomsController`, который выполняет фейд и `room_goto`. Подробности см. в [Переходы между комнатами](../systems/room-transitions.md).
+Триггер перехода — `objRoomChanger` (`room_name` — целевая комната, `x_position`/`y_position` — точка спавна, `-1` = координата самого триггера, `eyes_glow` — флаг эффекта).
+
+При столкновении с `obj_player` свойства сохраняются в `pending_*`, а в следующем Step создаётся persistent `obj_changingRoomsController`, который делает фейд и `room_goto`. Подробности см. в [Переходы между комнатами](../systems/room-transitions.md).
 
 | Комната | Целевая комната | Спавн (x, y) |
 |---------|-----------------|--------------|

@@ -11,6 +11,11 @@ tags:
 
 Музыкальный движок с time-based фейдами, intro+loop, двухслойными треками (calm/battle), приглушением и фазовыми последовательностями. Весь API — функции в `global.*`, создаваемые `scr_music_init()`; покадровое обновление выполняет persistent-контроллер `obj_music_ctrl`.
 
+!!! abstract "Кратко"
+    - API музыки — функции-поля `global.*` из `scr_music_init()`; тик фейдов в `obj_music_ctrl/Step`.
+    - Три пространства громкости: настройки `__music_volume`, живое `music_volume`, `duck`-множитель.
+    - Подводный камень: `music_persist_track` самоснимается после любой явной смены трека — persist-эффект одноразовый.
+
 ## Архитектура
 
 ```mermaid
@@ -95,7 +100,8 @@ flowchart TD
 Модульные приватные функции скрипта: `__music_handoff_to_prev(fade_sec)`: перенос уходящего трека и battle-слоя в prev-каналы; `__music_fade_lerp(timer, duration, from, to)`: линейная интерполяция по оставшемуся времени.
 
 !!! warning "Два пространства громкости"
-    `global.__music_volume` — значение слайдера настроек (источник истины из сейва; пишут `obj_Init`, `scr_applySettings`, `obj_settingsManager`). `global.music_volume` / `music_volume_target` — живое состояние движка. Прямая запись в `music_volume` обходит fade/duck-логику, а запись в `__music_volume` не даёт немедленного звука: движок синхронизируется через `set_music_volume_fade(__music_volume, 0)`. Функций `set_music_duck` в API нет: только `duck_music` / `unduck_music`.
+    - `global.__music_volume`: значение слайдера настроек из сейва (пишут `obj_Init`, `scr_applySettings`, `obj_settingsManager`).
+    - `global.music_volume` / `music_volume_target`: живое состояние движка; прямая запись обходит fade/duck, а запись в `__music_volume` требует `set_music_volume_fade(__music_volume, 0)` (функции `set_music_duck` нет — используйте `duck_music`/`unduck_music`).
 
 ## SFX: scr_play_sfx и scr_SFXPlay
 
@@ -117,7 +123,10 @@ flowchart TD
 | `global.__music_volume` | `obj_Init` (дефолт), `scr_applySettings`, `obj_settingsManager` (слайдер музыки) | `__music_get_settings_volume` (цель фейдов движка) |
 | `global.__sfx_volume` | `obj_Init` (дефолт), `scr_applySettings`, `obj_settingsManager` (слайдер SFX) | `scr_play_sfx` |
 
-Источник истины — `global.player_settings.master_volume` / `music_volume` / `sfx_volume` (файл `player_settings.dat`). `scr_menu_volume_push(target = 0.8)` на время меню ставит `audio_master_gain` в 80 % текущего с учётом вложенности (`__menu_volume_depth`); `scr_menu_volume_pop` на нуле стека восстанавливает `player_settings.master_volume`, а не снимок, чтобы изменённые внутри настройки значения не откатывались. Вызывают: `obj_p3r_pause` (Create/Destroy), `obj_inGameMenu` (ручной push при overlay-настройках), `obj_settingsManager` / `scr_settings_step_root` (pop при выходе).
+Источник истины — `global.player_settings` (`master_volume`, `music_volume`, `sfx_volume` в `player_settings.dat`):
+
+- `scr_menu_volume_push(target = 0.8)` приглушает `audio_master_gain` до 80 % с учётом вложенности (`__menu_volume_depth`);
+- `scr_menu_volume_pop()` на нуле стека берёт `player_settings.master_volume` (изменённые настройки не откатываются); вызывается в `obj_p3r_pause`, `obj_inGameMenu`, `obj_settingsManager`.
 
 ## Аудио-ассеты (`sounds/`)
 
@@ -163,9 +172,12 @@ Action-классы (`scr_cutscene_music.gml`) дергают движок че�
 
 Живые shorthand-обёртки — только `cutscene_music_pitch`, `cutscene_music_pause`, `cutscene_music_resume`; остальные экшены фабрика собирает через `new` напрямую.
 
-**Persist-трек.** `ActionMusicPlay` с `persist_room_change = true` (дефолт и в конструкторе, и в JSON) ставит `global.music_persist_track = snd`, при `false` или при не-persist вызове пометка снимается (`noone`). Действует, пока идёт катсцена; на финале `finish_cutscene` (`obj_cutsceneManager/Create_0.gml`) делает `unduck_music(0)` (на случай забытого приглушения) и сбрасывает `music_persist_track = noone`, после чего смена комнаты снова выбирает трек комнаты.
+**Persist-трек.** `ActionMusicPlay` с `persist_room_change = true` (дефолт конструктора и JSON) ставит `global.music_persist_track = snd`; не-persist вызов сбрасывает пометку (`noone`), а `finish_cutscene` вызывает `unduck_music(0)` и очищает persist-трек.
 
-**Checkpoint snapshot/restore.** `ActionCheckpointState` с `include_music` (дефолт `true`) пишет в snapshot секцию `music`: `current_track`, `volume` + override/fade-поля, `pitch`, `paused`, `duck_multiplier`, `layered_mode`, `layer2_asset` + calm-ассет, `layer_intensity`, `persist_track`. `ActionRestoreState` с `restore_music` вызывает `__cutscene_restore_music_state` через общий `__cutscene_apply_snapshot` (тот же путь использует debug-rollback по `R`): сначала гасятся предзапущенные loop-инстансы (`music_loop_prestart_*`, чтобы не остались висеть на паузе), затем `persist_track`/`pitch`, перезапуск трека `play_music_immediate` либо подъём слоёв `play_music_layered` + `set_music_layer_intensity`, `duck_music`, `set_music_volume_fade` и `paused` — последним, чтобы гейн/питч применились до фриза.
+**Checkpoint snapshot/restore.** `ActionCheckpointState` (`include_music = true`) сохраняет в snapshot секцию `music` (`current_track`, `volume` + override/fade, `pitch`, `paused`, `duck_multiplier`, `layered_mode`, `layer2_asset`, `layer_intensity`, `persist_track`):
+
+- `ActionRestoreState` (`restore_music`) и debug-rollback (`R`) вызывают `__cutscene_restore_music_state`;
+- порядок отката: стоп `music_loop_prestart_*` → восстановление `persist_track`/`pitch` → перезапуск трека/слоёв (`play_music_immediate` / `play_music_layered`) → `duck_music` и `set_music_volume_fade` → `paused`.
 
 ## Debug overlay
 

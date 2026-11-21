@@ -12,7 +12,23 @@ tags:
 
 Режим `partial_control` разрешает игроку часть ввода во время играющей катсцены, не завершая её. Состояние хранится в трёх полях менеджера (`partial_control_type`, `partial_control_whitelist`, `partial_control_allowed_actions`), переключается действием `ActionPartialControl` и применяется двумя фильтрами: ввод фильтрует `scr_inputApi`, выбор объектов фильтрует `scr_interaction`.
 
+!!! abstract "Кратко"
+    - Три режима `INTERACT_PARTIAL_CONTROL`: `LOCKED` (0), `WHITELIST` (1), `FREE` (2).
+    - Фильтры: `scr_input__partial_control_allows` для ввода, `partial_control_whitelist` для `scr_interaction`.
+    - Подводный камень: `wait_for_interact` без `confirm`/`interact` в `allowed_actions` и `timeout: 0` — гарантированный софтлок.
+
 ## Режимы `partial_control_type`
+
+```mermaid
+flowchart TD
+    PC["ActionPartialControl: type + whitelist + allowed_actions"] --> T{"partial_control_type"}
+    T -->|"0 LOCKED"| L["весь не-UI ввод → виртуальный false"]
+    T -->|"1 WHITELIST"| W["ввод allowed_actions + объекты whitelist"]
+    T -->|"2 FREE"| F["весь ввод свободен, катсцена в фоне"]
+    L -.->|"finish_cutscene"| R["сброс полей + can_move"]
+    W -.-> R
+    F -.-> R
+```
 
 Enum `INTERACT_PARTIAL_CONTROL` объявлен в `scripts/interactionWithNPCsOrObjects/interactionWithNPCsOrObjects.gml`; значения — часть контракта с `ActionPartialControl` и JSON-фабрикой:
 
@@ -66,7 +82,10 @@ UI-блокировка проверяется первой и с `include_cutsc
 
 ## `wait_for_interact` и риск софтлока
 
-`ActionWaitForInteract` (`"type": "wait_for_interact"` в JSON) ждёт, пока игрок активирует конкретный объект: `scr_interaction`/`obj_save` при успешном взаимодействии пушат `id` инстанса в очередь `global.__interacted_targets` (максимум 32 записи), а действие ищет в ней свой `resolved_target` и удаляет запись при совпадении. Очередь-вместо-флага позволяет нескольким `wait_for_interact` в `parallel`-ветках ждать разные цели.
+`ActionWaitForInteract` (`"type": "wait_for_interact"` в JSON) ждёт взаимодействия с целевым объектом через очередь `global.__interacted_targets` (макс. 32 записи; писать её могут `scr_interaction` и `obj_save`).
+
+- Использование очереди вместо флага позволяет нескольким `wait_for_interact` в `parallel` ждать разные цели одновременно.
+- При совпадении цели действие удаляет свою запись и завершается.
 
 Связанные механизмы против зависания:
 

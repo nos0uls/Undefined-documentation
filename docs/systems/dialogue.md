@@ -12,19 +12,24 @@ tags:
 
 Пайплайн диалогов: Yarn-файлы из `datafiles/Dialogues/` проигрываются через Chatterbox, окно `textboxTest_scribble` печатает текст через Scribble, портрет говорящего вычисляет `obj_face` по speaker-тегам строки, а всплывающие эмоции над персонажами рисует глобальная emote-система.
 
+!!! abstract "Кратко"
+    - Точка входа `readDialogue(file, node)` → `textboxTest_scribble` (Scribble + typist + `obj_face`).
+    - `emote_show()` рисует пузыри над инстансами; Chatterbox-переменные сериализуются в сейв v3.
+    - Подводные камни из аудита: rollback не очищает `active_emotes` (`emote_hide_all` — стаб); именованный `<<wait "x">>` может зависнуть — UI зовёт `ChatterboxContinue` с пустым именем.
+
 ## Обзор
 
 ```mermaid
 flowchart LR
-    A[scr_interaction / obj_save] --> B[readDialogue]
-    A2[ActionDialogue] --> C
-    B --> C[textboxTest_scribble]
-    C --> D[Chatterbox: yarn-файл + нода]
-    C --> E[Scribble + typist: посимвольная печать]
-    C --> F[obj_face: портрет спикера]
-    C -.-> G[scr_checkUIBlocking: can_move = false]
-    H[ChatterboxVariablesExport] -. сейв .-> I[scr_saveSave]
-    I -. загрузка .-> J[ChatterboxVariablesImport в scr_saveLoad]
+    A["scr_interaction / obj_save"] --> B["readDialogue"]
+    A2["ActionDialogue"] --> C
+    B --> C["textboxTest_scribble"]
+    C --> D["Chatterbox: yarn-файл + нода"]
+    C --> E["Scribble + typist: печать"]
+    C --> F["obj_face: портрет спикера"]
+    C -.-> G["scr_checkUIBlocking: can_move = false"]
+    H["ChatterboxVariablesExport"] -. сейв .-> I["scr_saveSave"]
+    I -. загрузка .-> J["ChatterboxVariablesImport в scr_saveLoad"]
 ```
 
 Единая точка входа для игрового кода: `readDialogue(_filename, _nodename)`. В катсценах окно создаёт и контролирует `ActionDialogue` (см. [классы действий](../cutscenes/action-classes.md)).
@@ -41,9 +46,11 @@ function readDialogue(_filename, _nodename)
 | `_nodename` | `string` | Имя стартовой ноды (`title:`) внутри файла |
 | return | `instance` | id созданного `textboxTest_scribble` или `noone`, если окно уже открыто |
 
-Функция создаёт `textboxTest_scribble` на слое `Instances` (через `scr_layer_ensure_instances`) в точке `(0, 0)`: окно рисуется в Draw GUI, мировые координаты не используются. Инстансу выставляются `is_dialogue_requested = true`, `dialogue_filename`, `dialogue_node`. Движение игрока здесь не блокируется вручную: окно входит в `scr_ui_objects_list()`, и `scr_player_ui_blocking()` сам выставит `obj_player.can_move = false` на ближайшем Step.
+Функция создаёт `textboxTest_scribble` на слое `Instances` (через `scr_layer_ensure_instances`) в `(0, 0)`:
 
-Вызывается из `scr_interaction` ([взаимодействие](interaction.md)) и из `obj_save/Step_0`: точка сохранения может показать диалог (`dialogue_filename`/`dialogue_node` задаются в свойствах инстанса, пример: `obj_save` в `rm_road_curve` → `fountain.yarn`, нода `RM_002: FOUNTAIN`).
+- **Поля запроса**: `is_dialogue_requested = true`, `dialogue_filename`, `dialogue_node`.
+- **Блокировка игрока**: окно входит в `scr_ui_objects_list()`, поэтому `scr_player_ui_blocking()` сам ставит `obj_player.can_move = false` в Step.
+- **Вызыватели**: `scr_interaction` ([взаимодействие](interaction.md)) и `obj_save/Step_0` (пример: `fountain.yarn`, нода `RM_002: FOUNTAIN` в `rm_road_curve`).
 
 ## Формат Yarn-файлов
 
@@ -71,7 +78,7 @@ Chara [chara]: How about we go grab a lunch after you finish your lessons?
 
 ## Объект `textboxTest_scribble`
 
-Непersistent-объект без спрайта; события: `Create_0`, `Step_1` (Begin Step), `Step_0`, `Draw_64`, `CleanUp_0`. Вся логика — в Step, Draw только рисует.
+Неперсистентный объект без спрайта; события: `Create_0`, `Step_1` (Begin Step), `Step_0`, `Draw_64`, `CleanUp_0`. Вся логика — в Step, Draw только рисует.
 
 ### Create_0: инициализация
 
@@ -89,9 +96,16 @@ Chara [chara]: How about we go grab a lunch after you finish your lessons?
 
 Фазы жизни окна:
 
-1. Запрос (`is_dialogue_requested`): файл грузится через `ChatterboxLoadFromFile`, только если `!ChatterboxIsLoaded(filename)`: повторная загрузка инвалидирует живые chatterbox'ы того же файла. Наличие файла проверяется `file_exists(CHATTERBOX_INCLUDED_FILES_SUBDIRECTORY + "/" + name)` (`"Dialogues"`). Затем `ChatterboxCreate(filename)`, `chatterbox.FindNode(node)` и `ChatterboxJump`. Отсутствие файла/ноды не фатально: пишется `show_debug_message`, запрос считается мгновенно завершённым (`_request_failed`), окно уничтожается в конце Step.
-2. Синхронизация строки (`apply_current_dialogue_state()`): берёт последнюю content-строку (`ChatterboxGetContentCount`, `ChatterboxGetContentSpeaker`, `ChatterboxGetContentSpeakerData`, `ChatterboxGetContentSpeech`), парсит портрет через `scr_parse_emote`, применяет forced-эмоцию из `global.__actor_forced_emotion` (consume-once), обновляет `mouth_*_prev`/`sound_prev`, `global.current_sprite`/`global.current_voice`, `typist.sound()`, `text` и `text_plain` (копия без scribble-тегов для per-char callback). Экран без реплики (только опции/команды) обнуляет текст и talk-state.
-3. Ввод (`scr_input_pressed("confirm")` → `_advance_requested`):
+1. **Запрос (`is_dialogue_requested`)**:
+   - загрузка файла через `ChatterboxLoadFromFile`, только если `!ChatterboxIsLoaded(filename)` (повторная загрузка инвалидирует живые chatterbox'ы);
+   - проверка наличия в `CHATTERBOX_INCLUDED_FILES_SUBDIRECTORY` (`"Dialogues"`) → `ChatterboxCreate` → `FindNode` → `ChatterboxJump`;
+   - при промахе файла/ноды выставляется `_request_failed`, окно уничтожается в конце Step без фатальной ошибки.
+2. **Синхронизация строки (`apply_current_dialogue_state()`)**:
+   - берёт последнюю content-строку (`ChatterboxGetContent*`) и парсит портрет через `scr_parse_emote`;
+   - забирает consume-once forced-эмоцию из `global.__actor_forced_emotion`;
+   - обновляет `mouth_*_prev`/`sound_prev`, `global.current_sprite`/`current_voice`, `typist.sound()`, `text` и `text_plain` (без Scribble-тегов);
+   - экран без реплики (только опции/команды) обнуляет текст и talk-state.
+3. **Ввод (`scr_input_pressed("confirm")` → `_advance_requested`)**:
    - есть опции → `ChatterboxSelect(chatterbox, selected_option)`;
    - текст печатается → `typist.skip()` (если `!prevent_skip`);
    - текст допечатан и `ChatterboxIsWaiting` → `ChatterboxContinue`.
@@ -129,6 +143,9 @@ Chara [chara]: How about we go grab a lunch after you finish your lessons?
 - `scr_saveLoad` при загрузке: секция, начинающаяся с `{`, → `ChatterboxVariablesImport(_chatterbox_str)` (битый JSON ловится `try/catch` с warn); пустая или не-JSON секция (сейвы v1/v2) → `ChatterboxVariablesResetAll()` + `ChatterboxVariablesClearVisitedAll()`. Восстановление выполняется при любом `_change_room`: флаг `false` пропускает только переход в комнату и сброс runtime-сессии (его использует тестовый стенд).
 - `scr_defaultLoad` («новая игра») сбрасывает переменные и visited-метки тем же `ResetAll` + `ClearVisitedAll`.
 
+!!! warning "Подводный камень ResetAll (аудит S07-01)"
+    `ChatterboxVariablesResetAll()` вызывает `show_error` при наличии констант и на `visited(...)`-переменных с пробелами в названии ноды (например, `RM_002: FOUNTAIN`), когда после выборов в диалоге загружается пустой слот или старый сейв v1/v2.
+
 ## Портреты: `obj_face` и speaker-теги
 
 `obj_face` — портретный рендерер: не рисует сам (`Draw_64` = `exit`), а в `Step_2` (End Step) выбирает кадр для `Draw_64` окна:
@@ -153,7 +170,10 @@ scr_parse_emote(_speaker_data_raw, _display_raw, _actor_prev, _emotion_prev, _di
 
 ### `map_emotions` и `actor_display_name`
 
-`map_emotions(_actor, _emotion)` → `{ mouth_closed, mouth_open, sound, idle_sprite }`. Static-карта: `narrator.default` (без спрайтов, `snd_text_ch1`), `chara.default` и `chara.question` (`chara_question_c`/`chara_question_o`). Неизвестный actor → ветка `narrator`, неизвестная emotion → `actor.default`. `actor_display_name(_actor_key)`: таблица «code → имя» для nameplate (`chara` → `"Chara"`). Новый персонаж = новая ветка в `map_emotions` + запись в `actor_display_name`.
+- **`map_emotions(_actor, _emotion)`** → `{ mouth_closed, mouth_open, sound, idle_sprite }`:
+  - ветки: `narrator.default` (без спрайтов, `snd_text_ch1`), `chara.default`, `chara.question` (`chara_question_c`/`chara_question_o`);
+  - неизвестный actor уходит в `narrator`, неизвестная emotion — в `actor.default`.
+- **`actor_display_name(_actor_key)`**: таблица «code → имя» для nameplate (`chara` → `"Chara"`). Новый персонаж = ветка в `map_emotions` + запись в `actor_display_name`.
 
 Forced-эмоции пишут `ActionSetPortraitNext` и `ActionSetEmotion` в `global.__actor_forced_emotion[actor]`; окно забирает запись consume-once по актёру текущей строки и перепарсивает её с forced-эмоцией. `ActionSetPortraitNow` перезаписывает `mouth_*_prev`/`sound_prev` окна напрямую.
 
@@ -177,13 +197,17 @@ _emote = emote_show(_target, _sprite, _duration, _offset_x, _offset_y, _scale);
 | `_offset_x`, `_offset_y` | `0`, `-24` | Смещение от центра / верхней границы спрайта цели |
 | `_scale` | `1` | Масштаб (минимум 0.1) |
 
-`emote_step` каждый кадр уменьшает `frames_left`, крутит `image_index` и удаляет эмоцию по истечении времени или гибели цели. `emote_hide_all_for(_target)` и `emote_hide_all()` — пустые заглушки (`DELETE_CANDIDATE`): вызовов нет, эмоции умирают только по таймеру.
-
-Точки вызова `emote_show`: `cutscene_runtime_show_emote()`: общий вход для `c_emote` (yarn-команда), `ActionEmote` и JSON-действия `show_emote`/`emote`; там спрайт резолвит `cutscene_runtime_resolve_emote_sprite` с fallback'ом `default_emote_sprite` из `cutscene_engine_settings.json` (`"chara_question_o"`), а при битом имени подставляются жёсткие `chara_question_o` и `chara_question_c`.
+`emote_step` каждый кадр уменьшает `frames_left`, крутит `image_index` и удаляет эмоцию по истечении времени или гибели цели. `emote_hide_all_for(_target)` (0 вызовов) и `emote_hide_all()` (живой вызов из `scr_cutscene_classes.gml` при восстановлении/откате снапшота) — пустые заглушки (`DELETE_CANDIDATE`), из-за чего активные эмоции выживают после rollback катсцен (`RT-01`).
 
 ## Кто пишет `seen_dialogues`
 
-Массив `seen_dialogues` живёт на инстансах `par_interactable` и наполняется в `scr_interaction`: после успешного взаимодействия туда пушится ключ `"<yarn-файл>:<нода>"` (без дублей), `interaction_count++`, затем `__entity_state_save()` сбрасывает запись в `global.entity_state`; реестр сериализуется в сейв и восстанавливается методом `__entity_state_restore` при спавне сущности. Подробнее: [Взаимодействие](interaction.md), [Система сохранений](save-system.md), [Форматы данных](../architecture/data-formats.md).
+Массив `seen_dialogues` живёт на инстансах `par_interactable` и наполняется в `scr_interaction`:
+
+1. После успешного взаимодействия туда пушится ключ `"<yarn-файл>:<нода>"` (без дублей) и растёт `interaction_count`.
+2. `__entity_state_save()` сохраняет запись в `global.entity_state`.
+3. Реестр сериализуется в сейв и восстанавливается в `__entity_state_restore()` при спавне сущности.
+
+Подробнее: [Взаимодействие](interaction.md), [Система сохранений](save-system.md), [Форматы данных](../architecture/data-formats.md).
 
 ## Troubleshooting
 

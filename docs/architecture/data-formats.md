@@ -14,6 +14,11 @@ tags:
 
 Справочник файлов, которые Undefinedtale-888 читает и пишет: сейвы слотов, `game_state.dat`, реестр `entity_state`, `player_settings.dat`, JSON катсцен и yarn-диалоги.
 
+!!! abstract "Кратко"
+    - Построчный формат сейва v3 (14 строк), `key=value` у `game_state.dat` и `player_settings.dat`.
+    - JSON катсцен + `cutscene_engine_settings.json`, Yarn-файлы `Dialogues/*.yarn`.
+    - Подводный камень: сейв append-only — новые поля добавляют только перед строкой версии.
+
 ## Карта файлов { #file-map }
 
 | Файл | Путь в рантайме | Формат | Писатель / читатель |
@@ -134,7 +139,11 @@ tags:
 
 Разбор: первый `=`, trim ключа и значения; неизвестные ключи игнорируются и выпадают при перезаписи. Тип значения выводится из типа дефолта: для bool-ключей `"true"`/`"false"` или число `!= 0`; для real-ключей число либо `"true"`/`"false"` → `1`/`0`; для string: строка как есть.
 
-После разбора выполняется валидация: bool-ключ должен остаться bool; real-ключ остаётся real без NaN; значения `input_*` сверяются с `scr_input_normalize_key` (допустимы `-1` (слот пуст) и целые `2..255`; `vk_lshift`/`vk_rshift` сводятся к `vk_shift`; `vk_nokey`, `vk_anykey`, дробные и вне диапазона не проходят); при расхождении ключ откатывается к дефолту; прочие real-поля клампятся в `0..1`. `need_resave` ставят отсутствие файла, пропущенный ключ и любое исправленное валидацией значение; файл перезаписывается объединёнными настройками.
+После разбора выполняется валидация типов:
+
+- `bool` должен остаться bool; `real` остаётся числом без `NaN`, громкости клампятся в `0..1`;
+- `input_*` нормализуются `scr_input_normalize_key` (`-1` и целые `2..255`, `vk_lshift`/`vk_rshift` → `vk_shift`; прочее отклоняется);
+- при любом исправлении/отсутствии файла ставится `need_resave`, и файл перезаписывается объединёнными настройками.
 
 | Ключ | Тип | Дефолт | Описание |
 |------|-----|--------|----------|
@@ -147,7 +156,11 @@ tags:
 | `devload_focus` | bool | `false` | Фокус меню на кнопке загрузки (dev) |
 | `input_<action>1`, `input_<action>2` | real | см. ниже | Код клавиши vk_* / `ord()`; `-1`: слот пуст |
 
-Действия (единый список `scr_input_actions_list`): `up`, `down`, `left`, `right`, `run`, `confirm`, `back`, `menu`, `delete`, у каждого два слота. Дефолтные бинды: `up/down/left/right`: стрелки `vk_up`/`vk_down`/`vk_left`/`vk_right`; `confirm`: `Z` + `vk_enter`; `run`: `vk_shift`; `back`: `X` + `vk_shift`; `menu`: `C` + `vk_escape`; `delete`: `B`. Вторые слоты у `up/down/left/right`, `run` и `delete` пусты (`-1`). В файле коды пишутся десятичными числами (`input_up1=38`, `input_confirm1=90`).
+Дефолтные бинды (`scr_input_actions_list()` → 9 действий × 2 слота):
+
+- **Слот 1 (клавиатура)**: `up/down/left/right` (`vk_*`), `confirm` (`Z`), `run` (`vk_shift`), `back` (`X`), `menu` (`C`), `delete` (`B`); в файле — десятичные коды (`input_confirm1=90`).
+- **Слот 2 (геймпад)**: `gp_padu`/`padd`/`padl`/`padr`, `gp_face1`, `gp_face3`, `gp_face2`, `gp_face4`, `gp_select`.
+- **Жёсткие алиасы UI**: `vk_enter` → `confirm`, `vk_escape` → `back`, `gp_start` → `menu` ([Ввод](../systems/input.md)).
 
 !!! note "Авто-ресейв файла"
     `scr_loadSettings` перезаписывает `player_settings.dat`, когда файл отсутствует, ключа нет или значение исправлено валидацией: отсутствующие ключи дописываются, невалидные значения откатываются к дефолту. Неизвестные ключи сами по себе ресейв не вызывают, но при перезаписи стираются; то же со строками без `=`: комментариев в файле быть не должно.
@@ -212,7 +225,10 @@ tags:
 
 ## Yarn-диалоги { #yarn }
 
-Файлы лежат в `datafiles/Dialogues/*.yarn`; `CHATTERBOX_INCLUDED_FILES_SUBDIRECTORY` = `"Dialogues"`: загрузка идёт по имени файла через `ChatterboxLoadFromFile("testDialogue.yarn")`. `obj_Init` грузит `testDialogue.yarn` при старте; остальные файлы подгружает `textboxTest_scribble` по запросу (`dialogue_filename`), если файл ещё не в системе (`ChatterboxIsLoaded`). Точка входа в диалог — `readDialogue(filename, node)`.
+Файлы лежат в `datafiles/Dialogues/*.yarn` (`CHATTERBOX_INCLUDED_FILES_SUBDIRECTORY = "Dialogues"`), загрузка идёт через `ChatterboxLoadFromFile(...)`.
+
+- `obj_Init` грузит `testDialogue.yarn` при старте; остальные файлы догружает `textboxTest_scribble` (`ChatterboxIsLoaded`).
+- Точка входа в диалог — `readDialogue(filename, node)`.
 
 ### Структура узла
 
@@ -237,7 +253,7 @@ Chara [chara:question]: Текст реплики с [wave]разметкой[/w
 - **`===`**: конец узла; следующий блок заголовков открывает новый узел.
 - **`#`**: начало метаданных до конца строки (`\#` экранирует; файловый тег `#__PrivCrochet_version:1`, такой же маркер), **`//`**: комментарий до конца строки (внутри `<< >>` не действует). Оба маркера срабатывают в любом месте строки, не только в её начале.
 - **`->`**: вариант выбора; его тело — строки с большим отступом.
-- **`<< >>`**: команда: `<<jump Node>>`, `<<wait>>`, `<<set>>` и произвольные вызовы. `CHATTERBOX_ACTION_MODE` = `1`: содержимое исполняется как выражение; функции должны быть зарегистрированы `ChatterboxAddFunction`. `cutscene_register_chatterbox_functions` (вызывается в `obj_Init`) регистрирует мост катсцен: `c_begin`, `c_play`, `c_end`, `c_wait`, `c_walk`, `c_waittalk`, `c_speaker`, `c_facing`, `c_emote`, `c_sfx`, `c_soundplay`, `c_var`, `c_var_lerp_to`, `c_tween`, `c_fadein`, `c_fadeout`, `cutscene_play_json` и др.
+- **`<< >>`**: команды (`<<jump Node>>`, `<<wait>>`, `<<set>>` и вызовы). При `CHATTERBOX_ACTION_MODE = 1` код исполняется через `ChatterboxAddFunction`, а `cutscene_register_chatterbox_functions` регистрирует `c_*`-мост (`c_begin`, `c_play`, `c_end`, `c_wait`, `c_walk`, `c_waittalk`, `c_speaker`, `c_facing`, `c_emote`, `c_sfx`, `c_soundplay`, `c_var`, `c_var_lerp_to`, `c_tween`, `c_fadein`, `c_fadeout`, `cutscene_play_json`).
 - **Реплика**: `Спикер [code:emotion]: текст`. Текстбокс разбирает строку через `ChatterboxGetContentSpeaker` (имя) и `ChatterboxGetContentSpeakerData` (содержимое `[...]` → `scr_parse_emote` выбирает портрет); `[тег]`-вставки внутри реплики (`[wave]`, `[delay, 400]`, `[c_red]`) — разметка Scribble, литеральная скобка экранируется `[[`.
 - Переменные узлов и visited-метки попадают в сейв строкой 13 (`ChatterboxVariablesExport`/`ChatterboxVariablesImport`).
 

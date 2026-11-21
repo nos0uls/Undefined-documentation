@@ -10,13 +10,37 @@ tags:
 
 # Глобальное состояние
 
-Реестр всех `global.*` проекта — 187 уникальных имён (`_meta/globals.txt`). Большинство инициализируется в `obj_Init/Create_0.gml` и его вызовах (`scr_constants`, `scr_music_init`, `scr_inventory_init`); порядок и пайплайн описаны в [Инициализации](initialization.md). Здесь собран только справочник имён.
+Реестр всех `global.*` проекта — 187 уникальных имён (`_meta/globals.txt`; аудит 2026-11 насчитывает ~190 собственных глобалов и 441 вхождение `global.*`). Большинство инициализируется в `obj_Init/Create_0.gml` и его вызовах (`scr_constants`, `scr_music_init`, `scr_inventory_init`); порядок и пайплайн описаны в [Инициализации](initialization.md). Здесь собран только справочник имён.
+
+!!! abstract "Кратко"
+    - Справочник `global.*` по подсистемам: ввод, сейвы, музыка, катсцены, debug.
+    - Слои видимости: публичные `global.*`, сессионные `room_flags`, приватные `__*`.
+    - Подводный камень: `global.debug` в рабочем дереве зашит в `true` после `scr_applySettings` — настройка `debug_enabled` на старте не действует.
 
 ## Как читать таблицы { #how-to-read }
 
 - **Инициализация**: место, где глобал получает первое осмысленное значение (не первое присваивание в алфавитном порядке файлов). `function` в колонке «Тип» означает, что глобал хранит метод (`global.play_music(...)`, `global.is_menu_room(...)`).
 - **В сейве**: попадает ли значение в персистентные файлы. `слот`: сериализуется `scr_saveSave` в `<slot>.txt` (раскладка: [Форматы данных](data-formats.md)); `game_state.dat` / `player_settings.dat`: соответствующие файлы; `—`: живёт только в сессии.
 - Имена с `__` — внутреннее состояние подсистем (см. [Приватные глобалы](#private-globals)).
+
+```mermaid
+flowchart TD
+    subgraph Persist["Персистится в файлы"]
+        Slot["slot-файл: позиция, инвентарь, статы, flag, plot, entity_state, Chatterbox"]
+        GS["game_state.dat: last_played_save_slot, total_playtime"]
+        PS["player_settings.dat: громкости, бинды, debug_enabled"]
+    end
+    subgraph Session["Живёт только в сессии"]
+        Cut["cutscene_* / __cutscene_*"]
+        UI["__ui_blocking_*, notification_*"]
+        RF["room_flags, __interacted_targets"]
+        DBG["debug_show_*, __dev_spawn_*"]
+    end
+    Slot -->|"scr_saveSave / scr_saveLoad"| Reg["global.* реестр"]
+    GS -->|"scr_game_state_*"| Reg
+    PS -->|"scr_loadSettings / scr_saveSettings"| Reg
+    Session --> Reg
+```
 
 ## Константы и конфигурация { #constants }
 
@@ -234,7 +258,7 @@ Read-only по соглашению: `scr_constants` прямо запрещае
 
 | Имя | Тип | Инициализация | Пишет | Читает | В сейве |
 |-----|-----|---------------|-------|--------|---------|
-| `global.debug` | bool | `obj_Init/Create_0.gml:39,89` | `scr_applySettings:269`, `scr_debug_activation_check` (F12×5), `scr_resetGameToDefault:21` | весь проект (логи, оверлеи, hotkeys) | — (косвенно: `player_settings.debug_enabled`) |
+| `global.debug` | bool | `obj_Init/Create_0.gml:57,110` (после `scr_applySettings` принудительно `true`) | `scr_applySettings:269`, `scr_debug_activation_check` (F12×5), `scr_resetGameToDefault:21` | весь проект (логи, оверлеи, hotkeys) | — (косвенно: `player_settings.debug_enabled`) |
 | `global.debug_show_info` | bool | `obj_Init/Create_0.gml:138` | `scr_global_debug_hotkeys` (F1, через `scr_toggle_debug_flag`) | `obj_globalManager/Draw_64:63` | — |
 | `global.debug_show_colliders` | bool | `obj_Init/Create_0.gml:139` | F2 | `obj_globalManager/Draw_64:94` | — |
 | `global.debug_show_hitbox` | bool | `obj_Init/Create_0.gml:140` | F3 | `obj_globalManager/Draw_64:101` | — |

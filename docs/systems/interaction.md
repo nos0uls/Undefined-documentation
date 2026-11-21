@@ -11,6 +11,11 @@ tags:
 
 Система взаимодействия игрока с NPC и объектами мира: маркер перед игроком, единая функция `scr_interaction`, базовый класс `par_interactable` и реестр `global.entity_state` с персистентным состоянием сущностей.
 
+!!! abstract "Кратко"
+    - Интерактив сам опрашивает `scr_interaction(file, node)` в Step: маркер игрока в bbox/маске + `confirm`.
+    - `par_interactable` даёт `entity_id` и `__entity_state_save/restore` → реестр `global.entity_state` в сейве.
+    - Подводный камень: `interactionWithNPCsOrObjects`/`interactionWithMainCast` — пустые стабы (`DELETE_CANDIDATE`), вызывать нельзя.
+
 ## Принцип работы
 
 Вызов взаимодействия делает **не игрок**: каждый интерактивный объект опрашивает условия в своём Step-событии и сам решает, сработал ли он. Игрок предоставляет только невидимый маркер `obj_pointMarker`, точку перед лицом персонажа:
@@ -33,6 +38,22 @@ tags:
 
 При успехе объект пушит свой `id` в `global.__interacted_targets` (очередь до 32 записей, читает `ActionWaitForInteract` катсцен), открывает диалог через `readDialogue(_scriptToReadFrom, _node)` и пишет статистику в `entity_state`.
 
+```mermaid
+flowchart TD
+    P["obj_player"] -->|"facing + 15px"| MK["obj_pointMarker"]
+    MK --> Hit{"точка в bbox/маске интерактива?"}
+    Hit -->|нет| Idle["ожидание"]
+    Hit -->|да| G{"confirm + is_interactable + нет UI-блока?"}
+    G -->|нет| Idle
+    G -->|да| CS{"cutscene_active?"}
+    CS -->|нет| Act["push id → global.__interacted_targets"]
+    CS -->|"да: partial_control"| W{"FREE или в whitelist?"}
+    W -->|нет| Idle
+    W -->|да| Act
+    Act --> D["readDialogue(file, node)"]
+    Act --> ES["__entity_state_save()"]
+```
+
 ## API
 
 ### `scr_interaction(_scriptToReadFrom, _node, _use_mask_check)`
@@ -51,8 +72,8 @@ tags:
 
 | Функция | Файл | Статус |
 |---------|------|--------|
-| `interactionWithNPCsOrObjects(file, node)` | `scripts/interactionWithNPCsOrObjects/` | Пустой стаб, `DELETE_CANDIDATE`, 0 вызовов. Раньше = `scr_interaction(file, node, false)` |
-| `interactionWithMainCast(file, node)` | `scripts/interactionWithMainCast/` | Пустой стаб, `DELETE_CANDIDATE`, 0 вызовов. Раньше = `scr_interaction(file, node, true)` |
+| `interactionWithNPCsOrObjects(file, node)` | `scripts/interactionWithNPCsOrObjects/` | Пустой стаб, `DELETE_CANDIDATE`, 0 вызовов; замена — `scr_interaction(file, node, false)` |
+| `interactionWithMainCast(file, node)` | `scripts/interactionWithMainCast/` | Пустой стаб, `DELETE_CANDIDATE`, 0 вызовов; замена — `scr_interaction(file, node, true)` |
 | `scr_npc_pick_dialogue()` | `scripts/scr_npc_pick_dialogue/` | Пустой стаб, `DELETE_CANDIDATE`, 0 вызовов. Выбор реплики делает контент напрямую через `readDialogue`: выборочной логики по `seen_dialogues`/флагам в движке нет |
 
 ## `par_interactable`: контракт для контент-мейкера
