@@ -17,7 +17,7 @@ tags:
     - Внутренний тестовый фреймворк: `scr_test_*`, `scr_stress_tests`.
     - Макрос-файлы без функций (`currentENUMS`, конфиги библиотек).
 
-Всего функций: **453** в **127** файлах. Колонка «Док-страница» ведёт на тематический раздел; `—`: отдельной страницы нет.
+Всего функций: **458** в **127** файлах. Колонка «Док-страница» ведёт на тематический раздел; `—`: отдельной страницы нет.
 
 ## Системные скрипты (`scripts/scr_*`)
 
@@ -153,7 +153,7 @@ tags:
 | `cutscene_runtime_jump_to` | `cutscene_runtime_jump_to(_target, _x, _y, _frames, _height = __CUTSCENE_JUMP_HEIGHT, _easing = __CUTSCENE_EASE_LINEAR)` | Регистрирует runtime-прыжок цели в точку | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_ensure_state` | `cutscene_runtime_ensure_state()` | Ленивая инициализация `global.__cutscene_runtime` | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_runtime_remove_at` | `__cutscene_runtime_remove_at(_array, _index, _item)` | Удаляет элемент runtime-массива с откатом применённого эффекта | [Архитектура катсцен](../cutscenes/architecture.md) |
-| `cutscene_runtime_cleanup_owner` | `cutscene_runtime_cleanup_owner(_owner)` | Принудительно деактивирует все runtime-эффекты, созданные катсценой _owner (tween/shake/spin/jump и singleton-fade). | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `cutscene_runtime_cleanup_owner` | `cutscene_runtime_cleanup_owner(_owner)` | Принудительно деактивирует все runtime-эффекты, созданные катсценой _owner (tween/shake/spin/jump, emotes и singleton-fade). | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_runtime_rollback_owner_shakes` | `__cutscene_runtime_rollback_owner_shakes(_owner)` | Синхронно снимает применённое смещение с целей шейков владельца и обнуляет applied_x/y. | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_step` | `cutscene_runtime_step()` | Покадровое обновление всех runtime-эффектов (вызывается из Step менеджера) | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_draw_gui` | `cutscene_runtime_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y)` | Рисует fade-оверлей катсцены в Draw GUI (вызывается из obj_globalManager/Draw_64). | [Архитектура катсцен](../cutscenes/architecture.md) |
@@ -185,7 +185,7 @@ tags:
 | `ActionWaitDialogueLine` | `ActionWaitDialogueLine(_cue, _phase = "start", _timeout_frames = 0) constructor` | Ждёт, пока в dialogue_cue_log контроллера появится {cue, phase} из yarn-метаданных `#cue:имя`. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionDialogueControl` | `ActionDialogueControl(prevent_skip, stay_open, auto_advance) constructor` | Устанавливает флаги управления поведением диалогового окна. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetPortraitNext` | `ActionSetPortraitNext(target, emotion) constructor` | Устанавливает эмоцию портрета для следующей реплики. | [Action-классы](../cutscenes/action-classes.md) |
-| `ActionSetPortraitNow` | `ActionSetPortraitNow(target, emotion) constructor` | Немедленно устанавливает эмоцию портрета в obj_face. | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionSetPortraitNow` | `ActionSetPortraitNow(target, emotion) constructor` | Немедленно устанавливает эмоцию портрета в активном диалоге и telemetry актёра. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionClearDialogue` | `ActionClearDialogue() constructor` | Уничтожает активное диалоговое окно. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetProperty` | `ActionSetProperty(target_ref, _property_name, value, _target_kind = __CUTSCENE_KIND_INSTANCE) constructor` | Присвоение свойства инстанса или камеры | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionSetDepth` | `ActionSetDepth(target_ref, depth_value, _mode = __CUTSCENE_DEPTH_MODE_MANUAL) constructor` | Установка `depth` цели и перевод в manual-режим | [Action-классы](../cutscenes/action-classes.md) |
@@ -271,6 +271,9 @@ tags:
 | `ActionMusicSetIntensity` | `ActionMusicSetIntensity(_intensity, _fade_sec = 1.0) constructor` | Cutscene action: меняет соотношение calm/battle слоёв. | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionMusicIntroLayered` | `ActionMusicIntroLayered(_intro_asset, _calm_asset, _battle_asset, _fade_sec, _start_intensity) constructor` | Cutscene action: играет intro, затем автоматически переключается на layered loop (calm + battle). | [Action-классы](../cutscenes/action-classes.md) |
 | `ActionMusicPhaseSequence` | `ActionMusicPhaseSequence(_phases, _fade_sec) constructor` | Cutscene action: запускает фазовую последовательность музыки через MusicPhaseManager. Каждая фаза: структура {intro, calm, battle, intensity, fade}. | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionRestorePreviousMusic` | `ActionRestorePreviousMusic(_resume_mode, _fade_sec) constructor` | Cutscene action: снимает верх стека music_restore_stack (трек, вытесненный прошлым play_music) и запускает его тем же механизмом, что play_music. | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionMarkBeat` | `ActionMarkBeat(_beat_name) constructor` | Cutscene action: отмечает cinematic beat: имя пишется в beat_log менеджера (журнал сбрасывается при старте катсцены). Поток проходит мгновенно: это веха, а не пауза. | [Action-классы](../cutscenes/action-classes.md) |
+| `ActionWaitBeat` | `ActionWaitBeat(_beat_name, _timeout_frames) constructor` | Cutscene action: ждёт появления beat_name в beat_log менеджера: паттерн ActionWaitDialogueLine. | [Action-классы](../cutscenes/action-classes.md) |
 
 ### `scripts/scr_debug_activation_check/`
 
@@ -341,6 +344,7 @@ tags:
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
 | `__debug_jump_room` | `__debug_jump_room(_direction)` | Debug-прыжок по игровым комнатам с безопасным спавном (F5 назад, F6 вперёд). | [Отладка и тесты](../systems/debug-and-testing.md) |
+| `scr_game_restart_cleanup_persistent` | `scr_game_restart_cleanup_persistent(_keep_test_runner = false, _exclude_mgr = noone)` | Уничтожает persistent-объекты, способные пережить или перехватить рестарт (S01-02). | [Обзор архитектуры](../architecture/overview.md) |
 | `scr_game_restart` | `scr_game_restart()` | Безопасный и полный перезапуск игры. Очищает персистентные сущности, сбрасывает звук, диалоги Chatterbox и флаг инициализации перед game_restart(). | [Обзор архитектуры](../architecture/overview.md) |
 | `scr_global_debug_hotkeys` | `scr_global_debug_hotkeys()` | Обрабатывает функциональные клавиши дебага (F1-F7, F9-F11). | [Отладка и тесты](../systems/debug-and-testing.md) |
 
@@ -696,7 +700,7 @@ tags:
 
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
-| `c_begin` | `c_begin(_id = "")` | Открывает сессию сборки катсцены: создаёт build-менеджер `obj_cutsceneManager` | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
+| `c_begin` | `c_begin(_id = "")` | Открывает сессию сборки катсцены; повторный вызов при живой сцене отклоняется в quarantine-builder | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
 
 ### `scripts/c_cmd/`
 
@@ -812,7 +816,7 @@ tags:
 
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
-| `c_play` | `c_play(_mgr = noone)` | Запускает собранную катсцену (`start_cutscene`); без менеджера: warning + `noone` | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
+| `c_play` | `c_play(_mgr = noone)` | Запускает собранную катсцену; quarantine-builder уничтожается без запуска, без менеджера: warning + `noone` | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
 
 ### `scripts/c_setxy/`
 
@@ -844,6 +848,7 @@ tags:
 
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
+| `__cutscene_factory_resolve_sound_asset` | `__cutscene_factory_resolve_sound_asset(_raw, _action_name, _field_name)` | — | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_init_action_factory` | `cutscene_init_action_factory()` | Заполняет `global.__cutscene_action_factory`: dispatch типа JSON-экшена → конструктор `Action*` | [JSON-экшены](../cutscenes/json-actions.md) |
 
 ### `scripts/cutscene_actor_create/`

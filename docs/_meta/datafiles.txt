@@ -1,9 +1,9 @@
 # datafiles.txt — дерево datafiles/ с размерами (байты)
-# Файлов: 119, всего байт: 707144
+# Файлов: 121, всего байт: 709866
 
     610083  datafiles/gamecontrollerdb.txt
       1090  datafiles/scribble_license.txt
-      1206  datafiles/Dialogues/fountain.yarn
+      1442  datafiles/Dialogues/fountain.yarn
       1369  datafiles/Dialogues/testChoices.yarn
        221  datafiles/Dialogues/testCues.yarn
       2861  datafiles/Dialogues/testDialogue.yarn
@@ -11,7 +11,7 @@
       4138  datafiles/cutscenes/cutscene.json
        475  datafiles/cutscenes/cutscene1.json
        350  datafiles/cutscenes/cutscene_demo_888.yarn
-      2784  datafiles/cutscenes/cutscene_engine_settings.json
+      2636  datafiles/cutscenes/cutscene_engine_settings.json
       2012  datafiles/cutscenes/test_actors.json
       3512  datafiles/cutscenes/test_animation.json
       2882  datafiles/cutscenes/test_checkpoint_restore_extreme.json
@@ -22,6 +22,7 @@
       1153  datafiles/cutscenes/tests/attach_detach.json
        774  datafiles/cutscenes/tests/auto_facing.json
        667  datafiles/cutscenes/tests/auto_walk.json
+      1444  datafiles/cutscenes/tests/beat_wait_beat.json
       1174  datafiles/cutscenes/tests/boss_music_phase.json
        596  datafiles/cutscenes/tests/branch_false.json
        594  datafiles/cutscenes/tests/branch_true.json
@@ -83,6 +84,7 @@
        456  datafiles/cutscenes/tests/portrait_next.json
        458  datafiles/cutscenes/tests/portrait_now.json
        338  datafiles/cutscenes/tests/rapid_restart.json
+      1190  datafiles/cutscenes/tests/restore_previous_music.json
        280  datafiles/cutscenes/tests/room_change.json
        528  datafiles/cutscenes/tests/schedule_action.json
        632  datafiles/cutscenes/tests/sequence.json

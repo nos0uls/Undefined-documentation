@@ -1,7 +1,7 @@
 # scripts.txt — инвентарь scripts/**/*.gml
 # Для каждого файла: строки 'function ...', '/// @function', '/// @description', '/// @desc'
 # с номерами строк (grep -n).
-# Файлов с объявлениями: 354; объявлений 'function': 991
+# Файлов с объявлениями: 354; объявлений 'function': 1004
 
 === scripts/ChatterboxAddFindReplace/ChatterboxAddFindReplace.gml ===
      8: function ChatterboxAddFindReplace(_old, _new)
@@ -805,49 +805,51 @@
      1: function c_autowalk(_target, _enabled) {
 
 === scripts/c_begin/c_begin.gml ===
-     1: function c_begin(_id = "") {
+     1: /// @function c_begin(_id)
+     2: /// @description Открывает сессию сборки катсцены. При активной катсцене повторный вызов отклоняется: возвращает noone, пишет ошибку в лог и оставляет последующие c_*-команды в карантинном build-менеджере.
+     5: function c_begin(_id = "") {
 
 === scripts/c_cmd/c_cmd.gml ===
      1: function __get_active_mgr() {
-     9: function __cutscene_builder_add(_action) {
-    17: function __cutscene_selected_actor() {
-    26: function __cutscene_cmd_target_missing(_target) {
-    40: function __cutscene_cmd_require_target(_cmd_name, _target) {
-    48: function __cutscene_bridge_real(_value, _default = 0) {
-    68: /// @description В отличие от __cutscene_bridge_real никогда не подставляет
-    74: function __cutscene_bridge_real_opt(_value) {
-    91: function __cutscene_bridge_color(_value, _default = c_black) {
-   116: function cutscene_play_json(_path) {
-   124: function c_play_json(_path) {
-   128: function cutscene_stop_active() {
-   135: function cutscene_is_active() {
-   139: function cutscene_dialogue_is_active() {
-   143: function cutscene_register_chatterbox_functions() {
-   217: function c_dialogue(_file, _node = undefined) {
-   221: function c_animate(_target, _sprite, _image_index = undefined, _image_speed = undefined) {
-   226: function c_tween(_target, _property, _to_value, _frames, _easing = undefined, _from_value = undefined, _kind = "instance") {
-   232: function c_tween_camera(_property, _to_value, _frames, _easing = undefined, _from_value = undefined) {
-   236: function c_fadein(_frames, _color = undefined) {
-   240: function c_fadeout(_frames, _color = undefined) {
-   244: function c_sfx(_sound_or_key, _volume = undefined, _pitch = undefined) {
-   252: function c_emote(_target, _sprite = undefined, _frames = undefined, _offset_x = undefined, _offset_y = undefined, _scale = undefined) {
-   257: function c_jump(_target, _x, _y, _frames, _height = undefined, _easing = undefined) {
-   262: function c_halt(_target = undefined) {
-   272: function c_flip(_target, _flipped = undefined) {
-   281: function c_spin(_target, _speed, _frames = undefined) {
-   286: function c_shakeobj(_target = undefined, _frames = undefined, _magnitude = undefined) {
-   294: function c_visible(_target, _visible = undefined) {
-   303: function c_instant(_enabled = undefined) {
-   307: function c_walk(_target, _dir, _speed, _frames, _use_collision = undefined) {
-   312: function c_walkdirect(_target, _x, _y, _frames, _use_collision = undefined) {
-   317: function c_walkdirect_speed(_target, _x, _y, _speed, _use_collision = undefined) {
-   322: function c_waittalk() {
-   326: function c_sprite(_target, _sprite, _image_index = undefined, _image_speed = undefined) {
-   331: function c_soundplay(_sound_or_key, _volume = undefined, _pitch = undefined) {
-   335: function c_var_instance(_target, _property, _value) {
-   340: function c_var_lerp_instance(_target, _property, _from, _to, _frames, _easing = undefined) {
-   345: function c_lerp(_target, _property, _from, _to, _frames, _easing = undefined) {
-   350: function c_var_lerp_to_instance(_target, _property, _to, _frames, _easing = undefined) {
+    11: function __cutscene_builder_add(_action) {
+    19: function __cutscene_selected_actor() {
+    28: function __cutscene_cmd_target_missing(_target) {
+    42: function __cutscene_cmd_require_target(_cmd_name, _target) {
+    50: function __cutscene_bridge_real(_value, _default = 0) {
+    70: /// @description В отличие от __cutscene_bridge_real никогда не подставляет
+    76: function __cutscene_bridge_real_opt(_value) {
+    93: function __cutscene_bridge_color(_value, _default = c_black) {
+   118: function cutscene_play_json(_path) {
+   126: function c_play_json(_path) {
+   130: function cutscene_stop_active() {
+   137: function cutscene_is_active() {
+   141: function cutscene_dialogue_is_active() {
+   145: function cutscene_register_chatterbox_functions() {
+   219: function c_dialogue(_file, _node = undefined) {
+   223: function c_animate(_target, _sprite, _image_index = undefined, _image_speed = undefined) {
+   228: function c_tween(_target, _property, _to_value, _frames, _easing = undefined, _from_value = undefined, _kind = "instance") {
+   234: function c_tween_camera(_property, _to_value, _frames, _easing = undefined, _from_value = undefined) {
+   238: function c_fadein(_frames, _color = undefined) {
+   242: function c_fadeout(_frames, _color = undefined) {
+   246: function c_sfx(_sound_or_key, _volume = undefined, _pitch = undefined) {
+   254: function c_emote(_target, _sprite = undefined, _frames = undefined, _offset_x = undefined, _offset_y = undefined, _scale = undefined) {
+   259: function c_jump(_target, _x, _y, _frames, _height = undefined, _easing = undefined) {
+   264: function c_halt(_target = undefined) {
+   274: function c_flip(_target, _flipped = undefined) {
+   283: function c_spin(_target, _speed, _frames = undefined) {
+   288: function c_shakeobj(_target = undefined, _frames = undefined, _magnitude = undefined) {
+   296: function c_visible(_target, _visible = undefined) {
+   305: function c_instant(_enabled = undefined) {
+   309: function c_walk(_target, _dir, _speed, _frames, _use_collision = undefined) {
+   314: function c_walkdirect(_target, _x, _y, _frames, _use_collision = undefined) {
+   319: function c_walkdirect_speed(_target, _x, _y, _speed, _use_collision = undefined) {
+   324: function c_waittalk() {
+   328: function c_sprite(_target, _sprite, _image_index = undefined, _image_speed = undefined) {
+   333: function c_soundplay(_sound_or_key, _volume = undefined, _pitch = undefined) {
+   337: function c_var_instance(_target, _property, _value) {
+   342: function c_var_lerp_instance(_target, _property, _from, _to, _frames, _easing = undefined) {
+   347: function c_lerp(_target, _property, _from, _to, _frames, _easing = undefined) {
+   352: function c_var_lerp_to_instance(_target, _property, _to, _frames, _easing = undefined) {
 
 === scripts/c_cmd_x/c_cmd_x.gml ===
      5: function c_cmd_x(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {}
@@ -887,7 +889,9 @@
      4: function c_panspeed(_x, _y, _frames) {}
 
 === scripts/c_play/c_play.gml ===
-     1: function c_play(_mgr = noone) {
+     1: /// @function c_play(_mgr)
+     2: /// @description Запускает собранную катсцену. Карантинный build-менеджер отклонённого вложенного c_begin уничтожается без запуска; при отсутствии менеджера пишет warning и возвращает noone.
+     5: function c_play(_mgr = noone) {
 
 === scripts/c_setxy/c_setxy.gml ===
      1: function c_setxy(_target, _x, _y) {
@@ -911,7 +915,8 @@
    155: function inventory_deserialize(_json_array) {
 
 === scripts/cutscene_action_factory/cutscene_action_factory.gml ===
-     1: function cutscene_init_action_factory() {
+     1: function __cutscene_factory_resolve_sound_asset(_raw, _action_name, _field_name) {
+    21: function cutscene_init_action_factory() {
 
 === scripts/cutscene_actor_create/cutscene_actor_create.gml ===
      5: function cutscene_actor_create(_target_key, _x, _y, _sprite_or_obj = undefined, _copy_from = undefined) {}
@@ -1204,270 +1209,270 @@
    936: /// @function __cutscene_snapshot_instance(_inst)
    937: /// @description Создаёт snapshot состояния инстанса (позиция, спрайт, трансформация).
    940: function __cutscene_snapshot_instance(_inst) {
-   997: /// @function __cutscene_create_snapshot(_manager, _config)
-   998: /// @description Создаёт полный snapshot состояния катсцены (актёры, камера, музыка, глобальные переменные).
-  1002: function __cutscene_create_snapshot(_manager, _config) {
-  1219: /// @function __cutscene_cleanup_transients(_manager, _snapshot)
-  1220: /// @description Удаляет временные объекты, созданные после checkpoint (актеры, не существовавшие в snapshot).
-  1224: function __cutscene_cleanup_transients(_manager, _snapshot = undefined) {
-  1268: /// @function __cutscene_apply_instance_snapshot(_inst, _data, _with_move)
-  1269: /// @desc Применяет к инстансу визуальные поля из snapshot-записи
-  1277: function __cutscene_apply_instance_snapshot(_inst, _data, _with_move = true) {
-  1347: /// @function __cutscene_restore_actor_states(_manager, _actors_snap)
-  1348: /// @desc Восстанавливает состояния актёров из snapshot-секции actors.
-  1353: function __cutscene_restore_actor_states(_manager, _actors_snap) {
-  1385: /// @function __cutscene_respawn_from_snapshot(_manager, _key, _data)
-  1386: /// @description Пересоздаёт актёра, уничтоженного после checkpoint: сначала
-  1393: function __cutscene_respawn_from_snapshot(_manager, _key, _data) {
-  1412: /// @function __cutscene_restore_camera_state(_cam_data)
-  1413: /// @desc Возвращает view-позицию камеры и global.camera_x/y по snapshot-секции camera.
-  1415: function __cutscene_restore_camera_state(_cam_data) {
-  1422: /// @function __cutscene_restore_music_state(_music_data)
-  1423: /// @desc Восстанавливает трек и громкость из snapshot-секции music
-  1426: function __cutscene_restore_music_state(_music_data) {
-  1501: /// @function __cutscene_restore_global_states(_globals)
-  1502: /// @desc Восстанавливает глобальные переменные из snapshot-секции globals
-  1505: function __cutscene_restore_global_states(_globals) {
-  1528: /// @function __cutscene_restore_instance_states(_instances)
-  1529: /// @desc Восстанавливает зарегистрированные в snapshot инстансы по имени объекта.
-  1532: function __cutscene_restore_instance_states(_instances) {
-  1545: /// @function __cutscene_drain_deferred(_manager)
-  1546: /// @description Останавливает background- и scheduled-действия менеджера
-  1550: function __cutscene_drain_deferred(_manager) {
-  1577: /// @function __cutscene_restore_attachments(_manager, _att_list)
-  1578: /// @description Откатывает реестр привязок: удаляет все записи владельца
-  1584: function __cutscene_restore_attachments(_manager, _att_list) {
-  1634: /// @function __cutscene_restore_dialogue_state(_manager, _dialogue_active)
-  1635: /// @description Откатывает диалог: если на checkpoint окна не было, текущие
-  1640: function __cutscene_restore_dialogue_state(_manager, _dialogue_active) {
-  1658: /// @function __cutscene_restore_fade(_fade_snap)
-  1659: /// @description Возвращает singleton fade-эффект к состоянию checkpoint:
-  1662: function __cutscene_restore_fade(_fade_snap) {
-  1675: /// @function __cutscene_restore_manager_state(_manager, _mgr_snap)
-  1676: /// @description Возвращает состояние диспетчера: reached_nodes, режим
-  1681: function __cutscene_restore_manager_state(_manager, _mgr_snap) {
-  1693: /// @function __cutscene_apply_snapshot(_manager, _snapshot, _opt_cleanup, _opt_camera, _opt_music)
-  1694: /// @description Общий порядок восстановления мира из snapshot — единый для
-  1705: function __cutscene_apply_snapshot(_manager, _snapshot, _opt_cleanup, _opt_camera, _opt_music) {
-  1761: function cutscene_runtime_tween_to(_target, _property, _to_value, _frames, _easing = __CUTSCENE_EASE_LINEAR, _from_value = undefined, _kind = __CUTSCENE_KIND_INSTANCE) {
-  1798: function cutscene_runtime_fade_to(_alpha, _frames, _color = c_black) {
-  1854: /// @function cutscene_runtime_resolve_emote_sprite(_sprite)
-  1855: /// @desc Резолвит спрайт эмоции в asset-индекс: строка ищется по имени ресурса,
-  1861: function cutscene_runtime_resolve_emote_sprite(_sprite = undefined) {
-  1894: /// @function cutscene_runtime_show_emote(_target, _sprite, _duration, _offset_x, _offset_y, _scale)
-  1895: /// @desc Показывает эмоцию через глобальную emote system, не завязанную на
-  1907: function cutscene_runtime_show_emote(_target, _sprite = undefined, _duration = __CUTSCENE_EMOTE_DURATION, _offset_x = 0, _offset_y = __CUTSCENE_EMOTE_OFFSET_Y, _scale = 1) {
-  1913: function cutscene_runtime_play_sfx(_sound_or_key, _volume = 1, _pitch = 1) {
-  1917: function cutscene_runtime_set_visible(_target, _visible) {
-  1923: function cutscene_runtime_flip_x(_target, _flipped) {
-  1931: /// @function __cutscene_halt_skip_hit(_skip, _key)
-  1932: /// @desc Есть ли тип действия в skip-листе halt. _skip — массив канонических
-  1934: function __cutscene_halt_skip_hit(_skip, _key) {
-  1942: /// @function __cutscene_halt_gen_get(_inst, _key)
-  1943: /// @desc Текущее «поколение» остановок для типа действия на актёре.
-  1946: function __cutscene_halt_gen_get(_inst, _key) {
-  1954: /// @function cutscene_runtime_halt(_target, _skip)
-  1955: /// @desc Останавливает движение и движущие эффекты актёра. _skip — массив
-  1966: function cutscene_runtime_halt(_target, _skip = undefined) {
-  2040: /// @function __cutscene_make_shake_entry(_kind, _target, _frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency)
-  2041: /// @desc Собирает запись shake-эффекта — общий конструктор для object- и
-  2055: function __cutscene_make_shake_entry(_kind, _target, _frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) {
-  2078: function cutscene_runtime_shake_object(_target, _frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) {
-  2086: function cutscene_runtime_shake_camera(_frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) {
-  2094: function cutscene_runtime_spin_object(_target, _speed, _frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES) {
-  2110: function cutscene_runtime_jump_to(_target, _x, _y, _frames, _height = __CUTSCENE_JUMP_HEIGHT, _easing = __CUTSCENE_EASE_LINEAR) {
-  2154: function cutscene_runtime_ensure_state() {
-  2178: function __cutscene_runtime_remove_at(_array, _index, _item) {
-  2187: /// @function cutscene_runtime_cleanup_owner(_owner)
-  2188: /// @desc Принудительно деактивирует все runtime-эффекты, созданные катсценой _owner
-  2193: function cutscene_runtime_cleanup_owner(_owner) {
-  2231: /// @function __cutscene_runtime_rollback_owner_shakes(_owner)
-  2232: /// @desc Синхронно снимает применённое смещение с целей шейков владельца и обнуляет
-  2238: function __cutscene_runtime_rollback_owner_shakes(_owner) {
-  2263: function cutscene_runtime_step() {
-  2504: /// @function cutscene_runtime_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y)
-  2505: /// @desc Рисует fade-оверлей катсцены в Draw GUI (вызывается из
-  2514: function cutscene_runtime_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y) {
-  2531: function ActionWait(frames) : CutsceneAction() constructor {
-  2548: function ActionMarkNode(_name) : CutsceneAction() constructor {
-  2575: /// @function __cutscene_goto_find_mark(_arr, _name)
-  2576: /// @desc Индекс mark_node с именем _name в массиве действий или -1.
-  2580: function __cutscene_goto_find_mark(_arr, _name) {
-  2591: /// @function __cutscene_goto_reset_range(_arr, _lo, _hi, _manager)
-  2592: /// @desc Снимает флаги завершённости с диапазона [lo..hi] в очереди, чтобы
-  2601: function __cutscene_goto_reset_range(_arr, _lo, _hi, _manager) {
-  2616: /// @function __cutscene_goto_back_budget(_manager)
-  2617: /// @desc Учёт обратных переходов: легитимные схемы («вернуться к выбору»)
-  2622: function __cutscene_goto_back_budget(_manager) {
-  2628: /// @function __cutscene_goto_terminate_lane(_parallel, _lane_index)
-  2629: /// @desc Завершает ветку parallel-группы: помечает sub_done и исчерпывает
-  2637: function __cutscene_goto_terminate_lane(_parallel, _lane_index) {
-  2658: /// @function __cutscene_goto_unwind_scopes(_stack, _stop_index)
-  2659: /// @desc Завершает все области стека строго выше _stop_index (внутренняя —
-  2666: function __cutscene_goto_unwind_scopes(_stack, _stop_index) {
-  2685: /// @function __cutscene_goto_jump_seq(_manager, _stack, _level, _seq, _found, _name)
-  2686: /// @desc Переход к метке внутри области _level: закрывает области выше неё
-  2695: function __cutscene_goto_jump_seq(_manager, _stack, _level, _seq, _found, _name) {
-  2717: /// @function __cutscene_goto_cross_lane(_manager, _stack, _level, _parallel, _target_lane, _found, _name)
-  2718: /// @desc Переход из текущей ветки на метку другой ветки той же parallel-группы:
-  2731: function __cutscene_goto_cross_lane(_manager, _stack, _level, _parallel, _target_lane, _found, _name) {
-  2822: function ActionGoToNode(_target_name) : CutsceneAction() constructor {
-  2906: function ActionSequence(actions_array) : CutsceneAction() constructor {
-  3064: function ActionFollowPath(target_ref, points_array, speed, _use_collision = false, auto_facing = true) : CutsceneAction() constructor {
-  3199: function ActionActorCreate(name, x, y, sprite_or_obj) : CutsceneAction() constructor {
-  3296: /// @function ActionMoveBase(_target, _speed, _use_collision)
-  3297: /// @desc Базовый класс для движения актёра. Содержит общую логику для ActionMove и ActionMoveRelative.
-  3301: function ActionMoveBase(_target, _speed, _use_collision = false) : CutsceneAction() constructor {
-  3314:     /// @desc Вычисляет целевые координаты (переопределяется в наследниках)
-  3420: function ActionMove(target_ref, _target_x, _target_y, speed, use_collision = false) : ActionMoveBase(target_ref, speed, use_collision) constructor {
-  3432: function ActionMoveRelativeDirection(target_ref, direction_ref, speed, frames, _use_collision = false) : CutsceneAction() constructor {
-  3507: function ActionMoveDirect(target_ref, _target_x, _target_y, frames_or_speed, use_speed = false, _use_collision = false) : CutsceneAction() constructor {
-  3557: function ActionAnimate(target_ref, _sprite, image_index_set = undefined, image_speed_set = undefined) : CutsceneAction() constructor {
-  3596: /// @function ActionSetAnimationFrame(target_ref, _image_index, _image_speed, _pause)
-  3597: /// @description Устанавливает конкретный кадр анимации и скорость для актёра, не меняя его спрайт.
-  3603: function ActionSetAnimationFrame(target_ref, _image_index, _image_speed, _pause) : CutsceneAction() constructor {
-  3610:     /// @function start(manager)
-  3611:     /// @description Применяет image_index и image_speed к разрешённому актёру.
-  3628:     /// @function update(manager)
-  3629:     /// @description Действие мгновенное — сразу возвращает true.
-  3636: function ActionDialogue(_dialogue_file, _node_title = undefined, _block_queue = true, _auto_advance = false) : CutsceneAction() constructor {
-  3765: /// @function ActionRunFunction(func_ref, arg_array)
-  3766: /// @description Вызывает произвольную функцию в момент старта действия.
-  3775: function ActionRunFunction(_func_ref, arg_array = []) : CutsceneAction() constructor {
-  3810: /// @function ActionSetFacing(target_ref, direction)
-  3811: /// @description Мгновенно разворачивает актёра: спрайт движения + facing_direction.
-  3817: function ActionSetFacing(target_ref, direction) : CutsceneAction() constructor {
-  3832: /// @function ActionWaitForDialogue(dialogue_controller_ref)
-  3833: /// @description Ждёт завершения реплики диалогового окна. Ссылка на контроллер:
-  3839: function ActionWaitForDialogue(dialogue_controller_ref = undefined) : CutsceneAction() constructor {
-  3907: /// @function ActionSetDialogueSpeed(speed)
-  3908: /// @description Устанавливает скорость печати текста в диалоговом окне.
-  3910: function ActionSetDialogueSpeed(speed) : CutsceneAction() constructor {
-  3934: /// @function ActionWaitTyping()
-  3935: /// @description Ждет завершения печати текста в диалоговом окне.
-  3936: function ActionWaitTyping() : CutsceneAction() constructor {
-  3952: /// @function ActionWaitDialogueLine(_cue, _phase, _timeout_frames)
-  3953: /// @description Ждёт, пока в dialogue_cue_log контроллера появится {cue, phase}
-  3960: function ActionWaitDialogueLine(_cue, _phase = "start", _timeout_frames = 0) : CutsceneAction() constructor {
-  4000: /// @function ActionDialogueControl(prevent_skip, stay_open, auto_advance)
-  4001: /// @description Устанавливает флаги управления поведением диалогового окна.
-  4005: function ActionDialogueControl(prevent_skip, stay_open, auto_advance) : CutsceneAction() constructor {
-  4028: /// @function ActionSetPortraitNext(target, emotion)
-  4029: /// @description Устанавливает эмоцию портрета для следующей реплики.
-  4032: function ActionSetPortraitNext(target, emotion) : CutsceneAction() constructor {
-  4060: /// @function ActionSetPortraitNow(target, emotion)
-  4061: /// @description Немедленно устанавливает эмоцию портрета в obj_face.
-  4064: function ActionSetPortraitNow(target, emotion) : CutsceneAction() constructor {
-  4112: /// @function ActionClearDialogue()
-  4113: /// @description Уничтожает активное диалоговое окно.
-  4114: function ActionClearDialogue() : CutsceneAction() constructor {
-  4138: function ActionSetProperty(target_ref, _property_name, value, _target_kind = __CUTSCENE_KIND_INSTANCE) : CutsceneAction() constructor {
-  4158: function ActionSetDepth(target_ref, depth_value, _mode = __CUTSCENE_DEPTH_MODE_MANUAL) : CutsceneAction() constructor {
-  4190: /// @function ActionMoveRelative(_target, _dx, _dy, _speed_pf, _use_collision)
-  4191: /// @desc Cutscene action: двигает актёра от текущей позиции на offset (_dx, _dy).
-  4198: function ActionMoveRelative(_target, _dx, _dy, _speed_pf, _use_collision = false) : ActionMoveBase(_target, _speed_pf, _use_collision) constructor {
-  4212: function ActionSetXY(target_ref, _x, _y) : CutsceneAction() constructor {
-  4232: /// @function ActionSetPositionRelative(_target, _dx, _dy)
-  4233: /// @desc Cutscene action: мгновенно сдвигает актёра на (_dx, _dy) от текущей позиции.
-  4237: function ActionSetPositionRelative(_target, _dx, _dy) : CutsceneAction() constructor {
-  4259: /// @function ActionMoveToTargetOffset(_target, _reference, _offset_x, _offset_y, _speed_pf, _use_collision, _follow, _timeout_frames)
-  4260: /// @desc Cutscene action: двигает актёра к точке reference + (offset_x, offset_y).
-  4272: function ActionMoveToTargetOffset(_target, _reference, _offset_x, _offset_y, _speed_pf, _use_collision = false, _follow = false, _timeout_frames = 0) : ActionMoveBase(_target, _speed_pf, _use_collision) constructor {
-  4346: /// @function ActionSetPositionToTarget(_target, _reference, _offset_x, _offset_y, _copy_facing)
-  4347: /// @desc Cutscene action: телепортирует актёра в reference + (offset_x, offset_y).
-  4354: function ActionSetPositionToTarget(_target, _reference, _offset_x = 0, _offset_y = 0, _copy_facing = false) : CutsceneAction() constructor {
-  4385: function ActionSetInstantMode(enabled = true) : CutsceneAction() constructor {
-  4394: /// @function ActionHalt(target_ref, _delay_frames, _skip)
-  4395: /// @description Прерывает движение и движущие эффекты актёра. _delay_frames —
-  4403: function ActionHalt(target_ref, _delay_frames = 0, _skip = undefined) : CutsceneAction() constructor {
-  4449: /// @function ActionBackground(inner_action)
-  4450: /// @desc Обёртка «запустить и не ждать»: на старте переносит внутреннее
-  4456: function ActionBackground(inner_action) : CutsceneAction() constructor {
-  4486: /// @function ActionFlip(target_ref, flipped)
-  4487: /// @desc Переворачивает спрайт актора по горизонтали через image_xscale.
-  4490: function ActionFlip(target_ref, flipped) : CutsceneAction() constructor {
-  4507: function ActionSpin(target_ref, speed, frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES) : CutsceneAction() constructor {
-  4534: /// @function ActionShakeBase(_frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency)
-  4535: /// @desc Базовый класс для shake эффектов. Содержит общую логику для ActionShakeObject и ActionCameraShake.
-  4542: function ActionShakeBase(_frames, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) : CutsceneAction() constructor {
-  4554:     /// @desc Запускает shake эффект (переопределяется в наследниках)
-  4574: function ActionShakeObject(target_ref, frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) : ActionShakeBase(frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode, _direction_degrees) constructor {
-  4592: function ActionPlaySFX(_sound_or_key, _volume = 1, _pitch = 1) : CutsceneAction() constructor {
-  4603: /// @function ActionEmote(target_ref, _sprite, _duration, _offset_x, _offset_y, _scale, _wait_for_finish)
-  4604: /// @description Команда катсцены для показа эмоции над персонажем.
-  4612: function ActionEmote(target_ref, _sprite = undefined, _duration = __CUTSCENE_EMOTE_DURATION, _offset_x = 0, _offset_y = __CUTSCENE_EMOTE_OFFSET_Y, _scale = 1, _wait_for_finish = false) : CutsceneAction() constructor {
-  4647: /// @function ActionSetEmotion(target_ref, emotion, apply_to_sprite, apply_to_portrait)
-  4648: /// @description Команда катсцены для установки emotional state актёру.
-  4653: function ActionSetEmotion(target_ref, emotion = "default", apply_to_sprite = true, apply_to_portrait = true) : CutsceneAction() constructor {
-  4700: function ActionFadeTo(target_alpha, frames, color = c_black) : CutsceneAction() constructor {
-  4748: function ActionFadeIn(frames, color = c_black) : ActionFadeTo(0, frames, color) constructor {
-  4752: function ActionFadeOut(frames, color = c_black) : ActionFadeTo(1, frames, color) constructor {
-  4756: function ActionTween(target_ref, _property_name, to_value, frames, easing = __CUTSCENE_EASE_LINEAR, from_value = undefined, _target_kind = __CUTSCENE_KIND_INSTANCE) : CutsceneAction() constructor {
-  4786: /// @function ActionLerp(target_ref, _property_name, to_value, factor, threshold, _target_kind)
-  4787: /// @desc Пошаговое линейное приближение (lerp) свойства объекта или камеры к целевому значению.
-  4789: function ActionLerp(target_ref, _property_name, to_value, factor = 0.1, threshold = 0.5, _target_kind = __CUTSCENE_KIND_INSTANCE) : CutsceneAction() constructor {
-  4839: function ActionJump(target_ref, _x, _y, frames, height = __CUTSCENE_JUMP_HEIGHT, easing = __CUTSCENE_EASE_LINEAR) : CutsceneAction() constructor {
-  4865: function ActionCameraShake(frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) : ActionShakeBase(frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode, _direction_degrees) constructor {
-  4890: /// @function ActionGroup(_targets, _context, _generator_fn)
-  4891: /// @description Создаёт параллельное действие по генератору для каждой цели.
-  4897: function ActionGroup(_targets, _context, _generator_fn) : CutsceneAction() constructor {
-  4941: function ActionParallel(actions_array) : CutsceneAction() constructor {
-  5089: function ActionScheduleAction(delay_seconds, inner_action, blocking, tag) : CutsceneAction() constructor {
-  5184: function __cutscene_update_attachments() {
-  5230: /// @function ActionAttachToTarget(target_ref, parent_ref, _offset_x, _offset_y, follow_facing, follow_scale, follow_depth, duration_seconds, detach_on_cutscene_end)
-  5231: /// @description Прикрепляет актёра к родителю с заданным offset. При duration=0 — мгновенно, иначе твинит позицию.
-  5241: function ActionAttachToTarget(target_ref, parent_ref, _offset_x, _offset_y, follow_facing, follow_scale, follow_depth, duration_seconds, detach_on_cutscene_end) : CutsceneAction() constructor {
-  5403: /// @function ActionDetach(target_ref, destroy_after_detach, keep_world_position)
-  5404: /// @description Отвязывает актёра от родителя и опционально уничтожает его.
-  5408: function ActionDetach(target_ref, destroy_after_detach, keep_world_position = true) : CutsceneAction() constructor {
-  5467: function ActionBranchScope(arm_actions) : CutsceneAction() constructor {
-  5525: function ActionBranch(condition_func, true_actions, false_actions) : CutsceneAction() constructor {
-  5566: /// @function ActionBranchFlag(flag_key, operator, expected_val, true_actions, false_actions)
-  5567: /// @desc Ветвление катсцены на основе значения в global.flag[flag_key].
-  5570: function ActionBranchFlag(flag_key, operator, expected_val, true_actions, false_actions) : CutsceneAction() constructor {
-  5642: /// @function __cutscene_resolve_state_value(var_path)
-  5643: /// @desc Разрешает значение переменной состояния мира по имени или dot-пути.
-  5651: function __cutscene_resolve_state_value(var_path) {
-  5713: /// @function __cutscene_compare_values(actual, expected)
-  5714: /// @desc Сравнивает значения состояния с толерантностью к строкам/числам/bool из JSON.
-  5715: function __cutscene_compare_values(actual, expected) {
-  5769: function ActionGuardGlobal(var_name, equals_value, inner_actions, _if_false, _stop_when, _end_var, _end_equals, _end_node, _end_timeout_frames) : CutsceneAction() constructor {
-  5884: function ActionCameraCenter(_center_x, _center_y) : CutsceneAction() constructor {
-  5907: /// @function ActionCameraPanBase(_frames)
-  5908: /// @desc Базовый класс для панорамирования камеры. Содержит общую логику для ActionCameraPan и ActionCameraPanSpeed.
-  5910: function ActionCameraPanBase(_frames) : CutsceneAction() constructor {
-  5916:     /// @desc Вычисляет целевые координаты и тип ослабления (переопределяется в наследниках)
-  5959: function ActionCameraPan(view_x, view_y, frames) : ActionCameraPanBase(frames) constructor {
-  5970: function ActionCameraPanSpeed(_speed_x, _speed_y, frames) : ActionCameraPanBase(frames) constructor {
-  5984: function ActionCameraPanToObj(_target, frames) : CutsceneAction() constructor {
-  6037: /// @function ActionCameraTrackBase(_target, _offset_x, _offset_y)
-  6038: /// @desc Базовый класс для отслеживания цели камерой. Содержит общую логику для ActionCameraTrack и ActionCameraTrackUntilStop.
-  6042: function ActionCameraTrackBase(_target, _offset_x = 0, _offset_y = 0) : CutsceneAction() constructor {
-  6080:     /// @desc Проверяет, следует ли завершить отслеживание (переопределяется в наследниках)
-  6087: function ActionCameraTrack(target_ref, frames, offset_x = 0, offset_y = 0) : ActionCameraTrackBase(target_ref, offset_x, offset_y) constructor {
-  6097: function ActionCameraTrackUntilStop(target_ref, offset_x = 0, offset_y = 0) : ActionCameraTrackBase(target_ref, offset_x, offset_y) constructor {
-  6120: function ActionWaitForInteract(target_ref, timeout_frames = 0, timeout_action = __CUTSCENE_ON_EVENT_CONTINUE, interact_action = __CUTSCENE_ON_EVENT_CONTINUE) : CutsceneAction() constructor {
-  6192: function ActionSetFlag(key, value) : CutsceneAction() constructor {
-  6210: function ActionSetPlot(value) : CutsceneAction() constructor {
-  6221: function ActionSpawnEntity(object_name, x, y, key, depth_val, persistent_flag) : CutsceneAction() constructor {
-  6265: /// @function ActionDestroy(target_ref)
-  6266: /// @desc Уничтожает объект с защитой от уничтожения игрока. Объединённый класс для ActionActorDestroy и ActionDestroyEntity.
-  6268: function ActionDestroy(target_ref) : CutsceneAction() constructor {
-  6300: function ActionRoomChange(target_room_ref, px, py, actor_pos_struct) : CutsceneAction() constructor {
-  6397: function ActionPartialControl(_control_type, whitelist_array, allowed_actions_array = undefined) : CutsceneAction() constructor {
-  6430: /// @function __cutscene_cleanup_old_checkpoints()
-  6431: /// @description Удаляет старые checkpoint-ы при превышении лимита (LRU).
-  6432: function __cutscene_cleanup_old_checkpoints() {
-  6460: /// @function ActionCheckpointState(_checkpoint_id, _config)
-  6461: /// @description Создаёт snapshot состояния катсцены и сохраняет его в global registry.
-  6464: function ActionCheckpointState(_checkpoint_id, _config) : CutsceneAction() constructor {
-  6516: /// @function ActionRestoreState(_checkpoint_id, _options)
-  6517: /// @description Восстанавливает состояние из checkpoint.
-  6520: function ActionRestoreState(_checkpoint_id, _options) : CutsceneAction() constructor {
-  6566: function __cutscene_room_entry_spawn(_entry) {
-  6569: /// @function scr_room_entry_check()
-  6570: /// @desc Точка вызова из obj_globalManager/Step_0 при смене комнаты.
-  6576: function scr_room_entry_check() {
+  1000: /// @function __cutscene_create_snapshot(_manager, _config)
+  1001: /// @description Создаёт полный snapshot состояния катсцены (актёры, камера, музыка, глобальные переменные).
+  1005: function __cutscene_create_snapshot(_manager, _config) {
+  1222: /// @function __cutscene_cleanup_transients(_manager, _snapshot)
+  1223: /// @description Удаляет временные объекты, созданные после checkpoint (актеры, не существовавшие в snapshot).
+  1227: function __cutscene_cleanup_transients(_manager, _snapshot = undefined) {
+  1271: /// @function __cutscene_apply_instance_snapshot(_inst, _data, _with_move)
+  1272: /// @desc Применяет к инстансу визуальные поля из snapshot-записи
+  1280: function __cutscene_apply_instance_snapshot(_inst, _data, _with_move = true) {
+  1354: /// @function __cutscene_restore_actor_states(_manager, _actors_snap)
+  1355: /// @desc Восстанавливает состояния актёров из snapshot-секции actors.
+  1360: function __cutscene_restore_actor_states(_manager, _actors_snap) {
+  1392: /// @function __cutscene_respawn_from_snapshot(_manager, _key, _data)
+  1393: /// @description Пересоздаёт актёра, уничтоженного после checkpoint: сначала
+  1400: function __cutscene_respawn_from_snapshot(_manager, _key, _data) {
+  1419: /// @function __cutscene_restore_camera_state(_cam_data)
+  1420: /// @desc Возвращает view-позицию камеры и global.camera_x/y по snapshot-секции camera.
+  1422: function __cutscene_restore_camera_state(_cam_data) {
+  1429: /// @function __cutscene_restore_music_state(_music_data)
+  1430: /// @desc Восстанавливает трек и громкость из snapshot-секции music
+  1433: function __cutscene_restore_music_state(_music_data) {
+  1508: /// @function __cutscene_restore_global_states(_globals)
+  1509: /// @desc Восстанавливает глобальные переменные из snapshot-секции globals
+  1512: function __cutscene_restore_global_states(_globals) {
+  1535: /// @function __cutscene_restore_instance_states(_instances)
+  1536: /// @desc Восстанавливает зарегистрированные в snapshot инстансы по имени объекта.
+  1539: function __cutscene_restore_instance_states(_instances) {
+  1552: /// @function __cutscene_drain_deferred(_manager)
+  1553: /// @description Останавливает background- и scheduled-действия менеджера
+  1557: function __cutscene_drain_deferred(_manager) {
+  1584: /// @function __cutscene_restore_attachments(_manager, _att_list)
+  1585: /// @description Откатывает реестр привязок: удаляет все записи владельца
+  1591: function __cutscene_restore_attachments(_manager, _att_list) {
+  1641: /// @function __cutscene_restore_dialogue_state(_manager, _dialogue_active)
+  1642: /// @description Откатывает диалог: если на checkpoint окна не было, текущие
+  1647: function __cutscene_restore_dialogue_state(_manager, _dialogue_active) {
+  1665: /// @function __cutscene_restore_fade(_fade_snap)
+  1666: /// @description Возвращает singleton fade-эффект к состоянию checkpoint:
+  1669: function __cutscene_restore_fade(_fade_snap) {
+  1682: /// @function __cutscene_restore_manager_state(_manager, _mgr_snap)
+  1683: /// @description Возвращает состояние диспетчера: reached_nodes, режим
+  1688: function __cutscene_restore_manager_state(_manager, _mgr_snap) {
+  1700: /// @function __cutscene_apply_snapshot(_manager, _snapshot, _opt_cleanup, _opt_camera, _opt_music)
+  1701: /// @description Общий порядок восстановления мира из snapshot — единый для
+  1712: function __cutscene_apply_snapshot(_manager, _snapshot, _opt_cleanup, _opt_camera, _opt_music) {
+  1782: function cutscene_runtime_tween_to(_target, _property, _to_value, _frames, _easing = __CUTSCENE_EASE_LINEAR, _from_value = undefined, _kind = __CUTSCENE_KIND_INSTANCE) {
+  1819: function cutscene_runtime_fade_to(_alpha, _frames, _color = c_black) {
+  1875: /// @function cutscene_runtime_resolve_emote_sprite(_sprite)
+  1876: /// @desc Резолвит спрайт эмоции в asset-индекс: строка ищется по имени ресурса,
+  1882: function cutscene_runtime_resolve_emote_sprite(_sprite = undefined) {
+  1915: /// @function cutscene_runtime_show_emote(_target, _sprite, _duration, _offset_x, _offset_y, _scale)
+  1916: /// @desc Показывает эмоцию через глобальную emote system, не завязанную на
+  1928: function cutscene_runtime_show_emote(_target, _sprite = undefined, _duration = __CUTSCENE_EMOTE_DURATION, _offset_x = 0, _offset_y = __CUTSCENE_EMOTE_OFFSET_Y, _scale = 1) {
+  1936: function cutscene_runtime_play_sfx(_sound_or_key, _volume = 1, _pitch = 1) {
+  1940: function cutscene_runtime_set_visible(_target, _visible) {
+  1946: function cutscene_runtime_flip_x(_target, _flipped) {
+  1954: /// @function __cutscene_halt_skip_hit(_skip, _key)
+  1955: /// @desc Есть ли тип действия в skip-листе halt. _skip — массив канонических
+  1957: function __cutscene_halt_skip_hit(_skip, _key) {
+  1965: /// @function __cutscene_halt_gen_get(_inst, _key)
+  1966: /// @desc Текущее «поколение» остановок для типа действия на актёре.
+  1969: function __cutscene_halt_gen_get(_inst, _key) {
+  1977: /// @function cutscene_runtime_halt(_target, _skip)
+  1978: /// @desc Останавливает движение и движущие эффекты актёра. _skip — массив
+  1989: function cutscene_runtime_halt(_target, _skip = undefined) {
+  2063: /// @function __cutscene_make_shake_entry(_kind, _target, _frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency)
+  2064: /// @desc Собирает запись shake-эффекта — общий конструктор для object- и
+  2078: function __cutscene_make_shake_entry(_kind, _target, _frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) {
+  2101: function cutscene_runtime_shake_object(_target, _frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) {
+  2109: function cutscene_runtime_shake_camera(_frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) {
+  2117: function cutscene_runtime_spin_object(_target, _speed, _frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES) {
+  2133: function cutscene_runtime_jump_to(_target, _x, _y, _frames, _height = __CUTSCENE_JUMP_HEIGHT, _easing = __CUTSCENE_EASE_LINEAR) {
+  2177: function cutscene_runtime_ensure_state() {
+  2201: function __cutscene_runtime_remove_at(_array, _index, _item) {
+  2210: /// @function cutscene_runtime_cleanup_owner(_owner)
+  2211: /// @desc Принудительно деактивирует все runtime-эффекты, созданные катсценой _owner
+  2217: function cutscene_runtime_cleanup_owner(_owner) {
+  2268: /// @function __cutscene_runtime_rollback_owner_shakes(_owner)
+  2269: /// @desc Синхронно снимает применённое смещение с целей шейков владельца и обнуляет
+  2275: function __cutscene_runtime_rollback_owner_shakes(_owner) {
+  2300: function cutscene_runtime_step() {
+  2541: /// @function cutscene_runtime_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y)
+  2542: /// @desc Рисует fade-оверлей катсцены в Draw GUI (вызывается из
+  2551: function cutscene_runtime_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y) {
+  2568: function ActionWait(frames) : CutsceneAction() constructor {
+  2585: function ActionMarkNode(_name) : CutsceneAction() constructor {
+  2612: /// @function __cutscene_goto_find_mark(_arr, _name)
+  2613: /// @desc Индекс mark_node с именем _name в массиве действий или -1.
+  2617: function __cutscene_goto_find_mark(_arr, _name) {
+  2628: /// @function __cutscene_goto_reset_range(_arr, _lo, _hi, _manager)
+  2629: /// @desc Снимает флаги завершённости с диапазона [lo..hi] в очереди, чтобы
+  2638: function __cutscene_goto_reset_range(_arr, _lo, _hi, _manager) {
+  2653: /// @function __cutscene_goto_back_budget(_manager)
+  2654: /// @desc Учёт обратных переходов: легитимные схемы («вернуться к выбору»)
+  2659: function __cutscene_goto_back_budget(_manager) {
+  2665: /// @function __cutscene_goto_terminate_lane(_parallel, _lane_index)
+  2666: /// @desc Завершает ветку parallel-группы: помечает sub_done и исчерпывает
+  2674: function __cutscene_goto_terminate_lane(_parallel, _lane_index) {
+  2695: /// @function __cutscene_goto_unwind_scopes(_stack, _stop_index)
+  2696: /// @desc Завершает все области стека строго выше _stop_index (внутренняя —
+  2703: function __cutscene_goto_unwind_scopes(_stack, _stop_index) {
+  2722: /// @function __cutscene_goto_jump_seq(_manager, _stack, _level, _seq, _found, _name)
+  2723: /// @desc Переход к метке внутри области _level: закрывает области выше неё
+  2732: function __cutscene_goto_jump_seq(_manager, _stack, _level, _seq, _found, _name) {
+  2754: /// @function __cutscene_goto_cross_lane(_manager, _stack, _level, _parallel, _target_lane, _found, _name)
+  2755: /// @desc Переход из текущей ветки на метку другой ветки той же parallel-группы:
+  2768: function __cutscene_goto_cross_lane(_manager, _stack, _level, _parallel, _target_lane, _found, _name) {
+  2859: function ActionGoToNode(_target_name) : CutsceneAction() constructor {
+  2943: function ActionSequence(actions_array) : CutsceneAction() constructor {
+  3101: function ActionFollowPath(target_ref, points_array, speed, _use_collision = false, auto_facing = true) : CutsceneAction() constructor {
+  3236: function ActionActorCreate(name, x, y, sprite_or_obj) : CutsceneAction() constructor {
+  3333: /// @function ActionMoveBase(_target, _speed, _use_collision)
+  3334: /// @desc Базовый класс для движения актёра. Содержит общую логику для ActionMove и ActionMoveRelative.
+  3338: function ActionMoveBase(_target, _speed, _use_collision = false) : CutsceneAction() constructor {
+  3351:     /// @desc Вычисляет целевые координаты (переопределяется в наследниках)
+  3457: function ActionMove(target_ref, _target_x, _target_y, speed, use_collision = false) : ActionMoveBase(target_ref, speed, use_collision) constructor {
+  3469: function ActionMoveRelativeDirection(target_ref, direction_ref, speed, frames, _use_collision = false) : CutsceneAction() constructor {
+  3544: function ActionMoveDirect(target_ref, _target_x, _target_y, frames_or_speed, use_speed = false, _use_collision = false) : CutsceneAction() constructor {
+  3594: function ActionAnimate(target_ref, _sprite, image_index_set = undefined, image_speed_set = undefined) : CutsceneAction() constructor {
+  3633: /// @function ActionSetAnimationFrame(target_ref, _image_index, _image_speed, _pause)
+  3634: /// @description Устанавливает конкретный кадр анимации и скорость для актёра, не меняя его спрайт.
+  3640: function ActionSetAnimationFrame(target_ref, _image_index, _image_speed, _pause) : CutsceneAction() constructor {
+  3647:     /// @function start(manager)
+  3648:     /// @description Применяет image_index и image_speed к разрешённому актёру.
+  3665:     /// @function update(manager)
+  3666:     /// @description Действие мгновенное — сразу возвращает true.
+  3673: function ActionDialogue(_dialogue_file, _node_title = undefined, _block_queue = true, _auto_advance = false) : CutsceneAction() constructor {
+  3802: /// @function ActionRunFunction(func_ref, arg_array)
+  3803: /// @description Вызывает произвольную функцию в момент старта действия.
+  3812: function ActionRunFunction(_func_ref, arg_array = []) : CutsceneAction() constructor {
+  3847: /// @function ActionSetFacing(target_ref, direction)
+  3848: /// @description Мгновенно разворачивает актёра: спрайт движения + facing_direction.
+  3854: function ActionSetFacing(target_ref, direction) : CutsceneAction() constructor {
+  3869: /// @function ActionWaitForDialogue(dialogue_controller_ref)
+  3870: /// @description Ждёт завершения реплики диалогового окна. Ссылка на контроллер:
+  3876: function ActionWaitForDialogue(dialogue_controller_ref = undefined) : CutsceneAction() constructor {
+  3944: /// @function ActionSetDialogueSpeed(speed)
+  3945: /// @description Устанавливает скорость печати текста в диалоговом окне.
+  3947: function ActionSetDialogueSpeed(speed) : CutsceneAction() constructor {
+  3971: /// @function ActionWaitTyping()
+  3972: /// @description Ждет завершения печати текста в диалоговом окне.
+  3973: function ActionWaitTyping() : CutsceneAction() constructor {
+  3989: /// @function ActionWaitDialogueLine(_cue, _phase, _timeout_frames)
+  3990: /// @description Ждёт, пока в dialogue_cue_log контроллера появится {cue, phase}
+  3997: function ActionWaitDialogueLine(_cue, _phase = "start", _timeout_frames = 0) : CutsceneAction() constructor {
+  4037: /// @function ActionDialogueControl(prevent_skip, stay_open, auto_advance)
+  4038: /// @description Устанавливает флаги управления поведением диалогового окна.
+  4042: function ActionDialogueControl(prevent_skip, stay_open, auto_advance) : CutsceneAction() constructor {
+  4065: /// @function ActionSetPortraitNext(target, emotion)
+  4066: /// @description Устанавливает эмоцию портрета для следующей реплики.
+  4069: function ActionSetPortraitNext(target, emotion) : CutsceneAction() constructor {
+  4097: /// @function ActionSetPortraitNow(target, emotion)
+  4098: /// @description Немедленно устанавливает эмоцию портрета в активном диалоге и telemetry актёра.
+  4101: function ActionSetPortraitNow(target, emotion) : CutsceneAction() constructor {
+  4149: /// @function ActionClearDialogue()
+  4150: /// @description Уничтожает активное диалоговое окно.
+  4151: function ActionClearDialogue() : CutsceneAction() constructor {
+  4175: function ActionSetProperty(target_ref, _property_name, value, _target_kind = __CUTSCENE_KIND_INSTANCE) : CutsceneAction() constructor {
+  4195: function ActionSetDepth(target_ref, depth_value, _mode = __CUTSCENE_DEPTH_MODE_MANUAL) : CutsceneAction() constructor {
+  4227: /// @function ActionMoveRelative(_target, _dx, _dy, _speed_pf, _use_collision)
+  4228: /// @desc Cutscene action: двигает актёра от текущей позиции на offset (_dx, _dy).
+  4235: function ActionMoveRelative(_target, _dx, _dy, _speed_pf, _use_collision = false) : ActionMoveBase(_target, _speed_pf, _use_collision) constructor {
+  4249: function ActionSetXY(target_ref, _x, _y) : CutsceneAction() constructor {
+  4269: /// @function ActionSetPositionRelative(_target, _dx, _dy)
+  4270: /// @desc Cutscene action: мгновенно сдвигает актёра на (_dx, _dy) от текущей позиции.
+  4274: function ActionSetPositionRelative(_target, _dx, _dy) : CutsceneAction() constructor {
+  4296: /// @function ActionMoveToTargetOffset(_target, _reference, _offset_x, _offset_y, _speed_pf, _use_collision, _follow, _timeout_frames)
+  4297: /// @desc Cutscene action: двигает актёра к точке reference + (offset_x, offset_y).
+  4309: function ActionMoveToTargetOffset(_target, _reference, _offset_x, _offset_y, _speed_pf, _use_collision = false, _follow = false, _timeout_frames = 0) : ActionMoveBase(_target, _speed_pf, _use_collision) constructor {
+  4383: /// @function ActionSetPositionToTarget(_target, _reference, _offset_x, _offset_y, _copy_facing)
+  4384: /// @desc Cutscene action: телепортирует актёра в reference + (offset_x, offset_y).
+  4391: function ActionSetPositionToTarget(_target, _reference, _offset_x = 0, _offset_y = 0, _copy_facing = false) : CutsceneAction() constructor {
+  4422: function ActionSetInstantMode(enabled = true) : CutsceneAction() constructor {
+  4431: /// @function ActionHalt(target_ref, _delay_frames, _skip)
+  4432: /// @description Прерывает движение и движущие эффекты актёра. _delay_frames —
+  4440: function ActionHalt(target_ref, _delay_frames = 0, _skip = undefined) : CutsceneAction() constructor {
+  4486: /// @function ActionBackground(inner_action)
+  4487: /// @desc Обёртка «запустить и не ждать»: на старте переносит внутреннее
+  4493: function ActionBackground(inner_action) : CutsceneAction() constructor {
+  4523: /// @function ActionFlip(target_ref, flipped)
+  4524: /// @desc Переворачивает спрайт актора по горизонтали через image_xscale.
+  4527: function ActionFlip(target_ref, flipped) : CutsceneAction() constructor {
+  4544: function ActionSpin(target_ref, speed, frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES) : CutsceneAction() constructor {
+  4571: /// @function ActionShakeBase(_frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency)
+  4572: /// @desc Базовый класс для shake эффектов. Содержит общую логику для ActionShakeObject и ActionCameraShake.
+  4579: function ActionShakeBase(_frames, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) : CutsceneAction() constructor {
+  4591:     /// @desc Запускает shake эффект (переопределяется в наследниках)
+  4611: function ActionShakeObject(target_ref, frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) : ActionShakeBase(frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode, _direction_degrees) constructor {
+  4629: function ActionPlaySFX(_sound_or_key, _volume = 1, _pitch = 1) : CutsceneAction() constructor {
+  4640: /// @function ActionEmote(target_ref, _sprite, _duration, _offset_x, _offset_y, _scale, _wait_for_finish)
+  4641: /// @description Команда катсцены для показа эмоции над персонажем.
+  4649: function ActionEmote(target_ref, _sprite = undefined, _duration = __CUTSCENE_EMOTE_DURATION, _offset_x = 0, _offset_y = __CUTSCENE_EMOTE_OFFSET_Y, _scale = 1, _wait_for_finish = false) : CutsceneAction() constructor {
+  4684: /// @function ActionSetEmotion(target_ref, emotion, apply_to_sprite, apply_to_portrait)
+  4685: /// @description Команда катсцены для установки emotional state актёру.
+  4690: function ActionSetEmotion(target_ref, emotion = "default", apply_to_sprite = true, apply_to_portrait = true) : CutsceneAction() constructor {
+  4737: function ActionFadeTo(target_alpha, frames, color = c_black) : CutsceneAction() constructor {
+  4785: function ActionFadeIn(frames, color = c_black) : ActionFadeTo(0, frames, color) constructor {
+  4789: function ActionFadeOut(frames, color = c_black) : ActionFadeTo(1, frames, color) constructor {
+  4793: function ActionTween(target_ref, _property_name, to_value, frames, easing = __CUTSCENE_EASE_LINEAR, from_value = undefined, _target_kind = __CUTSCENE_KIND_INSTANCE) : CutsceneAction() constructor {
+  4823: /// @function ActionLerp(target_ref, _property_name, to_value, factor, threshold, _target_kind)
+  4824: /// @desc Пошаговое линейное приближение (lerp) свойства объекта или камеры к целевому значению.
+  4826: function ActionLerp(target_ref, _property_name, to_value, factor = 0.1, threshold = 0.5, _target_kind = __CUTSCENE_KIND_INSTANCE) : CutsceneAction() constructor {
+  4876: function ActionJump(target_ref, _x, _y, frames, height = __CUTSCENE_JUMP_HEIGHT, easing = __CUTSCENE_EASE_LINEAR) : CutsceneAction() constructor {
+  4902: function ActionCameraShake(frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0) : ActionShakeBase(frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode, _direction_degrees) constructor {
+  4927: /// @function ActionGroup(_targets, _context, _generator_fn)
+  4928: /// @description Создаёт параллельное действие по генератору для каждой цели.
+  4934: function ActionGroup(_targets, _context, _generator_fn) : CutsceneAction() constructor {
+  4978: function ActionParallel(actions_array) : CutsceneAction() constructor {
+  5126: function ActionScheduleAction(delay_seconds, inner_action, blocking, tag) : CutsceneAction() constructor {
+  5221: function __cutscene_update_attachments() {
+  5267: /// @function ActionAttachToTarget(target_ref, parent_ref, _offset_x, _offset_y, follow_facing, follow_scale, follow_depth, duration_seconds, detach_on_cutscene_end)
+  5268: /// @description Прикрепляет актёра к родителю с заданным offset. При duration=0 — мгновенно, иначе твинит позицию.
+  5278: function ActionAttachToTarget(target_ref, parent_ref, _offset_x, _offset_y, follow_facing, follow_scale, follow_depth, duration_seconds, detach_on_cutscene_end) : CutsceneAction() constructor {
+  5440: /// @function ActionDetach(target_ref, destroy_after_detach, keep_world_position)
+  5441: /// @description Отвязывает актёра от родителя и опционально уничтожает его.
+  5445: function ActionDetach(target_ref, destroy_after_detach, keep_world_position = true) : CutsceneAction() constructor {
+  5508: function ActionBranchScope(arm_actions) : CutsceneAction() constructor {
+  5575: function ActionBranch(condition_func, true_actions, false_actions) : CutsceneAction() constructor {
+  5616: /// @function ActionBranchFlag(flag_key, operator, expected_val, true_actions, false_actions)
+  5617: /// @desc Ветвление катсцены на основе значения в global.flag[flag_key].
+  5620: function ActionBranchFlag(flag_key, operator, expected_val, true_actions, false_actions) : CutsceneAction() constructor {
+  5692: /// @function __cutscene_resolve_state_value(var_path)
+  5693: /// @desc Разрешает значение переменной состояния мира по имени или dot-пути.
+  5701: function __cutscene_resolve_state_value(var_path) {
+  5763: /// @function __cutscene_compare_values(actual, expected)
+  5764: /// @desc Сравнивает значения состояния с толерантностью к строкам/числам/bool из JSON.
+  5765: function __cutscene_compare_values(actual, expected) {
+  5819: function ActionGuardGlobal(var_name, equals_value, inner_actions, _if_false, _stop_when, _end_var, _end_equals, _end_node, _end_timeout_frames) : CutsceneAction() constructor {
+  5942: function ActionCameraCenter(_center_x, _center_y) : CutsceneAction() constructor {
+  5965: /// @function ActionCameraPanBase(_frames)
+  5966: /// @desc Базовый класс для панорамирования камеры. Содержит общую логику для ActionCameraPan и ActionCameraPanSpeed.
+  5968: function ActionCameraPanBase(_frames) : CutsceneAction() constructor {
+  5974:     /// @desc Вычисляет целевые координаты и тип ослабления (переопределяется в наследниках)
+  6017: function ActionCameraPan(view_x, view_y, frames) : ActionCameraPanBase(frames) constructor {
+  6028: function ActionCameraPanSpeed(_speed_x, _speed_y, frames) : ActionCameraPanBase(frames) constructor {
+  6042: function ActionCameraPanToObj(_target, frames) : CutsceneAction() constructor {
+  6095: /// @function ActionCameraTrackBase(_target, _offset_x, _offset_y)
+  6096: /// @desc Базовый класс для отслеживания цели камерой. Содержит общую логику для ActionCameraTrack и ActionCameraTrackUntilStop.
+  6100: function ActionCameraTrackBase(_target, _offset_x = 0, _offset_y = 0) : CutsceneAction() constructor {
+  6138:     /// @desc Проверяет, следует ли завершить отслеживание (переопределяется в наследниках)
+  6145: function ActionCameraTrack(target_ref, frames, offset_x = 0, offset_y = 0) : ActionCameraTrackBase(target_ref, offset_x, offset_y) constructor {
+  6155: function ActionCameraTrackUntilStop(target_ref, offset_x = 0, offset_y = 0) : ActionCameraTrackBase(target_ref, offset_x, offset_y) constructor {
+  6178: function ActionWaitForInteract(target_ref, timeout_frames = 0, timeout_action = __CUTSCENE_ON_EVENT_CONTINUE, interact_action = __CUTSCENE_ON_EVENT_CONTINUE) : CutsceneAction() constructor {
+  6250: function ActionSetFlag(key, value) : CutsceneAction() constructor {
+  6268: function ActionSetPlot(value) : CutsceneAction() constructor {
+  6279: function ActionSpawnEntity(object_name, x, y, key, depth_val, persistent_flag) : CutsceneAction() constructor {
+  6328: /// @function ActionDestroy(target_ref)
+  6329: /// @desc Уничтожает объект с защитой от уничтожения игрока. Объединённый класс для ActionActorDestroy и ActionDestroyEntity.
+  6331: function ActionDestroy(target_ref) : CutsceneAction() constructor {
+  6363: function ActionRoomChange(target_room_ref, px, py, actor_pos_struct) : CutsceneAction() constructor {
+  6474: function ActionPartialControl(_control_type, whitelist_array, allowed_actions_array = undefined) : CutsceneAction() constructor {
+  6507: /// @function __cutscene_cleanup_old_checkpoints()
+  6508: /// @description Удаляет старые checkpoint-ы при превышении лимита (LRU).
+  6509: function __cutscene_cleanup_old_checkpoints() {
+  6537: /// @function ActionCheckpointState(_checkpoint_id, _config)
+  6538: /// @description Создаёт snapshot состояния катсцены и сохраняет его в global registry.
+  6541: function ActionCheckpointState(_checkpoint_id, _config) : CutsceneAction() constructor {
+  6593: /// @function ActionRestoreState(_checkpoint_id, _options)
+  6594: /// @description Восстанавливает состояние из checkpoint.
+  6597: function ActionRestoreState(_checkpoint_id, _options) : CutsceneAction() constructor {
+  6643: function __cutscene_room_entry_spawn(_entry) {
+  6646: /// @function scr_room_entry_check()
+  6647: /// @desc Точка вызова из obj_globalManager/Step_0 при смене комнаты.
+  6653: function scr_room_entry_check() {
 
 === scripts/scr_cutscene_make/scr_cutscene_make.gml ===
      5: /// @function scr_cutscene_make()
@@ -1482,50 +1487,59 @@
     25: /// @function ActionMusicPlay(snd_asset, fade_sec, volume, persist_room_change)
     26: /// @desc Cutscene action: переключает музыку на указанный трек с кроссфейдом и целевой громкостью.
     32: function ActionMusicPlay(_snd_asset, _fade_sec, _volume = 1.0, _persist_room_change = true) : CutsceneAction() constructor {
-    58: /// @function ActionMusicStop(fade_sec, use_layered)
-    59: /// @desc Cutscene action: останавливает музыку с опциональным фейдом.
-    64: function ActionMusicStop(_fade_sec, _use_layered = false) : CutsceneAction() constructor {
-    81: /// @function ActionMusicVolume(vol, fade_sec)
-    82: /// @desc Cutscene action: плавно меняет громкость текущего трека.
-    85: function ActionMusicVolume(_vol, _fade_sec) : CutsceneAction() constructor {
-    98: /// @function ActionMusicPitch(pitch)
-    99: /// @desc Cutscene action: устанавливает pitch текущего трека.
-   101: function ActionMusicPitch(_pitch) : CutsceneAction() constructor {
-   113: /// @function ActionMusicPause()
-   114: /// @desc Cutscene action: ставит текущую музыку на паузу (включая intro, layer2 и prev-каналы).
-   115: function ActionMusicPause() : CutsceneAction() constructor {
-   121: /// @function ActionMusicResume()
-   122: /// @desc Cutscene action: снимает музыку с паузы.
-   123: function ActionMusicResume() : CutsceneAction() constructor {
-   131: /// @function ActionMusicIntroLoop(intro_asset, loop_asset, fade_sec)
-   132: /// @desc Cutscene action: играет intro один раз, затем переключается на loop.
-   136: function ActionMusicIntroLoop(_intro_asset, _loop_asset, _fade_sec) : CutsceneAction() constructor {
-   157: /// @function cutscene_music_pitch(pitch)
-   159: function cutscene_music_pitch(_pitch) {
-   165: /// @function cutscene_music_pause()
-   166: /// @desc Возвращает ActionMusicPause для добавления в катсцену.
-   168: function cutscene_music_pause() {
-   172: /// @function cutscene_music_resume()
-   173: /// @desc Возвращает ActionMusicResume для добавления в катсцену.
-   175: function cutscene_music_resume() {
-   181: /// @function ActionMusicDuck(multiplier, fade_sec)
-   182: /// @desc Cutscene action: приглушает музыку относительно текущей громкости.
-   185: function ActionMusicDuck(_multiplier, _fade_sec) : CutsceneAction() constructor {
-   196: /// @function ActionMusicUnduck(fade_sec)
-   197: /// @desc Cutscene action: снимает приглушение музыки.
-   199: function ActionMusicUnduck(_fade_sec) : CutsceneAction() constructor {
-   211: /// @function ActionMusicPlayLayered(calm_asset, battle_asset, fade_sec)
-   212: /// @desc Cutscene action: запускает два трека синхронно (calm + battle).
-   216: function ActionMusicPlayLayered(_calm_asset, _battle_asset, _fade_sec) : CutsceneAction() constructor {
-   228: /// @function ActionMusicSetIntensity(intensity, fade_sec)
-   229: /// @desc Cutscene action: меняет соотношение calm/battle слоёв.
-   232: function ActionMusicSetIntensity(_intensity, _fade_sec = 1.0) : CutsceneAction() constructor {
-   245: /// @function ActionMusicIntroLayered(intro_asset, calm_asset, battle_asset, fade_sec, start_intensity)
-   246: /// @desc Cutscene action: играет intro, затем автоматически переключается на layered loop (calm + battle).
-   252: function ActionMusicIntroLayered(_intro_asset, _calm_asset, _battle_asset, _fade_sec, _start_intensity) : CutsceneAction() constructor {
-   268: /// @function ActionMusicPhaseSequence(phases, fade_sec)
-   269: /// @desc Cutscene action: запускает фазовую последовательность музыки через MusicPhaseManager.
-   273: function ActionMusicPhaseSequence(_phases, _fade_sec) : CutsceneAction() constructor {
+    74: /// @function ActionMusicStop(fade_sec, use_layered)
+    75: /// @desc Cutscene action: останавливает музыку с опциональным фейдом.
+    80: function ActionMusicStop(_fade_sec, _use_layered = false) : CutsceneAction() constructor {
+    97: /// @function ActionMusicVolume(vol, fade_sec)
+    98: /// @desc Cutscene action: плавно меняет громкость текущего трека.
+   101: function ActionMusicVolume(_vol, _fade_sec) : CutsceneAction() constructor {
+   114: /// @function ActionMusicPitch(pitch)
+   115: /// @desc Cutscene action: устанавливает pitch текущего трека.
+   117: function ActionMusicPitch(_pitch) : CutsceneAction() constructor {
+   129: /// @function ActionMusicPause()
+   130: /// @desc Cutscene action: ставит текущую музыку на паузу (включая intro, layer2 и prev-каналы).
+   131: function ActionMusicPause() : CutsceneAction() constructor {
+   137: /// @function ActionMusicResume()
+   138: /// @desc Cutscene action: снимает музыку с паузы.
+   139: function ActionMusicResume() : CutsceneAction() constructor {
+   147: /// @function ActionMusicIntroLoop(intro_asset, loop_asset, fade_sec)
+   148: /// @desc Cutscene action: играет intro один раз, затем переключается на loop.
+   152: function ActionMusicIntroLoop(_intro_asset, _loop_asset, _fade_sec) : CutsceneAction() constructor {
+   173: /// @function cutscene_music_pitch(pitch)
+   175: function cutscene_music_pitch(_pitch) {
+   181: /// @function cutscene_music_pause()
+   182: /// @desc Возвращает ActionMusicPause для добавления в катсцену.
+   184: function cutscene_music_pause() {
+   188: /// @function cutscene_music_resume()
+   189: /// @desc Возвращает ActionMusicResume для добавления в катсцену.
+   191: function cutscene_music_resume() {
+   197: /// @function ActionMusicDuck(multiplier, fade_sec)
+   198: /// @desc Cutscene action: приглушает музыку относительно текущей громкости.
+   201: function ActionMusicDuck(_multiplier, _fade_sec) : CutsceneAction() constructor {
+   212: /// @function ActionMusicUnduck(fade_sec)
+   213: /// @desc Cutscene action: снимает приглушение музыки.
+   215: function ActionMusicUnduck(_fade_sec) : CutsceneAction() constructor {
+   227: /// @function ActionMusicPlayLayered(calm_asset, battle_asset, fade_sec)
+   228: /// @desc Cutscene action: запускает два трека синхронно (calm + battle).
+   232: function ActionMusicPlayLayered(_calm_asset, _battle_asset, _fade_sec) : CutsceneAction() constructor {
+   244: /// @function ActionMusicSetIntensity(intensity, fade_sec)
+   245: /// @desc Cutscene action: меняет соотношение calm/battle слоёв.
+   248: function ActionMusicSetIntensity(_intensity, _fade_sec = 1.0) : CutsceneAction() constructor {
+   261: /// @function ActionMusicIntroLayered(intro_asset, calm_asset, battle_asset, fade_sec, start_intensity)
+   262: /// @desc Cutscene action: играет intro, затем автоматически переключается на layered loop (calm + battle).
+   268: function ActionMusicIntroLayered(_intro_asset, _calm_asset, _battle_asset, _fade_sec, _start_intensity) : CutsceneAction() constructor {
+   284: /// @function ActionMusicPhaseSequence(phases, fade_sec)
+   285: /// @desc Cutscene action: запускает фазовую последовательность музыки через MusicPhaseManager.
+   289: function ActionMusicPhaseSequence(_phases, _fade_sec) : CutsceneAction() constructor {
+   302: /// @function ActionRestorePreviousMusic(resume_mode, fade_sec)
+   303: /// @desc Cutscene action: снимает верх стека music_restore_stack (трек,
+   310: function ActionRestorePreviousMusic(_resume_mode, _fade_sec) : CutsceneAction() constructor {
+   349: /// @function ActionMarkBeat(beat_name)
+   350: /// @desc Cutscene action: отмечает cinematic beat — имя пишется в beat_log
+   354: function ActionMarkBeat(_beat_name) : CutsceneAction() constructor {
+   366: /// @function ActionWaitBeat(beat_name, timeout_frames)
+   367: /// @desc Cutscene action: ждёт появления beat_name в beat_log менеджера —
+   372: function ActionWaitBeat(_beat_name, _timeout_frames) : CutsceneAction() constructor {
 
 === scripts/scr_debug_activation_check/scr_debug_activation_check.gml ===
      1: /// @function scr_debug_activation_check()
@@ -1550,25 +1564,27 @@
     15: /// @function emote_show(_target, _sprite, _duration, _offset_x, _offset_y, _scale)
     16: /// @description Показывает всплывающую эмоцию (попап) над головой персонажа.
     24: function emote_show(_target, _sprite = undefined, _duration = 60, _offset_x = 0, _offset_y = -24, _scale = 1) {
-    71: /// @function emote_hide_all_for(_target)
-    73: function emote_hide_all_for(_target) {
-    76: /// @function emote_hide_all()
-    77: function emote_hide_all() {
-    84: /// @function __emote_system_ready()
-    85: /// @description Проверяет, что глобальная система эмоций уже создана в obj_Init.
-    87: function __emote_system_ready() {
-    93: /// @function __emote_sprite_speed_per_frame(_spr)
-    94: /// @description Переводит авторскую скорость анимации спрайта в кадры за один кадр игры.
-    97: function __emote_sprite_speed_per_frame(_spr) {
-   107: /// @function emote_resolve_sprite(_sprite)
-   108: /// @description Превращает входные данные (строку или индекс) в валидный индекс спрайта.
-   111: function emote_resolve_sprite(_sprite) {
-   146: /// @function emote_step()
-   147: /// @description Обновляет состояние всех эмоций (время жизни и анимацию).
-   149: function emote_step() {
-   178: /// @function emote_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y)
-   179: /// @description Отрисовывает все активные эмоции на слое GUI.
-   185: function emote_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y) {
+    68: /// @function emote_hide_all_for(_target)
+    69: /// @description Синхронно скрывает и удаляет все активные emotes для указанного инстанса (в т.ч. уже уничтоженного).
+    71: function emote_hide_all_for(_target) {
+    89: /// @function emote_hide_all()
+    90: /// @description Синхронно скрывает и очищает все активные emotes.
+    91: function emote_hide_all() {
+   106: /// @function __emote_system_ready()
+   107: /// @description Проверяет, что глобальная система эмоций уже создана в obj_Init.
+   109: function __emote_system_ready() {
+   115: /// @function __emote_sprite_speed_per_frame(_spr)
+   116: /// @description Переводит авторскую скорость анимации спрайта в кадры за один кадр игры.
+   119: function __emote_sprite_speed_per_frame(_spr) {
+   129: /// @function emote_resolve_sprite(_sprite)
+   130: /// @description Превращает входные данные (строку или индекс) в валидный индекс спрайта.
+   133: function emote_resolve_sprite(_sprite) {
+   168: /// @function emote_step()
+   169: /// @description Обновляет состояние всех эмоций (время жизни и анимацию).
+   171: function emote_step() {
+   200: /// @function emote_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y)
+   201: /// @description Отрисовывает все активные эмоции на слое GUI.
+   207: function emote_draw_gui(_camx, _camy, _scale, _offset_x, _offset_y) {
 
 === scripts/scr_entity_state/scr_entity_state.gml ===
      1: /// @function scr_entity_state_get(room_name, entity_id)
@@ -1618,12 +1634,15 @@
      1: /// @function __debug_jump_room(_direction)
      2: /// @description Debug-прыжок по игровым комнатам с безопасным спавном (F5 назад, F6 вперёд).
      6: function __debug_jump_room(_direction) {
-    27: /// @function scr_game_restart()
-    28: /// @description Безопасный и полный перезапуск игры. Очищает персистентные сущности,
-    30: function scr_game_restart() {
-    64: /// @function scr_global_debug_hotkeys()
-    65: /// @desc Обрабатывает функциональные клавиши дебага (F1-F7, F9-F11).
-    69: function scr_global_debug_hotkeys() {
+    27: /// @function scr_game_restart_cleanup_persistent(_keep_test_runner, _exclude_mgr)
+    28: /// @desc Уничтожает persistent-объекты, способные пережить или перехватить рестарт (S01-02).
+    29: function scr_game_restart_cleanup_persistent(_keep_test_runner = false, _exclude_mgr = noone) {
+    61: /// @function scr_game_restart()
+    62: /// @description Безопасный и полный перезапуск игры. Очищает персистентные сущности,
+    64: function scr_game_restart() {
+    90: /// @function scr_global_debug_hotkeys()
+    91: /// @desc Обрабатывает функциональные клавиши дебага (F1-F7, F9-F11).
+    95: function scr_global_debug_hotkeys() {
 
 === scripts/scr_global_handle_dev_spawn/scr_global_handle_dev_spawn.gml ===
      1: /// @function scr_global_handle_dev_spawn()
@@ -1730,9 +1749,9 @@
      1: /// @function scr_inventory_init()
      2: /// @description Инициализация ООП-инвентаря. Вызывается один раз из obj_Init.Create_0.
      3: function scr_inventory_init() {
-    61: /// @function scr_stats_recalc()
-    62: /// @description Пересчитывает эффективные stat_atk/stat_def как
-    67: function scr_stats_recalc() {
+    63: /// @function scr_stats_recalc()
+    64: /// @description Пересчитывает эффективные stat_atk/stat_def как
+    69: function scr_stats_recalc() {
 
 === scripts/scr_item_apply_use/scr_item_apply_use.gml ===
      1: /// @function scr_item_apply_use(_item)
@@ -2046,64 +2065,77 @@
    335: function stress_branch_in_parallel() {
    350: function stress_attach_detach_during_move() {
    398: function stress_instant_mode_all_actions() {
-   420: /// @description Реентерабельный рестарт: новый менеджер создаётся и стартует
-   424: function stress_rapid_restart_sequence() {
-   479: function stress_abort_mid_action() {
-   517: function stress_instant_toggle_during_move() {
-   533: function stress_actor_create_destroy_rapid() {
-   553: function stress_cutscene_finish_cleanup() {
-   594: /// @description Тестирует реальный skip катсцены нажатием "back".
-   600: function stress_skip_cutscene_via_back() {
-   627: /// @description Тестирует что prevent_skip (skippable=false) блокирует skip.
-   631: function stress_prevent_skip_blocks_back() {
-   668: /// @function stress_branch_flag_and_guard_dot()
-   669: /// @desc Тестирует ActionBranchFlag и dot-нотацию в ActionGuardGlobal.
-   670: function stress_branch_flag_and_guard_dot() {
-   719: /// @function stress_save_load_v3_cycle()
-   720: /// @desc Тестирует полный цикл сохранения и загрузки v3 (статы игрока, флаги, entity_state, Chatterbox).
-   721: function stress_save_load_v3_cycle() {
-   824: /// @function stress_dialogue_non_blocking_and_auto_advance()
-   825: /// @desc Тестирует неблокирующий диалог (block_queue: false) и автопролистывание.
-   826: function stress_dialogue_non_blocking_and_auto_advance() {
-   865: /// @function stress_lerp_factor_runtime()
-   866: /// @desc Тестирует честное пошаговое приближение ActionLerp с коэффициентом factor.
-   867: function stress_lerp_factor_runtime() {
-   891: /// @function stress_goto_forward_and_loop_guard()
-   892: /// @desc Тестирует прыжки вперед по ноде goto, пропуск действий и защиту от вечных циклов.
-   893: function stress_goto_forward_and_loop_guard() {
-   920: /// @function stress_partial_control_all_modes()
-   921: /// @desc Тестирует все 3 режима частичного контроля ввода (LOCKED, WHITELIST, FREE).
-   922: function stress_partial_control_all_modes() {
-   967: /// @function stress_inventory_equip_stats_cycle()
-   968: /// @desc Тестирует добавление предмета, экипировку и пересчет статов персонажа.
-   969: function stress_inventory_equip_stats_cycle() {
-  1020: /// @function stress_entity_state_persistence_cycle()
-  1021: /// @desc Тестирует сохранение, чтение и очистку памяти сущностей и комнатных флагов.
-  1022: function stress_entity_state_persistence_cycle() {
-  1055: /// @function __stress_hang_action(_frames)
-  1056: /// @description Намеренно зависший action для watchdog-теста (в2): update
-  1061: function __stress_hang_action(_frames) {
-  1080: /// @function test_watchdog_warning()
-  1081: /// @description Watchdog-тест (в2): укороченный порог debug_stuck_warning_frames
-  1085: function test_watchdog_warning() {
-  1095: /// @function test_watchdog_force_skip()
-  1096: /// @description Тот же путь, что дёргает F11: force_skip_current_action
-  1100: function test_watchdog_force_skip() {
-  1136: /// @function test_leaks_cleanup()
-  1137: /// @description Явный тест утечек (а5): создаём пачку инстансов, уничтожаем и
-  1141: function test_leaks_cleanup() {
-  1175: /// @function stress_save_load_dialogue_yarn()
-  1176: /// @description Стресс-тест а4: scr_saveSave/scr_saveLoad посередине живого
-  1180: function stress_save_load_dialogue_yarn() {
-  1234: /// @function stress_skip_spam_states()
-  1235: /// @description Стресс-тест в3: спам back/confirm во время параллельной работы.
-  1240: function stress_skip_spam_states() {
-  1291: /// @function stress_mass_actors()
-  1292: /// @description Массовый спам актёров: создаём 20 через ActionActorCreate,
-  1295: function stress_mass_actors() {
-  1328: /// @function stress_room_transition_actors()
-  1329: /// @description Тест в1 (solo): ActionRoomChange с пересозданием актёров в
-  1334: function stress_room_transition_actors() {
+   420: /// @function stress_spawn_entity_survives_finish()
+   421: /// @description Проверяет первую половину DD-14: spawn_entity с persistent=true
+   425: function stress_spawn_entity_survives_finish() {
+   465: /// @function stress_spawn_entity_room_end_boundary()
+   466: /// @description Проверяет вторую половину DD-14 через прямой вызов Room End:
+   470: function stress_spawn_entity_room_end_boundary() {
+   510: /// @function stress_nested_c_begin_rejected()
+   511: /// @description Проверяет DD-13: повторный c_begin при живой катсцене отклоняется,
+   515: function stress_nested_c_begin_rejected() {
+   582: /// @description Реентерабельный рестарт: новый менеджер создаётся и стартует
+   586: function stress_rapid_restart_sequence() {
+   641: function stress_abort_mid_action() {
+   679: function stress_instant_toggle_during_move() {
+   695: function stress_actor_create_destroy_rapid() {
+   715: function stress_cutscene_finish_cleanup() {
+   754: function stress_emote_owner_isolation() {
+   797: /// @description Тестирует реальный skip катсцены нажатием "back".
+   803: function stress_skip_cutscene_via_back() {
+   830: /// @description Тестирует что prevent_skip (skippable=false) блокирует skip.
+   834: function stress_prevent_skip_blocks_back() {
+   871: /// @function stress_branch_flag_and_guard_dot()
+   872: /// @desc Тестирует ActionBranchFlag и dot-нотацию в ActionGuardGlobal.
+   873: function stress_branch_flag_and_guard_dot() {
+   922: /// @function stress_save_load_v3_cycle()
+   923: /// @desc Тестирует полный цикл сохранения и загрузки v3 (статы игрока, флаги, entity_state, Chatterbox).
+   924: function stress_save_load_v3_cycle() {
+  1027: /// @function stress_dialogue_non_blocking_and_auto_advance()
+  1028: /// @desc Тестирует неблокирующий диалог (block_queue: false) и автопролистывание.
+  1029: function stress_dialogue_non_blocking_and_auto_advance() {
+  1068: /// @function stress_lerp_factor_runtime()
+  1069: /// @desc Тестирует честное пошаговое приближение ActionLerp с коэффициентом factor.
+  1070: function stress_lerp_factor_runtime() {
+  1094: /// @function stress_goto_forward_and_loop_guard()
+  1095: /// @desc Тестирует прыжки вперед по ноде goto, пропуск действий и защиту от вечных циклов.
+  1096: function stress_goto_forward_and_loop_guard() {
+  1123: /// @function stress_partial_control_all_modes()
+  1124: /// @desc Тестирует все 3 режима частичного контроля ввода (LOCKED, WHITELIST, FREE).
+  1125: function stress_partial_control_all_modes() {
+  1170: /// @function stress_inventory_equip_stats_cycle()
+  1171: /// @desc Тестирует добавление предмета, экипировку и пересчет статов персонажа.
+  1172: function stress_inventory_equip_stats_cycle() {
+  1223: /// @function stress_entity_state_persistence_cycle()
+  1224: /// @desc Тестирует сохранение, чтение и очистку памяти сущностей и комнатных флагов.
+  1225: function stress_entity_state_persistence_cycle() {
+  1258: /// @function __stress_hang_action(_frames)
+  1259: /// @description Намеренно зависший action для watchdog-теста (в2): update
+  1264: function __stress_hang_action(_frames) {
+  1283: /// @function test_watchdog_warning()
+  1284: /// @description Watchdog-тест (в2): укороченный порог debug_stuck_warning_frames
+  1288: function test_watchdog_warning() {
+  1298: /// @function test_watchdog_force_skip()
+  1299: /// @description Тот же путь, что дёргает F11: force_skip_current_action
+  1303: function test_watchdog_force_skip() {
+  1339: /// @function test_leaks_cleanup()
+  1340: /// @description Явный тест утечек (а5): создаём пачку инстансов, уничтожаем и
+  1344: function test_leaks_cleanup() {
+  1378: /// @function stress_save_load_dialogue_yarn()
+  1379: /// @description Стресс-тест а4: scr_saveSave/scr_saveLoad посередине живого
+  1383: function stress_save_load_dialogue_yarn() {
+  1437: /// @function stress_skip_spam_states()
+  1438: /// @description Стресс-тест в3: спам back/confirm во время параллельной работы.
+  1443: function stress_skip_spam_states() {
+  1494: /// @function stress_mass_actors()
+  1495: /// @description Массовый спам актёров: создаём 20 через ActionActorCreate,
+  1498: function stress_mass_actors() {
+  1531: /// @function stress_room_transition_actors()
+  1532: /// @description Тест в1 (solo): ActionRoomChange с пересозданием актёров в
+  1537: function stress_room_transition_actors() {
+  1561: /// @function stress_p2_guards_and_rollback()
+  1562: /// @description Регрессионный тест Пакета A P2:
+  1565: function stress_p2_guards_and_rollback() {
 
 === scripts/scr_test_asserts/scr_test_asserts.gml ===
      1: /// @desc Cutscene-specific assertion helpers.
@@ -2203,94 +2235,101 @@
    646: /// @function scr_test_assert_dialogue_cue_log(_cue, _phase, _message)
    647: /// @description Проверяет, что в dialogue_cue_log активного окна есть {cue, phase}.
    653: function scr_test_assert_dialogue_cue_log(_cue, _phase, _message) {
-   680: /// @function scr_test_assert_actor_emotion(_target, _expected, _message)
-   681: /// @description Проверяет current_emotion на самом актёре (после set_emotion / set_portrait_now).
-   685: function scr_test_assert_actor_emotion(_target, _expected, _message) {
-   696: /// @function scr_test_assert_forced_emotion(_target, _expected, _message)
-   697: /// @description Проверяет forced-эмоцию актёра после set_portrait_next.
-   705: function scr_test_assert_forced_emotion(_target, _expected, _message) {
-   740: /// @function scr_test_assert_mark_node(_expected, _message)
-   741: /// @description Проверяет, что менеджер катсцен записал последнюю ноду (last_reached_node).
-   744: function scr_test_assert_mark_node(_expected, _message) {
-   759: /// @function scr_test_assert_fade_active(_message)
-   760: /// @description Проверяет, что fade эффект активен (cutscene_runtime_fade.active == true).
-   762: function scr_test_assert_fade_active(_message) {
-   771: /// @function scr_test_assert_fade_alpha(_expected, _tolerance, _message)
-   772: /// @description Проверяет целевую альфу fade эффекта (cutscene_runtime_fade.target_alpha).
-   776: function scr_test_assert_fade_alpha(_expected, _tolerance, _message) {
-   788: /// @function scr_test_assert_fade_inactive(_message)
-   789: /// @description Проверяет, что fade эффект завершён (active == false).
-   791: function scr_test_assert_fade_inactive(_message) {
-   804: /// @function scr_test_simulate_action_press(_action)
-   805: /// @description Симулирует нажатие клавиш, назначенных на действие.
-   811: function scr_test_simulate_action_press(_action) {
-   837: /// @function scr_test_release_action_keys(_action)
-   838: /// @description Отпускает клавиши, назначенные на действие.
-   840: function scr_test_release_action_keys(_action) {
-   849: /// @function scr_test_hold_action(_action, _frames)
-   850: /// @description Удерживает клавиши действия несколько кадров — для тестов
-   856: function scr_test_hold_action(_action, _frames) {
-   892: /// @function scr_test_simulate_interact(_key)
-   893: /// @description Имитирует взаимодействие игрока с целью: кладёт инстанс в
-   897: function scr_test_simulate_interact(_key) {
-   909: /// @function scr_test_assert_global_var(_name, _expected, _message)
-   910: /// @description Проверяет значение произвольной глобальной переменной —
-   915: function scr_test_assert_global_var(_name, _expected, _message) {
-   922: /// @function scr_test_assert_interact_pending(_key, _expected, _message)
-   923: /// @description Проверяет, остаётся ли цель в очереди взаимодействий:
-   928: function scr_test_assert_interact_pending(_key, _expected, _message) {
+   677: /// @function scr_test_assert_beat_log(_beat_name, _message)
+   678: /// @description Проверяет, что beat_name записан в beat_log активного менеджера.
+   681: function scr_test_assert_beat_log(_beat_name, _message) {
+   696: /// @function scr_test_assert_music_position(_min_seconds, _message)
+   697: /// @description Проверяет, что текущий трек играет с позиции >= _min_seconds —
+   701: function scr_test_assert_music_position(_min_seconds, _message) {
+   712: /// @function scr_test_assert_actor_emotion(_target, _expected, _message)
+   713: /// @description Проверяет current_emotion на самом актёре (после set_emotion / set_portrait_now).
+   717: function scr_test_assert_actor_emotion(_target, _expected, _message) {
+   728: /// @function scr_test_assert_forced_emotion(_target, _expected, _message)
+   729: /// @description Проверяет forced-эмоцию актёра после set_portrait_next.
+   737: function scr_test_assert_forced_emotion(_target, _expected, _message) {
+   772: /// @function scr_test_assert_mark_node(_expected, _message)
+   773: /// @description Проверяет, что менеджер катсцен записал последнюю ноду (last_reached_node).
+   776: function scr_test_assert_mark_node(_expected, _message) {
+   791: /// @function scr_test_assert_fade_active(_message)
+   792: /// @description Проверяет, что fade эффект активен (cutscene_runtime_fade.active == true).
+   794: function scr_test_assert_fade_active(_message) {
+   803: /// @function scr_test_assert_fade_alpha(_expected, _tolerance, _message)
+   804: /// @description Проверяет целевую альфу fade эффекта (cutscene_runtime_fade.target_alpha).
+   808: function scr_test_assert_fade_alpha(_expected, _tolerance, _message) {
+   820: /// @function scr_test_assert_fade_inactive(_message)
+   821: /// @description Проверяет, что fade эффект завершён (active == false).
+   823: function scr_test_assert_fade_inactive(_message) {
+   836: /// @function scr_test_simulate_action_press(_action)
+   837: /// @description Симулирует нажатие клавиш, назначенных на действие.
+   843: function scr_test_simulate_action_press(_action) {
+   869: /// @function scr_test_release_action_keys(_action)
+   870: /// @description Отпускает клавиши, назначенные на действие.
+   872: function scr_test_release_action_keys(_action) {
+   881: /// @function scr_test_hold_action(_action, _frames)
+   882: /// @description Удерживает клавиши действия несколько кадров — для тестов
+   888: function scr_test_hold_action(_action, _frames) {
+   924: /// @function scr_test_simulate_interact(_key)
+   925: /// @description Имитирует взаимодействие игрока с целью: кладёт инстанс в
+   929: function scr_test_simulate_interact(_key) {
+   941: /// @function scr_test_assert_global_var(_name, _expected, _message)
+   942: /// @description Проверяет значение произвольной глобальной переменной —
+   947: function scr_test_assert_global_var(_name, _expected, _message) {
+   954: /// @function scr_test_assert_interact_pending(_key, _expected, _message)
+   955: /// @description Проверяет, остаётся ли цель в очереди взаимодействий:
+   960: function scr_test_assert_interact_pending(_key, _expected, _message) {
 
 === scripts/scr_test_catalog/scr_test_catalog.gml ===
      1: /// @desc Returns the full catalog of cutscene test cases.
      3: function scr_test_catalog() {
-   225: /// @function scr_test_groups()
-   226: /// @description Мета-группы каталога — вкладки верхней плашки меню тестов.
-   229: function scr_test_groups() {
-   233: /// @function scr_test_group_label(_group)
-   234: /// @description Короткое отображаемое имя вкладки (влезает в плашку меню).
-   237: function scr_test_group_label(_group) {
-   252: /// @function scr_test_group_for_category(_category)
-   253: /// @description Раскладывает категории каталога по мета-группам-вкладкам.
-   258: function scr_test_group_for_category(_category) {
+   232: /// @function scr_test_groups()
+   233: /// @description Мета-группы каталога — вкладки верхней плашки меню тестов.
+   236: function scr_test_groups() {
+   240: /// @function scr_test_group_label(_group)
+   241: /// @description Короткое отображаемое имя вкладки (влезает в плашку меню).
+   244: function scr_test_group_label(_group) {
+   259: /// @function scr_test_group_for_category(_category)
+   260: /// @description Раскладывает категории каталога по мета-группам-вкладкам.
+   265: function scr_test_group_for_category(_category) {
 
 === scripts/scr_test_framework/scr_test_framework.gml ===
      1: /// @desc Lightweight test framework for GML/cutscene assertions.
      4: function __test_ensure_globals() {
-    27: /// @function scr_test_init(name)
-    28: /// @desc Start a new test case. Resets current-failure flag and per-test globals, logs the start.
-    30: function scr_test_init(_name) {
-    62: /// @function __test_count_instances()
-    63: /// @description Считает количество активных инстансов по именам объектов.
-    65: function __test_count_instances() {
-    75: /// @function scr_test_leak_check()
-    76: /// @description Сравнивает текущие счётчики инстансов с базовой линией,
-    81: function scr_test_leak_check() {
-   120: /// @function scr_test_record_result(_id, _passed, _duration_ms)
-   121: /// @description Фиксирует итог теста в карте статусов: бейджи в меню,
-   128: function scr_test_record_result(_id, _passed, _duration_ms) {
-   142: /// @function scr_test_failed_ids()
-   143: /// @description Список id тестов, у которых последний зафиксированный
-   146: function scr_test_failed_ids() {
-   156: /// @function scr_test_assert(condition, message)
-   157: /// @desc Records a pass/fail for the current test. Failing pushes to global.__test_results.
-   160: function scr_test_assert(_condition, _message) {
-   175: function scr_test_assert_true(_value, _message) {
-   179: function scr_test_assert_eq(_expected, _actual, _message) {
-   184: function scr_test_current_failed() {
-   189: function scr_test_results_clear() {
-   201: function scr_test_print_summary() {
-   215: /// @function scr_test_snapshot_state()
-   216: /// @desc Делает полный снимок состояния сессии перед запуском тестов для изоляции.
-   217: function scr_test_snapshot_state() {
-   274: /// @function scr_test_restore_state()
-   275: /// @desc Восстанавливает состояние сессии из снимка, удаляя временные артефакты тестов.
-   276: function scr_test_restore_state() {
-   333: /// @function scr_test_capture_snapshot(_tag)
-   334: /// @description Запрашивает чистый PNG-скриншот экрана без HUD тест-раннера в конце Draw GUI.
-   336: function scr_test_capture_snapshot(_tag) {
-   354: /// @function scr_test_probe_verdict(_audit_id, _status, _detail)
-   355: /// @description Логирует машинно-парсимый вердикт пробы для tools/qa_report.py.
-   359: function scr_test_probe_verdict(_audit_id, _status, _detail) {
+    30: /// @function scr_test_init(name)
+    31: /// @desc Start a new test case. Resets current-failure flag and per-test globals, logs the start.
+    33: function scr_test_init(_name) {
+    76: /// @function __test_count_instances()
+    77: /// @description Считает количество активных инстансов по именам объектов.
+    79: function __test_count_instances() {
+    89: /// @function scr_test_leak_check()
+    90: /// @description Сравнивает текущие счётчики инстансов с базовой линией,
+    95: function scr_test_leak_check() {
+   134: /// @function scr_test_record_result(_id, _passed, _duration_ms)
+   135: /// @description Фиксирует итог теста в карте статусов: бейджи в меню,
+   142: function scr_test_record_result(_id, _passed, _duration_ms) {
+   156: /// @function scr_test_failed_ids()
+   157: /// @description Список id тестов, у которых последний зафиксированный
+   160: function scr_test_failed_ids() {
+   170: /// @function scr_test_assert(condition, message)
+   171: /// @desc Records a pass/fail for the current test. Failing pushes to global.__test_results.
+   174: function scr_test_assert(_condition, _message) {
+   190: function scr_test_current_assert_count() {
+   195: function scr_test_assert_true(_value, _message) {
+   199: function scr_test_assert_eq(_expected, _actual, _message) {
+   204: function scr_test_current_failed() {
+   209: function scr_test_results_clear() {
+   222: function scr_test_print_summary() {
+   236: /// @function scr_test_snapshot_state()
+   237: /// @desc Делает полный снимок состояния сессии перед запуском тестов для изоляции.
+   238: function scr_test_snapshot_state() {
+   295: /// @function scr_test_restore_state(_keep_snapshot)
+   296: /// @desc Восстанавливает состояние сессии из снимка, удаляя временные артефакты тестов.
+   298: function scr_test_restore_state(_keep_snapshot = false) {
+   355: /// @function scr_test_capture_snapshot(_tag)
+   356: /// @description Запрашивает чистый PNG-скриншот экрана без HUD тест-раннера в конце Draw GUI.
+   358: function scr_test_capture_snapshot(_tag) {
+   376: /// @function scr_test_probe_verdict(_audit_id, _status, _detail)
+   377: /// @description Логирует машинно-парсимый вердикт пробы для tools/qa_report.py.
+   381: function scr_test_probe_verdict(_audit_id, _status, _detail) {
 
 === scripts/scr_test_player/scr_test_player.gml ===
      1: /// @description Тесты физики и взаимодействия игрока (категории player_physics
@@ -2336,33 +2375,33 @@
    400: /// @function test_player_interact_confirm()
    401: /// @description Кнопка confirm перед интерактивом: scr_interaction обязан
    405: function test_player_interact_confirm() {
-   454: /// @function test_player_input_lock()
-   455: /// @description Блокировка ввода: катсцена без partial control (LOCKED)
-   459: function test_player_input_lock() {
-   489: /// @function test_player_room_trigger()
-   490: /// @description Триггер перехода: игрок, вошедший в objRoomChanger, ставит
-   494: function test_player_room_trigger() {
+   455: /// @function test_player_input_lock()
+   456: /// @description Блокировка ввода: катсцена без partial control (LOCKED)
+   460: function test_player_input_lock() {
+   490: /// @function test_player_room_trigger()
+   491: /// @description Триггер перехода: игрок, вошедший в objRoomChanger, ставит
+   495: function test_player_room_trigger() {
 
 === scripts/scr_test_probes/scr_test_probes.gml ===
      1: /// @description Постоянные авто-пробы рантайма и визуального рендеринга (группы probes и visual).
      5: function __probe_script_marker() {
     14: function probe_s07_01_resetall_preflight() {
-    97: function probe_rt01_emote_rollback() {
-   136: function probe_x2_03_named_wait() {
-   186: function probe_x2_04_roomchange_rollback() {
-   225: function probe_s01_02_restart_zombies() {
-   253: function probe_s09_01_p3r_double_close() {
-   293: function probe_s06_06_struct_ternary() {
-   321: function probe_e1s03_02_nan_math() {
-   355: function probe_s02_03_typed_ref() {
-   380: function probe_e2a_04_resolve_asset() {
-   412: function probe_e1s07_02_pmap_roundtrip() {
-   457: function probe_s03_01_is_method_script() {
-   485: function probe_misc_cam_rebind_seen() {
-   548: function visual_01_camera_rooms() {
-   619: function visual_02_emote_rollback() {
-   671: function visual_03_settings_drawstate() {
-   713: function visual_04_saves_select() {
+   135: function probe_rt01_emote_rollback() {
+   174: function probe_x2_03_named_wait() {
+   224: function probe_x2_04_roomchange_rollback() {
+   263: function probe_s01_02_restart_zombies() {
+   303: function probe_s09_01_p3r_double_close() {
+   348: function probe_s06_06_struct_ternary() {
+   376: function probe_e1s03_02_nan_math() {
+   410: function probe_s02_03_typed_ref() {
+   435: function probe_e2a_04_resolve_asset() {
+   467: function probe_e1s07_02_pmap_roundtrip() {
+   521: function probe_s03_01_is_method_script() {
+   549: function probe_misc_cam_rebind_seen() {
+   615: function visual_01_camera_rooms() {
+   686: function visual_02_emote_rollback() {
+   738: function visual_03_settings_drawstate() {
+   783: function visual_04_saves_select() {
 
 === scripts/scr_test_runner/scr_test_runner.gml ===
      1: /// @desc Helpers for sequential Run All mode. State is stored in obj_cutsceneTest.
@@ -2605,15 +2644,15 @@
      5: function scribble_whitelist_sprite(_sprite)
 
 === scripts/script_items/script_items.gml ===
-     6: /// @function item_database_register(_name, _factory)
-     7: /// @desc Регистрирует фабрику для предмета по имени. Позволяет расширять базу предметов без модификации item_database.
-    10: function item_database_register(_name, _factory) {
-    17: /// @function item_database(_name)
-    18: /// @desc Фабрика предметов: по имени возвращает НОВЫЙ экземпляр Item-наследника.
-    22: function item_database(_name) {
-    42: /// @function inventory_add(_item_or_name)
-    43: /// @desc Добавляет предмет в первый свободный слот global.inventory.
-    50: function inventory_add(_item_or_name) {
+     5: /// @function item_database_register(_name, _factory)
+     6: /// @desc Регистрирует фабрику для предмета по имени. Позволяет расширять базу предметов без модификации item_database.
+     9: function item_database_register(_name, _factory) {
+    16: /// @function item_database(_name)
+    17: /// @desc Фабрика предметов: по имени возвращает НОВЫЙ экземпляр Item-наследника.
+    21: function item_database(_name) {
+    41: /// @function inventory_add(_item_or_name)
+    42: /// @desc Добавляет предмет в первый свободный слот global.inventory.
+    49: function inventory_add(_item_or_name) {
 
 === scripts/string_height_scribble/string_height_scribble.gml ===
     10: function string_height_scribble(_string)

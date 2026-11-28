@@ -29,6 +29,7 @@ nav:
       - Глобальное состояние: architecture/global-state.md
       - Комнаты: architecture/rooms.md
       - Форматы данных: architecture/data-formats.md
+      - Архитектурные решения: architecture/design-decisions.md
   - Системы:
       - Ввод (Input): systems/input.md
       - Игрок (obj_player): systems/player.md

@@ -30,7 +30,7 @@ tags:
 
 1. `global.player_settings.debug_enabled = true` и `scr_saveSettings()`: debug переживает перезапуск.
 2. Если открыт `obj_settingsManager`, синхронизируется `local_settings.debug_enabled`, иначе apply из меню откатил бы флаг.
-3. Уведомление `"Debug is active"` через `global.show_notification`.
+3. Уведомление `"Debug enabled permanently — disable in Settings"` через `global.show_notification`: текст сразу сообщает, что флаг сохранён в настройках и переживает перезапуск.
 
 Второй путь — пункт `debug` в меню настроек (`obj_settingsManager`), переключающий `local_settings.debug_enabled` + `apply_and_save_settings()`. Пункт заблокирован при `global.clean_state == true` («режим тестера» после `scr_resetGameToDefault`), если `global.debug` ещё не включён. Комбинация `F12` `clean_state` не проверяет.
 

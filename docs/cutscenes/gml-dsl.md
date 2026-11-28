@@ -12,7 +12,7 @@ tags:
 Императивный слой поверх очереди действий: функции `c_*` собирают `Action*`-struct'ы в очередь менеджера катсцен между `c_begin()` и `c_play()`, а `cutscene_*`-хелперы создают действия напрямую или управляют загрузкой. Те же команды доступны из Yarn-скриптов через `ChatterboxAddFunction`.
 
 !!! abstract "Кратко"
-    - `c_begin` → `c_*` команды → `c_play`: сборка очереди в `__cutscene_build_mgr` или инъекция в живую сцену.
+    - `c_begin` → `c_*` команды → `c_play`: сборка очереди в `__cutscene_build_mgr`; повторный `c_begin` при живой сцене отклоняется.
     - ~40 имён зарегистрированы в Chatterbox: `<<c_wait(60)>>` из Yarn вызывает тот же билдер.
     - Подводный камень: девять `c_*`-команд — пустые стабы; вызов вне сессии молча теряется.
 
@@ -29,9 +29,11 @@ flowchart LR
 ```
 
 - `c_begin(_id)` создаёт `obj_cutsceneManager` и кладёт его в `global.__cutscene_build_mgr` («слот сборки»).
-- Каждая `c_*`-команда конструирует Action-struct и передаёт его в `__cutscene_builder_add` (`scripts/c_cmd/c_cmd.gml`), который резолвит менеджер: сначала `global.active_cutscene_manager`, иначе `global.__cutscene_build_mgr`. Поэтому вызовы `c_*` во время играющей катсцены **инъецируют действия в её живую очередь**, а не в новую сцену.
+- Каждая `c_*`-команда конструирует Action-struct и передаёт его в `__cutscene_builder_add` (`scripts/c_cmd/c_cmd.gml`), который резолвит менеджер: сначала `global.__cutscene_build_mgr`, иначе `global.active_cutscene_manager`. Поэтому команды между `c_begin` и `c_play` принадлежат текущей сессии сборки; вызовы `c_*` без build-менеджера во время играющей катсцены инъецируют действия в её живую очередь.
 - `c_play(_mgr)` вызывает `start_cutscene()` у найденного менеджера и очищает build-слот.
 - `c_end(_mgr)` закрывает сессию с приоритетом целей: явный менеджер → build-менеджер (отмена недособранной сцены) → активная катсцена (`finish_cutscene()`).
+
+Если `c_begin` вызван при живой катсцене, вторая сцена не открывается: в лог пишется `[CUTSCENE] ОШИБКА`, функция возвращает `noone`, а при включённом `global.debug` на экран выводится уведомление `nested c_begin rejected`. Чтобы последующие `c_*`-команды не попали в активную очередь, build-слот занимает карантинный менеджер с `__cutscene_reject_nested_begin = true`; `c_play` уничтожает его без запуска. Параллельные ветки собираются через `parallel`/`branch` внутри одной катсцены, а не через второй `c_begin`.
 
 Единицы: длительности задаются в кадрах, скорости в px/кадр (в отличие от JSON-DSL, где секунды и px/sec).
 
@@ -46,7 +48,7 @@ flowchart LR
 
 | Команда | Сигнатура | Что добавляет в очередь |
 |---------|-----------|--------------------------|
-| `c_begin` | `c_begin(_id = "")` | Не действие: создаёт build-менеджер, возвращает его |
+| `c_begin` | `c_begin(_id = "")` | Не действие: создаёт build-менеджер; при живой катсцене отклоняет вызов и возвращает `noone` |
 | `c_play` | `c_play(_mgr = noone)` | Не действие: `start_cutscene()` у build/явного менеджера |
 | `c_end` | `c_end(_mgr = noone)` | Не действие: завершает сессию сборки или активную катсцену |
 | `c_wait` | `c_wait(_frames)` | `ActionWait` |
@@ -57,7 +59,7 @@ flowchart LR
 | `c_depth` | `c_depth(_target, _depth)` | `ActionSetDepth`: глубина + `depth_mode = "manual"` |
 | `c_facing` | `c_facing(_target, _dir)` | `ActionSetFacing` (через `cutscene_set_facing`) |
 | `c_autofacing` | `c_autofacing(_target, _enabled)` | `ActionSetProperty` по `auto_face` |
-| `c_autowalk` | `c_autowalk(_target, _enabled)` | `ActionSetProperty` по `auto_walk` |
+| `c_autowalk` | `c_autowalk(_target, _enabled)` | legacy-совместимость: `ActionSetProperty` по inert-полю `auto_walk` |
 | `c_animate` | `c_animate(_target, _sprite, _image_index = undefined, _image_speed = undefined)` | `ActionAnimate` |
 | `c_sprite` | `c_sprite(_target, _sprite, _image_index = undefined, _image_speed = undefined)` | `ActionAnimate` (алиас `c_animate`) |
 | `c_walk` | `c_walk(_target, _dir, _speed, _frames, _use_collision = undefined)` | `ActionMoveRelativeDirection` |

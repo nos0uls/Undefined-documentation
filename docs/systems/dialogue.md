@@ -10,12 +10,12 @@ tags:
 
 # Диалоги
 
-Пайплайн диалогов: Yarn-файлы из `datafiles/Dialogues/` проигрываются через Chatterbox, окно `textboxTest_scribble` печатает текст через Scribble, портрет говорящего вычисляет `obj_face` по speaker-тегам строки, а всплывающие эмоции над персонажами рисует глобальная emote-система.
+Пайплайн диалогов: Yarn-файлы из `datafiles/Dialogues/` проигрываются через Chatterbox, окно `textboxTest_scribble` печатает текст через Scribble и само выбирает портрет говорящего по speaker-тегам строки, а всплывающие эмоции над персонажами рисует глобальная emote-система.
 
 !!! abstract "Кратко"
-    - Точка входа `readDialogue(file, node)` → `textboxTest_scribble` (Scribble + typist + `obj_face`).
+    - Точка входа `readDialogue(file, node)` → `textboxTest_scribble` (Scribble + typist + portrait-state окна).
     - `emote_show()` рисует пузыри над инстансами; Chatterbox-переменные сериализуются в сейв v3.
-    - Подводные камни из аудита: rollback не очищает `active_emotes` (`emote_hide_all` — стаб); именованный `<<wait "x">>` может зависнуть — UI зовёт `ChatterboxContinue` с пустым именем.
+    - Именованный `<<wait "x">>` продолжается confirm'ом с warning через `waitingName`; rollback-категория катсцен очищает активные emotes вместе с остальными runtime-эффектами владельца.
 
 ## Обзор
 
@@ -26,7 +26,7 @@ flowchart LR
     B --> C["textboxTest_scribble"]
     C --> D["Chatterbox: yarn-файл + нода"]
     C --> E["Scribble + typist: печать"]
-    C --> F["obj_face: портрет спикера"]
+    C --> F["mouth_*_prev + talk_open_now: портрет спикера"]
     C -.-> G["scr_checkUIBlocking: can_move = false"]
     H["ChatterboxVariablesExport"] -. сейв .-> I["scr_saveSave"]
     I -. загрузка .-> J["ChatterboxVariablesImport в scr_saveLoad"]
@@ -82,7 +82,7 @@ Chara [chara]: How about we go grab a lunch after you finish your lessons?
 
 ### Create_0: инициализация
 
-- Создаёт `obj_face`, если его нет: портретный рендерер должен жить всё время существования окна.
+- Создаёт `obj_face`, если его нет. Объект остаётся compatibility shim для legacy telemetry и не владеет отрисовкой портрета.
 - `typist = scribble_typist()`: `typist.in(char_speed / fps, 0)`: печать со скоростью `char_speed` (по умолчанию `21`) символов в секунду; `typist.sound(global.current_voice, 2000, 1, 1)`: голосовой «блип»; `typist.execution_scope(id)` + `typist.function_per_char(callback)`: per-char callback для анимации рта.
 - Дефолты состояния: `text`, `text_plain`, `actor_prev`/`emotion_prev`/`display_name_prev`, `mouth_open_prev`/`mouth_closed_prev`/`sound_prev`, параметры talk-анимации (`talk_chance = 0.6`, `talk_hold_frames = 6` в 30-FPS эквиваленте, `talk_max_consecutive = 7`, `talk_pause_symbols = 3`).
 - Флаги катсцен: `typing_done`, `prevent_skip`, `stay_open`, `auto_advance`, `auto_advance_delay = 30` кадров. Поле `non_blocking` в Create не объявлено; его ставит `ActionDialogue`.
@@ -90,7 +90,7 @@ Chara [chara]: How about we go grab a lunch after you finish your lessons?
 
 ### Step_1 (Begin Step): до обновления портрета
 
-Если `ChatterboxGetOptionCount(chatterbox) > 0`, обнуляет `global.current_sprite`, чтобы `obj_face` скрыл портрет в том же кадре, где появились опции.
+Если `ChatterboxGetOptionCount(chatterbox) > 0`, обнуляет legacy-зеркало `global.current_sprite`. Видимый портрет дополнительно скрывается в Draw: при активных опциях `_portrait_spr` не выбирается.
 
 ### Step_0: state machine
 
@@ -103,7 +103,7 @@ Chara [chara]: How about we go grab a lunch after you finish your lessons?
 2. **Синхронизация строки (`apply_current_dialogue_state()`)**:
    - берёт последнюю content-строку (`ChatterboxGetContent*`) и парсит портрет через `scr_parse_emote`;
    - забирает consume-once forced-эмоцию из `global.__actor_forced_emotion`;
-   - обновляет `mouth_*_prev`/`sound_prev`, `global.current_sprite`/`current_voice`, `typist.sound()`, `text` и `text_plain` (без Scribble-тегов);
+   - обновляет `mouth_*_prev`/`sound_prev`, legacy-зеркала `global.current_sprite`/`current_voice`, `typist.sound()`, `text` и `text_plain` (без Scribble-тегов);
    - экран без реплики (только опции/команды) обнуляет текст и talk-state.
 3. **Ввод (`scr_input_pressed("confirm")` → `_advance_requested`)**:
    - есть опции → `ChatterboxSelect(chatterbox, selected_option)`;
@@ -115,16 +115,16 @@ Chara [chara]: How about we go grab a lunch after you finish your lessons?
 
 ### Draw_64: отрисовка (Draw GUI)
 
-- Бокс `spr_dialogue_box` масштабируется до `gui_width - 100` × `gui_height / 3`, внизу экрана; выбор пресета по `sprite_exists(global.current_sprite)`.
+- Бокс `spr_dialogue_box` масштабируется до `gui_width - 100` × `gui_height / 3`, внизу экрана; выбор пресета идёт по локальному `_portrait_spr`.
 - **Nameplate**: подложка `textbox_menuingame` + имя `display_name_prev` шрифтом `ft_menuFont`; скрывается у narrator (пустое имя), при опциях и при `nameplate_visible = false`. Ширина: auto-fit под текст + padding (`nameplate_auto_fit_width`, минимум `nameplate_min_width`).
-- Портрет: `global.current_sprite` по `portrait_*`-константам активного пресета.
+- Портрет: `_portrait_spr`, выбранный из `mouth_closed_prev`/`mouth_open_prev` и `talk_open_now` этого же окна, рисуется по `portrait_*`-константам активного пресета. Два одновременных окна не перетирают портрет друг друга через singleton-global.
 - Текст: Scribble-элемент `scribble(text)` с `.scale()`, `.line_spacing("107%")`, `.padding(0,0,0,0)`, `.wrap(width, height)`; кэшируется по сигнатуре «текст+масштаб+рамка». Рисуется `textScribble.draw(x, y, typist)`; typist управляет посимвольным reveal. Маркер `>` показывается только без портрета и после допечатки (`typist.get_state() == 1`).
 - Опции: при активных опциях основной текст не рисуется; тексты опций (`ChatterboxGetOptionSpeech`) переносятся собственным word-wrap с замером ширины пробниками Scribble, шаг строки: разность высот двух пробников; выбранная опция рисуется `blend(c_red)`, остальные `c_white`.
 - Шрифт `ft_menuFont` (кириллица); `scribble_font_set_default`/`draw_get_font` сохраняются и восстанавливаются в конце события.
 
 ### CleanUp_0
 
-Уничтожает `obj_face`, если это был последний `textboxTest_scribble` (портрет может понадобиться другому окну).
+Уничтожает `obj_face`, если это был последний `textboxTest_scribble` (compatibility shim не должен оставаться без окон).
 
 ### Флаги поведения
 
@@ -146,13 +146,11 @@ Chara [chara]: How about we go grab a lunch after you finish your lessons?
 !!! warning "Подводный камень ResetAll (аудит S07-01)"
     `ChatterboxVariablesResetAll()` вызывает `show_error` при наличии констант и на `visited(...)`-переменных с пробелами в названии ноды (например, `RM_002: FOUNTAIN`), когда после выборов в диалоге загружается пустой слот или старый сейв v1/v2.
 
-## Портреты: `obj_face` и speaker-теги
+## Портреты: speaker-теги и состояние окна
 
-`obj_face` — портретный рендерер: не рисует сам (`Draw_64` = `exit`), а в `Step_2` (End Step) выбирает кадр для `Draw_64` окна:
+Владелец видимого портрета — `textboxTest_scribble`. `apply_current_dialogue_state()` парсит speaker-tag в `mouth_closed_prev`/`mouth_open_prev`/`sound_prev`, `update_talk_animation_state()` выставляет `talk_open_now`, а Draw выбирает open/closed кадр локально.
 
-1. Находит активный `textboxTest_scribble` (не stopped или `stay_open`).
-2. При опциях, отсутствии окна или невалидном `mouth_closed` выставляется `global.current_sprite = noone`.
-3. Иначе читает `mouth_closed_prev`/`mouth_open_prev`/`talk_open_now` окна: `talk_open_now` → `mouth_open` (рот открыт), иначе `mouth_closed`; итог пишет в `global.current_sprite`.
+`obj_face` остаётся compatibility shim: он создаётся вместе с окном, в End Step повторяет выбор кадра в `global.current_sprite` и хранит telemetry-поля, но Draw окна не читает этот глобал. Удаление `obj_face` требует отдельного cleanup ссылок в коде и IDE.
 
 ### `scr_parse_emote`
 
@@ -179,7 +177,7 @@ Forced-эмоции пишут `ActionSetPortraitNext` и `ActionSetEmotion` в 
 
 ### Анимация рта
 
-Per-char callback typist срабатывает на каждом показанном глифе: знаки препинания (`.`, `!`, `?`, `:`, `;`, `…`, `-`, `—`) пропускаются, на остальных с шансом `talk_chance` рот открывается на `talk_hold_frames`; после `talk_max_consecutive` открытий подряд идёт принудительная пауза на `talk_pause_symbols` символов. `update_talk_animation_state()` гасит hold и выставляет `talk_open_now` для `obj_face`.
+Per-char callback typist срабатывает на каждом показанном глифе: знаки препинания (`.`, `!`, `?`, `:`, `;`, `…`, `-`, `—`) пропускаются, на остальных с шансом `talk_chance` рот открывается на `talk_hold_frames`; после `talk_max_consecutive` открытий подряд идёт принудительная пауза на `talk_pause_symbols` символов. `update_talk_animation_state()` гасит hold и выставляет `talk_open_now`, который Draw использует для выбора open/closed кадра.
 
 ## Эмоуты (emote bubbles)
 
@@ -197,7 +195,7 @@ _emote = emote_show(_target, _sprite, _duration, _offset_x, _offset_y, _scale);
 | `_offset_x`, `_offset_y` | `0`, `-24` | Смещение от центра / верхней границы спрайта цели |
 | `_scale` | `1` | Масштаб (минимум 0.1) |
 
-`emote_step` каждый кадр уменьшает `frames_left`, крутит `image_index` и удаляет эмоцию по истечении времени или гибели цели. `emote_hide_all_for(_target)` (0 вызовов) и `emote_hide_all()` (живой вызов из `scr_cutscene_classes.gml` при восстановлении/откате снапшота) — пустые заглушки (`DELETE_CANDIDATE`), из-за чего активные эмоции выживают после rollback катсцен (`RT-01`).
+`emote_step` каждый кадр уменьшает `frames_left`, крутит `image_index` и удаляет эмоцию по истечении времени или гибели цели. `emote_hide_all_for(_target)` удаляет все активные эмоции конкретной цели, `emote_hide_all()` очищает весь массив; cleanup/rollback катсцены использует этот канал вместе с остальными runtime-эффектами владельца.
 
 ## Кто пишет `seen_dialogues`
 

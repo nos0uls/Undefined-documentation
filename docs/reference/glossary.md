@@ -188,7 +188,7 @@ Spawn-override: `__next_spawn_x`, `__next_spawn_y`, `__next_spawn_facing` — т
 
 ### Face system
 
-Портреты персонажей в диалогах: `map_emotions()` сопоставляет пару actor/emotion ресурсам (`mouth_closed`, `mouth_open`, `sound`, `idle_sprite`), `obj_face` читает portrait-state и рисует спрайт в Draw GUI.
+Портреты персонажей в диалогах: `map_emotions()` сопоставляет пару actor/emotion ресурсам (`mouth_closed`, `mouth_open`, `sound`, `idle_sprite`), а `textboxTest_scribble` хранит portrait-state и рисует спрайт в Draw GUI. `obj_face` — legacy compatibility shim.
 
 Подробнее: [Диалоги](../systems/dialogue.md)
 

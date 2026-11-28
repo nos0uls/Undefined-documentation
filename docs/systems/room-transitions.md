@@ -109,7 +109,7 @@ Draw рисует чёрный прямоугольник `draw_rectangle(0, 0, 
 
 - Persistent-объекты: `obj_player`, `obj_globalManager`, `obj_Init`, `obj_cutsceneManager`, `obj_music_ctrl`, `obj_changingRoomsController`, `obj_pointMarker`, `obj_cutsceneTest`, `o_SharedTweener`, `screenshot`. Дедуп `obj_player` при повторном спавне описан в [Игрок](player.md).
 - Музыка: трек с пометкой `global.music_persist_track` (ставит катсценное `ActionMusicPlay` с `persist_room_change`) не перезаписывается музыкой комнаты, пока `global.cutscene_active` и пометка совпадает с играющим `music_current`; на финале сцены пометку снимает `finish_cutscene`. Подробнее: [Музыка](music.md).
-- Катсцена: при запущенной сцене `obj_cutsceneManager/Other_5` (Room End) снимает `__transition_actor_snapshot` (позиции актёров и их исходный `persistent`-флаг), актёры со spec помечаются переходным `persistent`; `Other_4` (Room Start) возвращает флаг пережившим и пересоздаёт погибших по spec. Сцена продолжается в новой комнате. Подробнее: [Катсцены: архитектура](../cutscenes/architecture.md).
+- Катсцена: при запущенной сцене `obj_cutsceneManager/Other_5` (Room End) снимает `__transition_actor_snapshot` (позиции актёров и их исходный `persistent`-флаг), обычные актёры со spec помечаются переходным `persistent`; `Other_4` (Room Start) возвращает флаг пережившим и пересоздаёт погибших по spec. Исключение — `spawn_entity persistent`: такой объект принадлежит только исходной комнате и не переносится. Сцена продолжается в новой комнате. Подробнее: [Катсцены: архитектура](../cutscenes/architecture.md).
 
 ## Хуки Room Start / Room End
 

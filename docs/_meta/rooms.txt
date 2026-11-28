@@ -105,18 +105,18 @@ file:  rooms/rm_playground/rm_playground.yy
 size:  471 x 320 (roomSettings.Width x .Height)
 layers: 6
   - Assets_1 [GMRAssetLayer, depth=0]
-  - Instances [GMRInstanceLayer, depth=100] — instances: 9
+  - Instances [GMRInstanceLayer, depth=100] — instances: 11
   - Tiles_3 [GMRTileLayer, depth=200]
     - Tiles_4 [GMRTileLayer, depth=300]
   - Tiles_2 [GMRTileLayer, depth=400]
   - Tiles_1 [GMRTileLayer, depth=500]
   - Background [GMRBackgroundLayer, depth=600]
-instances total: 9
+instances total: 11
   obj_lantern: 4
+  obj_tree1: 3
   bush: 1
   objRoomChanger: 1
   obj_kachela: 1
-  obj_tree1: 1
   sand: 1
 
 === rm_road_curve ===

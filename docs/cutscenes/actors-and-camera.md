@@ -55,6 +55,12 @@ flowchart LR
 
 Для произвольных объектов (не «болванок» актёров) есть `spawn_entity`: поля `object`/`actor_sprite` (имя объекта, обязательно хотя бы одно), `x`, `y` (обязательные), `key`/`actor_name`, `depth`, `persistent`. Объект спавнится как есть, ключ тоже попадает в `actor_map`. Для наследников `par_depth` поле `depth` игнорируется: их Create перезаписывает глубину выражением `-y`.
 
+### `spawn_entity persistent` и паттерн Deltarune
+
+`persistent = true` у `spawn_entity` — не перенос объекта между комнатами, а выпуск его в мир **текущей** комнаты. Это логический флаг JSON: инстанс получает маркер `__spawn_entity_room_bound`, но встроенный engine-флаг `persistent` не взводится. Он переживает конец катсцены по маркеру, а при переходе умирает вместе со старой комнатой; на `Room End` менеджер дополнительно выписывает ключ из `actor_map`/`actor_specs`, чтобы объект не восстановился в новой комнате.
+
+Паттерн совпадает с устройством Deltarune: `scr_marker` там создаёт временные `obj_marker`-пустышки для сцены, а постоянные NPC живут как заранее расставленные комнатные объекты. «Навсегда в мире» делается не катсценой, а парой «флаг состояния + объект в комнате»: флаг/запись `entity_state` решает, должен ли объект появиться, а комната размещает его при входе.
+
 ## Поля `obj_actor`
 
 | Поле | Источник | Default |
@@ -124,12 +130,12 @@ flowchart LR
 
 | JSON type | Поля | Поведение |
 |-----------|------|-----------|
-| `camera_center` | `x`, `y` (обяз.) | Мгновенно ставит центр вида в точку; клампа к комнате нет |
-| `camera_pan` | `x`, `y` (обяз.), `seconds` (`1`) | Твин к абсолютной позиции **верхнего левого угла** вида, `ease_in_out` |
-| `camera_pan_speed` | `x`, `y` (хотя бы одно обяз.), `seconds` (`1`) | `x`/`y`: скорости в px/кадр (не координаты!), `linear`; ключ `speed`/`speed_px_sec` игнорируется с warning; без обоих `x`/`y` действие отклоняется |
-| `camera_pan_obj` | `target` (обяз.), `seconds` (`1`) | Центр на цели; единственное действие с клампом к границам комнаты |
-| `camera_track` | `target` (обяз.), `seconds` (`0`), `offset_x`, `offset_y` | Покадровое следование за целью (центр + offset), завершается по таймеру; без клампа к границам комнаты |
-| `camera_track_until_stop` | `target` (обяз.), `offset_x`, `offset_y` | То же, завершается когда у цели `move_active == false` (grace 1 кадр); у цели без `move_active`: сразу после grace |
+| `camera_center` | `x`, `y` (обяз.) | Мгновенно ставит центр вида в точку с clamp'ом к границам комнаты |
+| `camera_pan` | `x`, `y` (обяз.), `seconds` (`1`) | Твин к абсолютной позиции **верхнего левого угла** вида, `ease_in_out`; explicit-viewport операция без clamp |
+| `camera_pan_speed` | `x`, `y` (хотя бы одно обяз.), `seconds` (`1`) | `x`/`y`: скорости в px/кадр (не координаты!), `linear`; explicit-viewport операция без clamp; ключ `speed`/`speed_px_sec` игнорируется с warning; без обоих `x`/`y` действие отклоняется |
+| `camera_pan_obj` | `target` (обяз.), `seconds` (`1`) | Центр на цели с clamp'ом к границам комнаты |
+| `camera_track` | `target` (обяз.), `seconds` (`0`), `offset_x`, `offset_y` | Покадровое следование за целью (центр + offset) с clamp'ом к границам комнаты, завершается по таймеру |
+| `camera_track_until_stop` | `target` (обяз.), `offset_x`, `offset_y` | То же следование с clamp'ом, завершается когда у цели `move_active == false` (grace 1 кадр); у цели без `move_active`: сразу после grace |
 | `camera_shake` | `seconds` (`1`), `magnitude` (`4`), `magnitude_x`, `magnitude_y`, `decay`, `frequency` (`1`) | Тряска вида вокруг текущей позиции |
 | `tween_camera` | `property`/`prop`, `to_value`/`end_value`, `frames`/`seconds`/`duration_frames`, `easing`/`ease_name`, `from_value`/`start_value_override` | Твин одной координаты камеры; свойства: `x`/`view_x`/`camera_x`, `y`/`view_y`/`camera_y` |
 

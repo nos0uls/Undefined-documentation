@@ -41,7 +41,7 @@ tags:
 - **Флаги и реестры**: `skippable = true` по умолчанию; `actor_map`: ключ → инстанс актёра; `actor_specs`: spec для пересоздания при смене комнаты; `dialogue_controller`; `background_actions`; `scheduled_actions`.
 - **Настройки**: `cutscene_engine_settings`: кэшированный struct из `cutscene_load_engine_settings()`; из него берутся `debug_enabled` и `debug_extended_log` (пер-файловый `"debug"` в start-action JSON переопределяет оверлей).
 - **Контроль и камера**: `partial_control_type`/`partial_control_whitelist`/`partial_control_allowed_actions`; `prev_cutscene_camera_override`, `prev_camera_view_x/y`, `prev_player_can_move`.
-- **Служебное**: `__goto_back_jumps`: счётчик обратных переходов `ActionGoToNode`; ленивая инициализация `global.__cutscene_attachments` и `global.__cutscene_checkpoints`.
+- **Служебное**: `__goto_back_jumps`: счётчик обратных переходов `ActionGoToNode`; `__cutscene_reject_nested_begin` отличает карантинный build-менеджер отклонённого вложенного `c_begin`; ленивая инициализация `global.__cutscene_attachments` и `global.__cutscene_checkpoints`.
 
 ## Step: один тик диспетчера
 
@@ -71,7 +71,7 @@ tags:
 
 1. **Глобалы** (только под гардом владения, если нет чужой сцены): `active_cutscene_*`/`cutscene_active`, сброс `partial_control_*`, возврат `player.can_move` (при типе 0) и `depth_mode = "auto"`, сброс `__actor_forced_emotion`, откат `cutscene_camera_override`, `global.unduck_music(0)`, очистка `__cutscene_checkpoints` и `music_persist_track`.
 2. **Cleanup действий**: по контракту `cleanup()` вызывается только у `started == true` и один раз (`__cleanup_done`), каждый вызов в try/catch. Порядок: текущий action → оставшиеся в `action_queue` → `background_actions` → `cutscene_runtime_cleanup_owner(id)` → `scheduled_actions` → снятие attach-связей (`attached_target = noone`, записи с `detach_on_cutscene_end` удаляются).
-3. **Уничтожение**: актёры из `actor_map`, кроме `obj_player` и `persistent`-спавнов (оба пропуска логируются); `depth_mode` возвращается в `"auto"`; attach-записи с мёртвыми ссылками дочищаются; `actor_map`/`actor_specs` очищаются; `dialogue_controller` уничтожается; `instance_destroy()`.
+3. **Уничтожение**: актёры из `actor_map`, кроме `obj_player` и `persistent`-спавнов (оба пропуска логируются); `depth_mode` возвращается в `"auto"`; attach-записи с мёртвыми ссылками дочищаются; `actor_map`/`actor_specs` очищаются; `dialogue_controller` уничтожается; `instance_destroy()`. Для `spawn_entity persistent` выживание финиша даёт маркер `__spawn_entity_room_bound`, а не встроенный engine-флаг: переход комнаты он не переживает.
 
 ## skippable
 
@@ -93,7 +93,7 @@ tags:
 - **`ActionRoomChange`** (JSON `room_change`): `start` пишет `__room_change_target_room`, `__room_change_player_x/y`, `__room_change_actor_positions`, `__room_change_in_progress = true` и создаёт `obj_changingRoomsController` (`__player_pos_by_manager` отключает повторную установку координат в `scr_room_fade_update`). При отмене перехода параметры сбрасываются с warning.
 - **Внешний переход** (`objRoomChanger`/`room_goto` игроком): катсцена не обрывается — актёры восстанавливаются по снапшоту.
 
-`Other_5` (Room End) до разборки комнаты пишет `__transition_actor_snapshot`: для каждого живого актёра `{x, y, was_persistent, persist_marked}`. Актёры со spec получают временный `persistent = true`: переживают переход физически и сохраняют идентичность/привязки; комнатные NPC без spec не помечаются (иначе чужой контент навсегда переехал бы в новую комнату).
+`Other_5` (Room End) до разборки комнаты пишет `__transition_actor_snapshot`: для каждого живого актёра `{x, y, was_persistent, persist_marked}`. Актёры со spec получают временный `persistent = true`: переживают переход физически и сохраняют идентичность/привязки; комнатные NPC без spec не помечаются (иначе чужой контент навсегда переехал бы в новую комнату). Исключение — `spawn_entity persistent`: менеджер выписывает ключ из `actor_map`/`actor_specs`, потому что объект принадлежит только исходной комнате; сам инстанс уже не имеет встроенного engine-флага `persistent` и умирает с комнатой.
 
 `Other_4` (Room Start) безусловно обнуляет `dialogue_controller` (не persistent), затем:
 
@@ -120,6 +120,7 @@ tags:
 - **Загрузка**: `cutscene_load_json` логирует `[CUTSCENE] ОШИБКА` (пустой путь, файл не найден, битый UTF-8/JSON, корень не объект, нет `actions`) и возвращает `noone`, уничтожая недособранный менеджер.
 - **Фабрика и действия**: неизвестный `type`, невалидный `mode`, нерезолвенный `target` → `WARNING` + пропуск действия; очередь продолжается, `update` без ресурсов завершается штатно.
 - **Stuck-watchdog**: action длиннее `debug_stuck_warning_frames` (600 кадров) → одноразовый warning с `action_type` и `cutscene_id`; пишется при `debug_enabled` или `debug_extended_log`, катсцену не останавливает.
+- **Повторный `c_begin`**: вызов при живой катсцене пишет `[CUTSCENE] ОШИБКА` и возвращает `noone`. Его команды собирает карантинный build-менеджер с `__cutscene_reject_nested_begin = true`; `c_play` уничтожает такой менеджер без `start_cutscene`, а активная сцена продолжается.
 - **Завершение сломанной сцены**: `finish_cutscene` вызывается естественно (конец очереди), пропуском `back`, `c_end()`/`cutscene_stop_active()` или через `CleanUp_0` при внешнем `instance_destroy`/`game_restart`. Ошибки в `cleanup` гасятся try/catch; глобалы восстанавливаются до чужого кода; игра не попадает в softlock (ввод, камера, duck музыки).
 
 ## Жизненный цикл

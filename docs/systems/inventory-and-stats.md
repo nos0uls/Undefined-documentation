@@ -15,11 +15,11 @@ tags:
 !!! abstract "Кратко"
     - `global.inventory` — массив 8 слотов struct-предметов; `use()` → `scr_item_apply_use` + нотификация.
     - Статы `stat_*` пересчитываются только через `scr_stats_recalc`; экипировка — `equipped_weapon`/`equipped_armor`.
-    - Подводный камень: `inventory_add` рабочий, но прод-вызывателей нет — пока зовут только стресс-тесты.
+    - Подводный камень: `inventory_add` рабочий, но прод-вызывателей нет; `item_database` создаёт стартовый набор и используется тестами.
 
 ## Обзор
 
-Инвентарь — массив `global.inventory` ровно на 8 слотов, где `undefined` означает пустую ячейку. Инвариант размера зашит в `inventory_deserialize` и читается UI напрямую через `array_length`. Инициализация — `scr_inventory_init()` из `obj_Init/Create_0`; тот же вызов выполняют `scr_defaultLoad` (новая игра) и `scr_saveLoad` (фолбэк при отсутствии секции инвентаря в сейве).
+Инвентарь — массив `global.inventory` ровно на 8 слотов, где `undefined` означает пустую ячейку. Инвариант размера зашит в `inventory_deserialize` и читается UI напрямую через `array_length`. Инициализация — `scr_inventory_init()` из `obj_Init/Create_0`; тот же вызов выполняют `scr_defaultLoad` (новая игра) и `scr_saveLoad` (фолбэк при отсутствии секции инвентаря в сейве). Стартовый набор задаётся именами `"Real Knife"`, `"Chocolate"` и `"Scarf"`, а сами экземпляры создаются через `item_database`.
 
 Предметы — экземпляры struct-классов из `scripts/constructorsForInventory/`. Тип предмета определяет поле `itemType` (enum `ITEMTYPE` из `scripts/currentENUMS/`).
 
@@ -80,7 +80,7 @@ flowchart LR
 - До `scr_inventory_init` (нет `global.inventory`) вызов логирует WARN и возвращает `-1`.
 
 !!! warning "Нет вызова в геймплее"
-    `inventory_add` задекларирован как точка входа для катсцен, дропов и чит-кодов, но в игровой логике вызывателей нет: `item_database` зовут только стресс-тесты (`scr_stress_tests`).
+    `inventory_add` задекларирован как точка входа для катсцен, дропов и чит-кодов, но в геймплейной логике вызывателей нет. `item_database` используют `scr_inventory_init` для стартового набора и стресс-тесты (`scr_stress_tests`).
 
 ## Применение эффекта (`scr_item_apply_use`)
 

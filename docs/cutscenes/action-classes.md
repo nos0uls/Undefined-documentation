@@ -127,12 +127,12 @@ sequenceDiagram
 | `ActionBranch(condition_func, true_actions, false_actions)` | `"Branch"` | мгновенное | — |
 | `ActionBranchFlag(flag_key, operator, expected_val, true_actions, false_actions)` | `"BranchFlag"` | мгновенное | — |
 | `ActionGuardGlobal(var_name, equals_value, inner_actions, _if_false, _stop_when, _end_var, _end_equals, _end_node, _end_timeout_frames)` | `"GuardGlobal"` | `skip`: сразу; `wait_until_true`: ждёт условие или end-condition | — |
-| `ActionCameraCenter(_center_x, _center_y)` | `"CameraCenter"` | мгновенное | — |
+| `ActionCameraCenter(_center_x, _center_y)` | `"CameraCenter"` | мгновенное, clamp к границам комнаты | — |
 | `ActionCameraPanBase(_frames)` | `"CameraPanBase"` | ждёт оба camera-твина | гасит `tween_x`/`tween_y` |
 | `ActionCameraPan(view_x, view_y, frames)` | `"CameraPan"` | как у базы, цель: абсолютные координаты, `ease_in_out` | как у базы |
 | `ActionCameraPanSpeed(_speed_x, _speed_y, frames)` | `"CameraPanSpeed"` | как у базы, цель: `speed*frames`, `linear` | как у базы |
-| `ActionCameraPanToObj(_target, frames)` | `"CameraPanToObj"` | ждёт твины к центру цели (кламп к комнате) | гасит `tween_x`/`tween_y` |
-| `ActionCameraTrackBase(_target, _offset_x, _offset_y)` | `"CameraTrackBase"` | каждый кадр центрирует view на цели; done по `should_finish` | — |
+| `ActionCameraPanToObj(_target, frames)` | `"CameraPanToObj"` | ждёт твины к центру цели (clamp к комнате) | гасит `tween_x`/`tween_y` |
+| `ActionCameraTrackBase(_target, _offset_x, _offset_y)` | `"CameraTrackBase"` | каждый кадр центрирует view на цели с clamp'ом к комнате; done по `should_finish` | — |
 | `ActionCameraTrack(target_ref, frames, offset_x, offset_y)` | `"CameraTrack"` | `should_finish`: `timer >= frames` | — |
 | `ActionCameraTrackUntilStop(target_ref, offset_x, offset_y)` | `"CameraTrackUntilStop"` | `should_finish`: `!actor.move_active` (grace 1 кадр, `timer < 2`) | — |
 | `ActionWaitForInteract(target_ref, timeout_frames, timeout_action, interact_action)` | `"WaitForInteract"` | ждёт `resolved_target` в `global.__interacted_targets` или таймаут | чистит очередь от своей цели и мёртвых id |
@@ -334,7 +334,7 @@ sequenceDiagram
 
 `update` ждёт уничтожения контроллера (конец fade-in). Если при этом `__room_change_in_progress` ещё взведён, переход не состоялся (контроллер умер в fade-out без `room_goto`, в т.ч. same-room случай): warning и сброс всех `__room_change_*` полей, чтобы устаревшие координаты не отравили следующий переход.
 
-Пересоздание актёров в новой комнате выполняет не действие, а Room Start менеджера по `actor_specs` (только не-persistent актёры; persistent-инстансы, например созданные `ActionSpawnEntity` с `persistent = true`, переживают смену комнаты сами).
+Пересоздание актёров в новой комнате выполняет не действие, а Room Start менеджера по `actor_specs`. Исключение — `ActionSpawnEntity` с `persistent = true`: такой объект только переживает финиш катсцены в исходной комнате. Встроенный engine-флаг `persistent` для этого не используется, поэтому инстанс не переносится и не пересоздаётся в новой комнате.
 
 ### Музыкальные действия и `persist_room_change`
 

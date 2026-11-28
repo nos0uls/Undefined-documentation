@@ -141,8 +141,8 @@ DESC_OVERRIDES = {
     "cutscene_dialogue_is_active": "Проверяет, идёт ли диалог, открытый катсценой",
     "cutscene_register_chatterbox_functions": "Регистрирует `c_*`-команды как функции Chatterbox для вызова из yarn",
     # --- c_cmd.gml: команды ---
-    "c_begin": "Открывает сессию сборки катсцены: создаёт build-менеджер `obj_cutsceneManager`",
-    "c_play": "Запускает собранную катсцену (`start_cutscene`); без менеджера — warning + `noone`",
+    "c_begin": "Открывает сессию сборки катсцены; повторный вызов при живой сцене отклоняется в quarantine-builder",
+    "c_play": "Запускает собранную катсцену; quarantine-builder уничтожается без запуска, без менеджера — warning + `noone`",
     "c_wait": "Добавляет `ActionWait` — пауза очереди на N кадров",
     "c_dialogue": "Добавляет `ActionDialogue` — запуск yarn-диалога",
     "c_animate": "Добавляет `ActionAnimate` — смена спрайта/кадра/скорости анимации цели",

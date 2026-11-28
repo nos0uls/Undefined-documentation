@@ -48,7 +48,7 @@ tags:
 | `rm_settings` | 1280×960 | есть | Меню настроек: `obj_settingsManager` | `Instances`, `Instances_1` |
 | `rm_devLoad` | 320×240 | есть | DEV-LOAD: список комнат для dev-переходов; `obj_devLoader` создаётся из `RoomCreationCode` | `Instances`, `Background` |
 | `DevRoom1` | 543×240 | есть | Dev-песочница: `obj_player`, NPC `obj_asher`, тесты `obj_dialoguetest`/`obj_cutsceneTest`/`obj_menuTest` | `Instances_1`, `Instances`, `Assets_2`, `Background` |
-| `rm_playground` | 471×320 | есть | Игровая локация: фонари, `obj_kachela`, триггер в `rm_road_curve` | `Assets_1`, `Instances`, `Tiles_3`, `Tiles_4`, `Tiles_2`, `Tiles_1`, `Background` |
+| `rm_playground` | 471×320 | есть | Игровая локация: фонари, `obj_kachela`, три `obj_tree1` с depth=-y, триггер в `rm_road_curve` | `Assets_1`, `Instances`, `Tiles_3`, `Tiles_4`, `Tiles_2`, `Tiles_1`, `Background` |
 | `rm_road_curve` | 500×340 | нет | Игровой хаб: NPC `npc1`/`npc2`, `obj_asher`, `obj_save`, `obj_sign`, `obj_sheepFountain`, два `objRoomChanger` | `collis`, `depth`, `Instances_1`, `tree`, `Tiles_3`–`Tiles_6` (вложенные), `road`, `Assets_1`, `Tiles_1` |
 | `rm_uphill_school` | 542×240 | нет | Игровая локация у школы: `obj_player` в комнате, `obj_asher`, скамейки, триггер в `rm_road_curve` | `Tiles_5`, `depth`, `Instances_2`, `colliders`, `Instances_1_1`, `Instances_1`, `tropa`, `grass`, `Tiles_3`, `Assets_1`, `Backgrounds_1` |
 | `rm_after_tunnel` | 519×240 | нет | Уровень с дорогой: 14 `obj_visualObject`, коллайдеры и slope-коллайдеры на слое `depth` | `Tiles_1`, `depth`, `road`, `grass`, `Background` |
@@ -89,7 +89,7 @@ function scr_layer_ensure_instances() {
 - **`rm_settings`**: `obj_settingsManager`, `obj_menuBGSpriteChanger`.
 - **`rm_devLoad`**: в .yy инстансов нет; `RoomCreationCode` создаёт `obj_devLoader`.
 - **`DevRoom1`**: `obj_player`, `obj_asher` (NPC, `par_interactable`), тестовые триггеры `obj_dialoguetest`/`obj_cutsceneTest`/`obj_menuTest`, декор (`obj_tree2`, `obj_sheepFountain`, `obj_sign`), `obj_collider`, `obj_slopeCollider`.
-- **`rm_playground`**: `obj_lantern` ×4, `obj_kachela`, `bush`, `sand`, `obj_tree1`, `objRoomChanger` ×1.
+- **`rm_playground`**: `obj_lantern` ×4, `obj_kachela`, `bush`, `sand`, `obj_tree1` ×3, `objRoomChanger` ×1. Два центральных дерева конвертированы из тайлов `treesTile` в объекты: они участвуют в сортировке `depth=-y`, поэтому корректно перекрывают игрока у ствола и пропускают его над кроной; периметровые массивы леса остаются тайловыми.
 - **`rm_road_curve`**: `obj_tree1` ×24, `obj_collider` ×4, `obj_lantern` ×3, `objRoomChanger` ×2, `npc1`, `npc2` (наследник `npc1`), `obj_asher`, `obj_save`, `obj_sheepFountain`, `obj_sign`.
 - **`rm_uphill_school`**: `obj_player`, `obj_asher`, `obj_bench`, `spr_pinkBench`, `obj_lantern` ×3, `obj_tree1` ×3, `obj_collider` ×4, `objRoomChanger` ×1.
 - **`rm_after_tunnel`**: `obj_visualObject` ×14, `obj_tree1` ×8, `obj_collider` ×8, `obj_slopeCollider` ×5: чисто геометрия/декор, без интерактива.

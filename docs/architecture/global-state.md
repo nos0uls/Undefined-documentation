@@ -101,7 +101,7 @@ Read-only по соглашению: `scr_constants` прямо запрещае
 | `global.entity_state` | struct `"room:eid" → record` | `obj_Init/Create_0.gml:339` | `scr_entity_state_set` (вызывает `par_interactable`), `scr_saveLoad:234`; сброс: `scr_defaultLoad:29` | `scr_entity_state_get`, restore в `par_interactable`, `scr_saveSave` | слот (JSON, строка 11) |
 | `global.room_flags` | struct | `obj_Init/Create_0.gml:29` | только сброс: `obj_Init`, `scr_saveLoad:326`, `scr_defaultLoad:31` | нет (подсистема мертва: `scr_room_entry_check` является заглушкой) | — |
 | `global.global_emote_system` | struct `{active_emotes: []}` | `obj_Init/Create_0.gml:262` | `scr_emote_system` (push/delete) | `scr_emote_system`, `scr_test_asserts` | — |
-| `global.current_sprite` | sprite | `scr_inventory_init.gml:57` | `textboxTest_scribble` (Step_0:71, Step_1:16), `obj_face/Step_2:4`, `scr_cutscene_classes:2885` | `textboxTest_scribble` (Draw_64) | — |
+| `global.current_sprite` | sprite | `scr_inventory_init.gml:57` | `textboxTest_scribble` (Step_0, Step_1), `obj_face/Step_2`, `scr_cutscene_classes` | нет runtime-читателя; legacy mirror портрета | — |
 | `global.current_voice` | sound | `scr_inventory_init.gml:58` | `textboxTest_scribble/Step_0:72`, `scr_cutscene_classes:2886` | `textboxTest_scribble` (Create_0) | — |
 | `global.camera_x` | real | `scr_inventory_init.gml:43-47` | `obj_globalManager/Step_2:8` (каждый кадр), camera-действия катсцен, `obj_cutsceneManager:732-737` | `scr_test_asserts:211` | — |
 | `global.camera_y` | real | `scr_inventory_init.gml:44-47` | `obj_globalManager/Step_2:9`, те же | `scr_test_asserts:212` | — |

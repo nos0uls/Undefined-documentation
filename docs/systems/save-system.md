@@ -32,6 +32,8 @@ tags:
 - регистрирует взаимодействие в `global.__interacted_targets` (лимит 32 записи);
 - при заполненных `dialogue_filename`/`dialogue_node` запускает Yarn-диалог через `readDialogue` и открывает `obj_saveManager` (`mode = SAVEMENU_MODE.SAVE`) после закрытия окна (`__waiting_dialogue_close`); без диалога — в том же кадре.
 
+Пример привязки: сейвпоинт `inst_16C5AFF2` в `rm_road_curve` вызывает `fountain.yarn` → ноду `RM_002: SAVEPOINT`. Нода задаёт только текстовое вступление; меню записи открывает сам `obj_save` после закрытия диалога.
+
 ### `obj_saveManager`: меню слотов
 
 Режим — enum `SAVEMENU_MODE` (`LOAD`/`SAVE`), объявленный в `scr_saveLoad.gml`. Инстанс `inst_saveManager` лежит в `rm_savesSelect` и работает в режиме `LOAD` (дефолт в `Create_0`); режим `SAVE` выставляет `obj_save` уже после Create, поэтому стартовый фокус вычисляется отложенно на первом Step (`__focus_pending`).
@@ -180,4 +182,4 @@ sequenceDiagram
 - [UI и меню](ui-and-menus.md) — `scr_ui_read_actions`, `scr_ui_nav_vertical`
 - [Отладка и тестирование](debug-and-testing.md) — горячие клавиши `F7`, `DEV-LOAD`
 
-<!-- sources: scripts/scr_saveSave/scr_saveSave.gml; scripts/scr_saveLoad/scr_saveLoad.gml; scripts/scr_global_quick_save/scr_global_quick_save.gml; scripts/scr_game_state/scr_game_state.gml; scripts/scr_format_playtime/scr_format_playtime.gml; scripts/scr_defaultLoad/scr_defaultLoad.gml; scripts/scr_resetGameToDefault/scr_resetGameToDefault.gml; scripts/scr_entity_state/scr_entity_state.gml; scripts/scr_global_debug_hotkeys/scr_global_debug_hotkeys.gml:58-62; scripts/scr_ui_read_actions/scr_ui_read_actions.gml; objects/obj_save/Create_0.gml; objects/obj_save/Step_0.gml; objects/obj_save/obj_save.yy; objects/obj_saveManager/Create_0.gml; objects/obj_saveManager/Step_0.gml; objects/obj_saveManager/Draw_64.gml; objects/obj_globalManager/Step_0.gml:63-70; objects/obj_globalManager/Other_3.gml; objects/obj_Init/Create_0.gml:67-90,213-259; rooms/rm_savesSelect/rm_savesSelect.yy -->
+<!-- sources: scripts/scr_saveSave/scr_saveSave.gml; scripts/scr_saveLoad/scr_saveLoad.gml; scripts/scr_global_quick_save/scr_global_quick_save.gml; scripts/scr_game_state/scr_game_state.gml; scripts/scr_format_playtime/scr_format_playtime.gml; scripts/scr_defaultLoad/scr_defaultLoad.gml; scripts/scr_resetGameToDefault/scr_resetGameToDefault.gml; scripts/scr_entity_state/scr_entity_state.gml; scripts/scr_global_debug_hotkeys/scr_global_debug_hotkeys.gml:58-62; scripts/scr_ui_read_actions/scr_ui_read_actions.gml; objects/obj_save/Create_0.gml; objects/obj_save/Step_0.gml; objects/obj_save/obj_save.yy; objects/obj_saveManager/Create_0.gml; objects/obj_saveManager/Step_0.gml; objects/obj_saveManager/Draw_64.gml; objects/obj_globalManager/Step_0.gml:63-70; objects/obj_globalManager/Other_3.gml; objects/obj_Init/Create_0.gml:67-90,213-259; rooms/rm_savesSelect/rm_savesSelect.yy; rooms/rm_road_curve/rm_road_curve.yy; datafiles/Dialogues/fountain.yarn -->
