@@ -236,7 +236,7 @@ sequenceDiagram
 | `cutscene_runtime_cleanup_owner(_owner)` | Деактивирует все эффекты катсцены по `owner_id` + гасит её singleton-fade с `alpha = 0` |
 | `__cutscene_runtime_rollback_owner_shakes(_owner)` | Синхронный откат `applied_x/y` шейков владельца (нужен перед restore-state) |
 | `__cutscene_snapshot_instance / __cutscene_create_snapshot / __cutscene_apply_instance_snapshot` | Снимок полей инстанса (позиция, `sprite_index`, `image_*`, `depth`, `visible`, `depth_mode`, `facing_direction`, `auto_face`, `auto_walk`, move-поля) и полного состояния сцены (actors, player, camera, music, globals, instances) |
-| `__cutscene_cleanup_transients(_manager, _snapshot)` | Уничтожает актёров `actor_map`, которых нет в snapshot (кроме `obj_player`), и очищает `actor_specs` |
+| `__cutscene_cleanup_transients(_manager, _snapshot)` | Уничтожает актёров `actor_map`, которых нет в snapshot (кроме `obj_player`), и очищает `actor_specs`; если snapshot не содержит секцию `actors` (`include_actors: false`), cleanup актёров пропускается — отсутствие membership-данных не считается доказательством «создан после checkpoint» |
 | `__cutscene_restore_actor/camera/music/global/instance_states` | Покатегорийный restore из snapshot; типы глобалов проверяются: смена типа → warning и пропуск |
 | `__cutscene_update_attachments()` | Покадровое ведение привязок `global.__cutscene_attachments` (позиция, `image_xscale/yscale`, depth); мёртвые target/parent → удаление записи |
 | `__cutscene_attachments_remove_by_target(_inst)` | Удаление записи привязки + сброс `attached_target` |

@@ -78,7 +78,7 @@ flowchart TD
 | Имя | Сигнатура | Что делает |
 |-----|-----------|------------|
 | `play_music` | `global.play_music(snd_asset)` | Кроссфейд на новый трек за `music_default_fade`. Повторный вызов с тем же живым треком: no-op (фильтр в `play_music_fade`, не действует в layered-режиме). |
-| `play_music_fade` | `global.play_music_fade(snd_asset, fade_sec)` | То же с явным фейдом; здесь же живёт фильтр «тот же живой трек». Старый трек уходит в prev-канал через `__music_handoff_to_prev`; fade-in короче на `music_crossfade_lead`. |
+| `play_music_fade` | `global.play_music_fade(snd_asset, fade_sec)` | То же с явным фейдом; здесь же живёт фильтр «тот же живой трек». Старый трек уходит в prev-канал через `__music_handoff_to_prev`; fade-in короче на `music_crossfade_lead`. Если уходящий канал был на audio-паузе, handoff снимает её для самого prev-канала, иначе его crossfade-хвост молча обрывался бы. |
 | `play_music_immediate` | `global.play_music_immediate(snd_asset)` | Мгновенная смена: старое гасится сразу, повтор с тем же треком: рестарт с начала (используется restore-секцией чекпоинтов катсцен). |
 | `stop_music` | `global.stop_music(fade_sec)` | Остановка с затуханием; `0` = мгновенно. Перед фейдом снимает паузу, иначе тик был бы заморожен. |
 | `set_music_pitch` | `global.set_music_pitch(pitch)` | Pitch текущего трека (и intro / layer2), минимум `0.01`. |
@@ -97,7 +97,7 @@ flowchart TD
 | `__music_get_settings_volume` | `global.__music_get_settings_volume()` | Внутренняя: целевая громкость = (`music_volume_override` если `>= 0`, иначе `__music_volume`) × `music_duck_multiplier`. |
 | `__music_stop_intro`, `__music_stop_layer2` | `global.__music_stop_intro()` / `global.__music_stop_layer2()` | Внутренние хелперы остановки intro и второго слоя (учитывают паузу). |
 
-Модульные приватные функции скрипта: `__music_handoff_to_prev(fade_sec)`: перенос уходящего трека и battle-слоя в prev-каналы; `__music_fade_lerp(timer, duration, from, to)`: линейная интерполяция по оставшемуся времени.
+Модульные приватные функции скрипта: `__music_handoff_to_prev(fade_sec)`: перенос уходящего трека и battle-слоя в prev-каналы с resume паузированного prev-хвоста; `__music_fade_lerp(timer, duration, from, to)`: линейная интерполяция по оставшемуся времени.
 
 !!! warning "Два пространства громкости"
     - `global.__music_volume`: значение слайдера настроек из сейва (пишут `obj_Init`, `scr_applySettings`, `obj_settingsManager`).

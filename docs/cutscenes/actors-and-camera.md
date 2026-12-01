@@ -14,7 +14,7 @@ tags:
 !!! abstract "Кратко"
     - `actor_map[ключ] → инстанс`: спавн `actor_create`/`spawn_entity`, движение `move_to_point`, attach-реестр `__cutscene_attachments`.
     - Камера: `view_camera[0]`, camera-действия и `kind:"camera"` у `tween`/`set_property`/`lerp`.
-    - Подводный камень (`X3-01`): в 6 комнатах встроенный `view[0].objectId = obj_player` перехватывает `ActionCameraPan` (в `rm_uphill_school` камеру оттягивает обратно к игроку на `view_x=222`, тогда как edge-кламп в `rm_playground` работает чисто `view_x=0`).
+    - Встроенный `view[0].objectId = obj_player` в игровых комнатах отключён: следование делает только `obj_player/Step_2` с clamp’ом, чтобы у камеры не было двух конкурирующих писателей.
 
 ## Объекты актёров
 
@@ -53,7 +53,7 @@ flowchart LR
    - `depth` не копируется (его ставит `par_depth` из `-y`), а явный `sprite_or_object` перекрывает скопированный спрайт.
 4. Инстанс регистрируется: `actor_map[key] = inst`, `actor_specs[key] = {sprite, x, y, copy}`: `actor_specs` нужен для пересоздания актёра после `room_change` (см. [архитектуру](architecture.md)).
 
-Для произвольных объектов (не «болванок» актёров) есть `spawn_entity`: поля `object`/`actor_sprite` (имя объекта, обязательно хотя бы одно), `x`, `y` (обязательные), `key`/`actor_name`, `depth`, `persistent`. Объект спавнится как есть, ключ тоже попадает в `actor_map`. Для наследников `par_depth` поле `depth` игнорируется: их Create перезаписывает глубину выражением `-y`.
+Для произвольных объектов (не «болванок» актёров) есть `spawn_entity`: поля `object`/`actor_sprite` (имя объекта, обязательно хотя бы одно), `x`, `y` (обязательные), `key`/`actor_name`, `depth`, `persistent`. Объект спавнится как есть, ключ тоже попадает в `actor_map`. Повторный spawn с уже занятым ключом отклоняется с ERROR, а безымянный инстанс хранится в отдельном ownership-списке менеджера: при `persistent: false` он тоже очищается на `finish_cutscene`. Для наследников `par_depth` поле `depth` игнорируется: их Create перезаписывает глубину выражением `-y`.
 
 ### `spawn_entity persistent` и паттерн Deltarune
 
@@ -126,7 +126,7 @@ flowchart LR
 
 ## Камера
 
-Все camera-действия работают с `view_camera[0]` (макрос `__CUTSCENE_VIEW_CAMERA`) и синхронно пишут `global.camera_x`/`global.camera_y`. Стартующие tween-ы идут через общий рантайм `cutscene_runtime_tween_to`, поэтому `camera_pan`-подобные действия прерываются корректно (cleanup гасит твины).
+Все camera-действия работают с `view_camera[0]` (макрос `__CUTSCENE_VIEW_CAMERA`) и синхронно пишут `global.camera_x`/`global.camera_y`. Camera-writer’ы обновляют только чистую базу через `__cutscene_camera_write_base`; финальный кадр собирает composer как `base + Σ camera_shake offsets`, поэтому `parallel(camera_track, camera_shake)` не зависит от порядка Step-инстансов. Стартующие tween-ы идут через общий рантайм `cutscene_runtime_tween_to`, поэтому `camera_pan`-подобные действия прерываются корректно (cleanup гасит твины).
 
 | JSON type | Поля | Поведение |
 |-----------|------|-----------|

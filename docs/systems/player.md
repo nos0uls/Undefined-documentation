@@ -15,7 +15,7 @@ tags:
 !!! abstract "Кратко"
     - Persistent-игрок: дедуп по `__room_born`/`__dedup_survivor`, спавн-оверрайд `global.__next_spawn_*`.
     - Конвейер Step: UI-блок → room-lock → movement → animation → facing → marker → `event_inherited` (depth).
-    - Подводный камень: End-Step follow-камера конфликтует со встроенным `view[0].objectId` в шести комнатах и с `cutscene_camera_override`.
+    - Подводный камень: End-Step follow-камера — единственный gameplay-writer камеры; встроенный `view[0].objectId` в шести комнатах отключён, а во время катсцены follow пропускается по `cutscene_camera_override`.
 
 ## События
 

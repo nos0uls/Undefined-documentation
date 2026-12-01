@@ -533,7 +533,7 @@ Legacy-действие совместимости. Пишет `auto_walk` че�
 | `depth` | real | нет | `0` (с warning; у наследников `par_depth` игнорируется: их `depth = -y`) |
 | `persistent` | bool | нет | `false` |
 
-`persistent = true` означает «выпустить объект в мир текущей комнаты»: инстанс переживает `finish_cutscene`, но не переход в другую комнату. Внутри это маркер `__spawn_entity_room_bound`, а не встроенный engine-флаг `persistent`; на границе комнаты менеджер выписывает ключ из `actor_map`/`actor_specs`, поэтому объект умирает вместе со старой комнатой и не пересоздаётся в новой.
+`persistent = true` означает «выпустить объект в мир текущей комнаты»: инстанс переживает `finish_cutscene`, но не переход в другую комнату. Внутри это маркер `__spawn_entity_room_bound`, а не встроенный engine-флаг `persistent`; на границе комнаты менеджер выписывает ключ из `actor_map`/`actor_specs`, поэтому объект умирает вместе со старой комнатой и не пересоздаётся в новой. Если `key` пуст, объект всё равно принадлежит катсцене через отдельный unkeyed-список менеджера и при `persistent: false` уничтожается на `finish_cutscene`; повторное использование занятого ключа отклоняется с ERROR.
 
 ```json title="datafiles/cutscenes/tests/spawn_entity.json"
 { "type": "spawn_entity", "object": "obj_actor", "x": 100, "y": 100, "key": "spawned_test", "depth": 0, "persistent": false }
@@ -1301,7 +1301,7 @@ Chara [chara:question]: First cue line. #cue:first #line:c1
 | Поле | Тип | Обяз. | По умолчанию |
 |------|-----|-------|--------------|
 | `checkpoint_id` | string | нет | `""` |
-| `cleanup_transients` | bool | нет | `true`: уничтожить актёров, созданных после checkpoint |
+| `cleanup_transients` | bool | нет | `true`: уничтожить актёров, созданных после checkpoint; при `include_actors: false` в checkpoint очистка актёров пропускается, потому что snapshot не знает, кто существовал на момент checkpoint |
 | `restore_camera` | bool | нет | `true` |
 | `restore_music` | bool | нет | `true` |
 | `on_missing` | string | нет | `"warn"`; `"fail"` пишет ERROR вместо WARNING; действие завершается в любом случае |
