@@ -183,3 +183,8 @@ sequenceDiagram
 - [Отладка и тестирование](debug-and-testing.md) — горячие клавиши `F7`, `DEV-LOAD`
 
 <!-- sources: scripts/scr_saveSave/scr_saveSave.gml; scripts/scr_saveLoad/scr_saveLoad.gml; scripts/scr_global_quick_save/scr_global_quick_save.gml; scripts/scr_game_state/scr_game_state.gml; scripts/scr_format_playtime/scr_format_playtime.gml; scripts/scr_defaultLoad/scr_defaultLoad.gml; scripts/scr_resetGameToDefault/scr_resetGameToDefault.gml; scripts/scr_entity_state/scr_entity_state.gml; scripts/scr_global_debug_hotkeys/scr_global_debug_hotkeys.gml:58-62; scripts/scr_ui_read_actions/scr_ui_read_actions.gml; objects/obj_save/Create_0.gml; objects/obj_save/Step_0.gml; objects/obj_save/obj_save.yy; objects/obj_saveManager/Create_0.gml; objects/obj_saveManager/Step_0.gml; objects/obj_saveManager/Draw_64.gml; objects/obj_globalManager/Step_0.gml:63-70; objects/obj_globalManager/Other_3.gml; objects/obj_Init/Create_0.gml:67-90,213-259; rooms/rm_savesSelect/rm_savesSelect.yy; rooms/rm_road_curve/rm_road_curve.yy; datafiles/Dialogues/fountain.yarn -->
+
+
+## Heal на сейвпоинте
+
+С версии живого оверворлда `obj_save` является точкой отдыха: успешное взаимодействие маркером один раз восстанавливает `global.stat_hp = global.stat_maxhp` в той же ветке, которая регистрирует взаимодействие и открывает диалог/меню сохранения. Повторного расходования или cooldown нет: heal бесплатный и повторяемый. Логика находится до открытия `obj_saveManager`, поэтому HP восстанавливается даже если игрок закроет меню без записи сейва.

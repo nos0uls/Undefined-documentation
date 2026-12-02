@@ -161,3 +161,8 @@ stateDiagram-v2
 - [Форматы данных](../architecture/data-formats.md) — схема JSON и `cutscene_engine_settings.json`
 
 <!-- sources: objects/obj_cutsceneManager/Create_0.gml:1-1265; objects/obj_cutsceneManager/Step_0.gml:1-26; objects/obj_cutsceneManager/Other_4.gml:1-161; objects/obj_cutsceneManager/Other_5.gml:1-29; objects/obj_cutsceneManager/CleanUp_0.gml:1-21; objects/obj_cutsceneManager/obj_cutsceneManager.yy; objects/obj_globalManager/Step_0.gml:49; scripts/scr_cutscene_classes/scr_cutscene_classes.gml:139-234,733-1073,1442-1516,1767-1870,4183-4230,4712-4805,4807-4820; scripts/scr_cutscene_music/scr_cutscene_music.gml:25-54; scripts/cutscene_load_json/cutscene_load_json.gml:7-191; scripts/cutscene_load_engine_settings/cutscene_load_engine_settings.gml:12-180; scripts/cutscene_action_factory/cutscene_action_factory.gml:1200-1240; scripts/scr_global_on_room_change/scr_global_on_room_change.gml:33-43 -->
+
+
+## Typed handles и callable-script контракт
+
+После перехода рантайма на typed instance refs диспетчер и resolver не полагаются только на `is_real`: live-инстансы распознаются как `is_real(...) || is_handle(...)` вместе с `instance_exists`. Запуск `start/update/cleanup` действий унифицирован через callable-safe ветки: method/callable вызывается напрямую, legacy script asset — через `script_execute`. Это сохраняет старые JSON/GML-катсцены, где action-поля были script reference, и не маскирует потерю `obj_player` за fallback `instance_find` при инварианте одного игрока.

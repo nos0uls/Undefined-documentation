@@ -251,3 +251,21 @@ TEST_GROUPS="core dialogue" tools/run_cutscene_tests.sh
 - [UI и меню](ui-and-menus.md) — пункт `DEV-LOAD` в меню слотов
 
 <!-- sources: scripts/scr_debug_activation_check/scr_debug_activation_check.gml; scripts/scr_toggle_debug_flag/scr_toggle_debug_flag.gml; scripts/scr_global_debug_hotkeys/scr_global_debug_hotkeys.gml; scripts/scr_player_debug_ghost/scr_player_debug_ghost.gml; scripts/scr_global_handle_dev_spawn/scr_global_handle_dev_spawn.gml; scripts/scr_get_next_game_room/scr_get_next_game_room.gml; scripts/scr_global_quick_save/scr_global_quick_save.gml; scripts/scr_debug_draw_helpers/scr_debug_draw_helpers.gml; scripts/scr_global_transition_safety/scr_global_transition_safety.gml:1-30; scripts/scr_global_toggle_fullscreen/scr_global_toggle_fullscreen.gml; scripts/scr_global_on_room_change/scr_global_on_room_change.gml:60-78; scripts/scr_test_framework/scr_test_framework.gml; scripts/scr_test_asserts/scr_test_asserts.gml; scripts/scr_test_runner/scr_test_runner.gml; scripts/scr_test_catalog/scr_test_catalog.gml; scripts/scr_test_probes/scr_test_probes.gml; scripts/scr_stress_tests/scr_stress_tests.gml:1-11; tools/run_qa_probes.sh; tools/run_cutscene_tests.sh; tools/qa_report.py; objects/obj_globalManager/Step_0.gml:30-45; objects/obj_globalManager/Draw_64.gml:62-101; objects/obj_devLoader/Create_0.gml; objects/obj_devLoader/Step_0.gml; objects/obj_devLoader/Draw_64.gml; objects/screenshot/Create_0.gml; objects/screenshot/Step_0.gml; objects/screenshot/Draw_64.gml; objects/screenshot/CleanUp_0.gml; objects/screenshot/screenshot.yy; objects/obj_cutsceneTest/Create_0.gml; objects/obj_cutsceneTest/Step_0.gml; objects/obj_cutsceneTest/Draw_0.gml; objects/obj_cutsceneTest/Draw_64.gml; objects/obj_Init/Create_0.gml:39-143,176-209; objects/obj_saveManager/Step_0.gml:155-157; objects/obj_settingsManager/Create_0.gml:135-143; objects/obj_music_ctrl/Draw_64.gml:1-4; objects/obj_player/Create_0.gml:242-251; rooms/rm_devLoad/RoomCreationCode.gml; rooms/SCREENSHOTS/RoomCreationCode.gml; datafiles/cutscenes/tests/move_basic.json -->
+
+
+## Пробы живого оверворлда
+
+Каталог дополнен тремя проверками Этапа 2:
+
+- `party_caterpillar_follow` (`player_physics`) — follower повторяет траекторию игрока с задержкой, доступен resolver'у по `party_key` и удаляется без leak;
+- `overworld_reactive_systems` (`player_interact`) — правила `scr_npc_pick_dialogue`, dialogue-режим `obj_cutsceneTrigger` и heal `obj_save`;
+- `visual_09_party_chain` (`visual_probe`) — PNG `visual_09_party_chain` с двумя спутниками в `rm_playground` и проверкой `depth == -y`.
+
+Для теста caterpillar раннер временно снимает `global.cutscene_active` на участке свободного движения: сам тест выполняется внутри менеджера катсцен, а продовое follow-движение в активной катсцене намеренно поставлено на паузу.
+
+## Временный P3R menu interact
+
+`obj_p3r_interactable` — временный dev-объект для проверки P3R-меню из оверворлда без клавиш `K`/`L`. Он использует спрайт save-точки, наследует `par_interactable` и открывает основное `obj_p3r_title` при `confirm` маркером игрока. Object property `menu_mode` может быть переключено на `"pause"` в IDE, если нужно тестировать pause/inventory menu тем же интерактом.
+
+Тестовый инстанс `inst_9F41A7C2` стоит в `DevRoom1` на `(320, 170)`. Объект не является продовой точкой входа меню и не должен копироваться в игровые комнаты без отдельного UX-решения.
+
