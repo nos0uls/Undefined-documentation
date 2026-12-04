@@ -30,15 +30,12 @@ tags:
 
 | Объект | Родитель | Persistent | Спрайт | События | Док-страница |
 | --- | --- | --- | --- | --- | --- |
-| `o_SharedTweener` | — | да | — | Create, End Step, Begin Step, Other Room End, Other Room Start, Other Game End, Destroy | — |
 | `obj_changingRoomsController` | — | да | — | Create, Draw, Step | [Переходы комнат](../systems/room-transitions.md) |
 | `obj_globalManager` | — | да | — | Create, Step, End Step, Draw GUI, Other Game End | [Глобальное состояние](../architecture/global-state.md) |
 | `obj_Init` | — | да | — | Create | [Инициализация](../architecture/initialization.md) |
 | `obj_music_ctrl` | — | да | — | Create, Step, Draw GUI | [Музыка и звук](../systems/music.md) |
 | `obj_saveManager` | — | нет | — | Create, Step, Draw GUI | [Сохранения](../systems/save-system.md) |
-| `obj_settingsManager` | — | нет | — | Create, Destroy, Step, Draw GUI | [UI и меню](../systems/ui-and-menus.md) |
-
-`o_SharedTweener`: служебный объект библиотеки TweenGMS, не игровой код.
+| `obj_settingsManager` | — | нет | — | Create, Destroy, CleanUp, Step, Draw GUI | [UI и меню](../systems/ui-and-menus.md) |
 
 ## Игрок и мир
 
@@ -56,7 +53,7 @@ tags:
 | `obj_lantern` | `par_decor` | нет | `lantern` | — | [Иерархия объектов](../architecture/object-hierarchy.md) |
 | `obj_player` | `par_actor` | да | `spr_Chara_walking_D` | Create, Step, Begin Step, End Step, CleanUp | [Игрок](../systems/player.md) |
 | `obj_pointMarker` | — | да | `spr_interact` | Create | [Взаимодействие](../systems/interaction.md) |
-| `obj_save` | `par_interactable` | нет | `spr_save` | Step, Key Press 13, Create, Alarm 0, Draw GUI | [Сохранения](../systems/save-system.md) |
+| `obj_save` | `par_interactable` | нет | `spr_save` | Step, Create | [Сохранения](../systems/save-system.md) |
 | `obj_sheepFountain` | `par_interactable` | нет | `fountain` | Create, Step | [Взаимодействие](../systems/interaction.md) |
 | `obj_sign` | `par_decor` | нет | `sign1` | Step | [Иерархия объектов](../architecture/object-hierarchy.md) |
 | `obj_slopeCollider` | `par_entity` | нет | `spr_slopeCollider` | Step, Create, Collision obj_player | [Игрок](../systems/player.md) |
@@ -73,7 +70,7 @@ tags:
 | Объект | Родитель | Persistent | Спрайт | События | Док-страница |
 | --- | --- | --- | --- | --- | --- |
 | `obj_face` | — | нет | — | Create, End Step, Draw GUI | [Диалоги](../systems/dialogue.md) |
-| `obj_inGameMenu` | — | нет | — | Create, Destroy, Draw GUI, Step | [UI и меню](../systems/ui-and-menus.md) |
+| `obj_inGameMenu` | — | нет | — | Create, Destroy, CleanUp, Draw GUI, Step | [UI и меню](../systems/ui-and-menus.md) |
 | `obj_menu` | — | нет | — | Create, Draw GUI, Step | [UI и меню](../systems/ui-and-menus.md) |
 | `obj_menuBGSpriteChanger` | — | нет | `_1` | Create, Step, Draw | [UI и меню](../systems/ui-and-menus.md) |
 | `obj_p3r_background` | — | нет | `spr_black` | Create, Step, Begin Step, End Step, Draw, Draw GUI, Draw GUI Begin, Draw GUI End, Pre Draw, Post Draw, Destroy | [UI и меню](../systems/ui-and-menus.md) |
@@ -96,8 +93,11 @@ tags:
 | Объект | Родитель | Persistent | Спрайт | События | Док-страница |
 | --- | --- | --- | --- | --- | --- |
 | `obj_cutsceneTest` | — | да | `spr_save` | Create, Step, Draw, Draw GUI | [Отладка и тесты](../systems/debug-and-testing.md) |
+| `obj_cutsceneTrigger` | — | нет | `spr_rmChanger` | Create, Step | — |
 | `obj_devLoader` | — | нет | — | Create, Step, Draw GUI | [Отладка и тесты](../systems/debug-and-testing.md) |
 | `obj_menuTest` | — | нет | `spr_black` | Create, Step, Begin Step, End Step, Draw, Draw GUI, Draw GUI Begin, Draw GUI End, Pre Draw, Post Draw | [Отладка и тесты](../systems/debug-and-testing.md) |
+| `obj_p3r_interactable` | `par_interactable` | нет | `spr_save` | Create, Step | — |
+| `obj_partyFollower` | `obj_actor` | да | `spr_Chara_walking_D` | Create, Step | — |
 | `obj_sound_test` | — | нет | `spr_save` | Create, Draw GUI, Step | [Отладка и тесты](../systems/debug-and-testing.md) |
 | `screenshot` | — | да | — | Create, Step, Draw GUI, CleanUp | [Отладка и тесты](../systems/debug-and-testing.md) |
 

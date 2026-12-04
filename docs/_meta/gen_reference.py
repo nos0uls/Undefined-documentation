@@ -644,7 +644,7 @@ def gen_scripts_page(files):
         "",
         '!!! note "Что не входит в таблицы"',
         "    - Библиотеки: Chatterbox (`Chatterbox*`, `__Chatterbox*`, `IsChatterbox`), "
-        "Scribble (`scribble*`, `__scribble*`), TweenGMS (`TGMX_*`, `o_SharedTweener`).",
+        "Scribble (`scribble*`, `__scribble*`).",
         "    - Внутренний тестовый фреймворк: `scr_test_*`, `scr_stress_tests`.",
         "    - Макрос-файлы без функций (`currentENUMS`, конфиги библиотек).",
         "",
@@ -737,7 +737,7 @@ OBJ_GROUP = {
     "par_entity": "par", "par_interactable": "par",
     "obj_Init": "sys", "obj_globalManager": "sys", "obj_music_ctrl": "sys",
     "obj_changingRoomsController": "sys", "obj_saveManager": "sys",
-    "obj_settingsManager": "sys", "o_SharedTweener": "sys",
+    "obj_settingsManager": "sys",
     "obj_player": "world", "obj_collider": "world", "obj_slopeCollider": "world",
     "objRoomChanger": "world", "obj_pointMarker": "world",
     "obj_visualObject": "world", "obj_anim": "world", "obj_face": "ui",
@@ -767,7 +767,6 @@ OBJ_PAGE = {
     "obj_changingRoomsController": "../systems/room-transitions.md",
     "obj_saveManager": "../systems/save-system.md",
     "obj_settingsManager": "../systems/ui-and-menus.md",
-    "o_SharedTweener": "—",
     "obj_player": "../systems/player.md",
     "obj_collider": "../systems/player.md",
     "obj_slopeCollider": "../systems/player.md",
@@ -870,10 +869,6 @@ def gen_objects_page(objs):
                 obj_page_cell(o["name"]),
             ))
         out.append("")
-        if key == "sys":
-            out.append("`o_SharedTweener` — служебный объект библиотеки TweenGMS, "
-                       "не игровой код.")
-            out.append("")
 
     out += [
         "## См. также",

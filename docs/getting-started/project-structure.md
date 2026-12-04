@@ -31,8 +31,8 @@ tags:
 
 | Каталог | Содержимое | Примечания |
 |---|---|---|
-| `objects/` | 53 объекта | Системные `obj_Init`, `obj_globalManager`, `obj_music_ctrl`, `obj_cutsceneManager`; родители `par_depth`, `par_actor`, `par_decor`, `par_entity`, `par_interactable`; библиотечный `o_SharedTweener`. Есть объекты без префикса (`bush`, `npc1`, `pinkBench`, `textboxTest_scribble`) |
-| `scripts/` | 127 собственных скриптов, один ресурс = один `.gml` | Свои: `scr_*` (модули), `c_*` (GML-билдер катсцен), `cutscene_*` (JSON-движок). Библиотеки: `Chatterbox*`/`__Chatterbox*` (103), `scribble*`/`__scribble_*` (110), `TGMX_*` (12) |
+| `objects/` | 55 объектов | Системные `obj_Init`, `obj_globalManager`, `obj_music_ctrl`, `obj_cutsceneManager`; родители `par_depth`, `par_actor`, `par_decor`, `par_entity`, `par_interactable`. Есть объекты без префикса (`bush`, `npc1`, `pinkBench`, `textboxTest_scribble`) |
+| `scripts/` | 125 собственных скриптов, один ресурс = один `.gml` | Свои: `scr_*` (модули), `c_*` (GML-билдер катсцен), `cutscene_*` (JSON-движок). Библиотеки: `Chatterbox*`/`__Chatterbox*` (105), `scribble*`/`__scribble_*` (110) |
 | `rooms/` | 16 комнат | Служебные: `rm_init`, `rm_roomMenu`, `rm_savesSelect`, `rm_settings`, `rm_devLoad`. Игровые и тестовые: `rm_playground`, `rm_uphill_school`, `DevRoom1`, `rm_cutsceneTest`, `SCREENSHOTS` и др. `RoomCreationCode.gml` есть у части комнат |
 | `datafiles/` | Included Files | См. раздел ниже |
 | `sounds/` | 8 аудио-ресурсов | Музыка `mus_*`/`music_*` (`mus_intro`, `music_menu`, `music_SchoolRoutine`), звуки `snd_*` (`snd_text_ch1`, `snd_wobble`) |
@@ -41,7 +41,6 @@ tags:
 | `shaders/` | Шейдеры | Свои `shd_*` (`shd_grayscale`, `shd_p3r_*`) и служебные `__shd_scribble*` библиотеки Scribble |
 | `animcurves/` | 3 кривые | `EaseFastToSlow`, `EaseHeartbeat`, `EaseMidSlow` |
 | `tilesets/` | 5 тайлсетов | `grassTile`, `pathTile`, `treesTile`, `ts_inside`, `ts_main` |
-| `notes/` | Заметки GMS | Только документация библиотеки: `TGMX_Documentation`, `TGMX_Terms_of_Use`, `TGMX_Update_Log` |
 | `options/` | Настройки платформ | `main`, `windows`, `linux`, `mac`, `html5`, `android`, `ios`, `tvos`, `operagx`, `reddit`, `extensions` |
 
 ## Ключевые объекты { #key-objects }
@@ -58,7 +57,6 @@ tags:
 
 - **Chatterbox**: рантайм диалогов Yarn Spinner. Скрипты `Chatterbox*` и приватные `__Chatterbox*`. `obj_Init` загружает `.yarn` через `ChatterboxLoadFromFile`; `readDialogue` создаёт окно `textboxTest_scribble` и передаёт ему файл и стартовую ноду, а само окно ведёт диалог по нодам через `ChatterboxCreate`/`ChatterboxContinue`/`ChatterboxSelect`.
 - **Scribble**: рендер текста с разметкой и эффектами. Скрипты `scribble*`/`__scribble_*`, шейдеры `__shd_scribble*`, шрифт `scribble_fallback_font`, лицензия `datafiles/scribble_license.txt`. Обёртки проекта: `draw_text_scribble`, `string_width_scribble` и др. Используется в текстбоксе и меню `obj_p3r_*`.
-- **TGMX (TweenGMX 1.0.8)**: твины. Скрипты `TGMX_*`, заметки в `notes/`, persistent-объект `o_SharedTweener` (создаётся лениво функцией `SharedTweener()` при первом твине). По факту твины вызывают только мокапы меню `obj_p3r_title`, `obj_p3r_pause`, `obj_p3r_settings`, `obj_p3r_transition` через `TweenFire`; библиотека сохранена в проекте до решения по P3R-мокапам.
 
 ## datafiles/ { #datafiles }
 

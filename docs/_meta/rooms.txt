@@ -7,16 +7,17 @@
 file:  rooms/DevRoom1/DevRoom1.yy
 size:  543 x 240 (roomSettings.Width x .Height)
 layers: 4
-  - Instances_1 [GMRInstanceLayer, depth=0] — instances: 5
+  - Instances_1 [GMRInstanceLayer, depth=0] — instances: 6
   - Instances [GMRInstanceLayer, depth=100] — instances: 5
   - Assets_2 [GMRAssetLayer, depth=200]
   - Background [GMRBackgroundLayer, depth=300]
-instances total: 10
+instances total: 11
   obj_asher: 1
   obj_collider: 1
   obj_cutsceneTest: 1
   obj_dialoguetest: 1
   obj_menuTest: 1
+  obj_p3r_interactable: 1
   obj_player: 1
   obj_sheepFountain: 1
   obj_sign: 1
@@ -105,13 +106,14 @@ file:  rooms/rm_playground/rm_playground.yy
 size:  471 x 320 (roomSettings.Width x .Height)
 layers: 6
   - Assets_1 [GMRAssetLayer, depth=0]
-  - Instances [GMRInstanceLayer, depth=100] — instances: 11
+  - Instances [GMRInstanceLayer, depth=100] — instances: 15
   - Tiles_3 [GMRTileLayer, depth=200]
     - Tiles_4 [GMRTileLayer, depth=300]
   - Tiles_2 [GMRTileLayer, depth=400]
   - Tiles_1 [GMRTileLayer, depth=500]
   - Background [GMRBackgroundLayer, depth=600]
-instances total: 11
+instances total: 15
+  obj_collider: 4
   obj_lantern: 4
   obj_tree1: 3
   bush: 1

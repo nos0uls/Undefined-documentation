@@ -60,7 +60,6 @@ Read-only по соглашению: `scr_constants` прямо запрещае
 | `global.game_state_file` | string | `obj_Init/Create_0.gml:69` | `obj_Init` | `scr_game_state_load/save`, `scr_resetGameToDefault` | — |
 | `global.settings_file` | string | `obj_Init/Create_0.gml:35` | `obj_Init` | `scr_loadSettings`, `scr_saveSettings`, `obj_Init` (first launch) | — |
 | `global.menu_particle_color_1/2/3` | colour | `scr_p3r_particles.gml:9-11` | `scr_p3r_particles` (лениво) | `scr_p3r_particles` (типы частиц меню) | — |
-| `global.TGMX` | struct | `TGMX_System.gml:121` | библиотека TweenGMS | макросы TweenGMS (`global.TGMX.*`), tween-колбэки | — |
 | `global._scribble_debug` | struct | `__scribble_system.gml:233` | Scribble (только `GM_build_type == "run"`) | Scribble internal | — |
 
 ## Ввод { #input }
@@ -310,7 +309,6 @@ Read-only по соглашению: `scr_constants` прямо запрещае
 | `global.__next_spawn_`, `global.stat_`, `global.equipped_` | упоминания префиксов семейств в комментариях (`obj_player/Create_0.gml:35`, `scr_saveSave.gml:6,109`, `obj_inGameMenu/Step_0.gml:172`); не отдельные переменные |
 | `global.json` | ложное срабатывание на имени файла `guard_global.json` (`scr_test_catalog.gml:81`) |
 | `global.name` | комментарий `scr_inventory_init.gml:30` (объяснение, почему имя взято как `player_name`) |
-| `global.thing`, `global.value` | комментарии в библиотеке TweenGMS (`TGMX_7_Properties.gml:891,992`) |
 | `global.settings` | устаревший doc-комментарий `scr_inputApi.gml:452`: код использует `global.player_settings` |
 | `global.settings_closing` | удалённый флаг; осталась пометка в `scr_global_reset_settings_flag.gml:1` |
 | `global.roomNeed` | удалённый канал результата загрузки (F-583); упоминания только в комментариях (`scr_saveLoad.gml:292`, `scr_defaultLoad.gml:8`, `obj_saveManager/Step_0.gml:135`) |

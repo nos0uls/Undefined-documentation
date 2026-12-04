@@ -210,7 +210,7 @@ flowchart TD
 
 ## P3R-прототип
 
-Семейство `obj_p3r_title` / `obj_p3r_pause` / `obj_p3r_settings` / `obj_p3r_background` / `obj_p3r_transition` — экспериментальные меню в стилистике с твинами (TweenGMS) и палитрой `scr_p3r_palette`.
+Семейство `obj_p3r_title` / `obj_p3r_pause` / `obj_p3r_settings` / `obj_p3r_background` / `obj_p3r_transition` — экспериментальные меню в стилистике Persona-3-Reloaded с ручными delta-time анимациями на easing-кривых `scr_p3r_easing` и палитрой `scr_p3r_palette`.
 
 - **Точки входа**: боевым UI не являются; созданы под `DevRoom1`, где триггер `obj_menuTest` открывает title по `K` и pause по `L`.
 - **Ввод и guard'ы**: используют `scr_p3r_menu_state_create`/`nav` и входят в `scr_ui_objects_list()`. Guard'ы `scr_menu_shader_*`/`volume_*` поднимает только `obj_p3r_pause`.

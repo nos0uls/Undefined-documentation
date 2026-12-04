@@ -1,7 +1,7 @@
 # objects.txt — инвентарь objects/**/*.yy
 # name, parentObjectId.name, spriteId.name, persistent, список событий
 # (eventType/eventNum -> имя события GameMaker).
-# Объектов: 53
+# Объектов: 55
 
 === bush ===
 file:       objects/bush/bush.yy
@@ -25,20 +25,6 @@ parent:     npc1
 spriteId:   npc247
 persistent: False
 events:     0
-
-=== o_SharedTweener ===
-file:       objects/o_SharedTweener/o_SharedTweener.yy
-parent:     -
-spriteId:   -
-persistent: True
-events:     7
-  - Create (eventType=0, eventNum=0)
-  - End Step (eventType=3, eventNum=2)
-  - Begin Step (eventType=3, eventNum=1)
-  - Other Room End (eventType=7, eventNum=5)
-  - Other Room Start (eventType=7, eventNum=4)
-  - Other Game End (eventType=7, eventNum=3)
-  - Destroy (eventType=1, eventNum=0)
 
 === objRoomChanger ===
 file:       objects/objRoomChanger/objRoomChanger.yy
@@ -139,6 +125,15 @@ events:     4
   - Draw (eventType=8, eventNum=0)
   - Draw GUI (eventType=8, eventNum=64)
 
+=== obj_cutsceneTrigger ===
+file:       objects/obj_cutsceneTrigger/obj_cutsceneTrigger.yy
+parent:     -
+spriteId:   spr_rmChanger
+persistent: False
+events:     2
+  - Create (eventType=0, eventNum=0)
+  - Step (eventType=3, eventNum=0)
+
 === obj_devLoader ===
 file:       objects/obj_devLoader/obj_devLoader.yy
 parent:     -
@@ -192,9 +187,10 @@ file:       objects/obj_inGameMenu/obj_inGameMenu.yy
 parent:     -
 spriteId:   -
 persistent: False
-events:     4
+events:     5
   - Create (eventType=0, eventNum=0)
   - Destroy (eventType=1, eventNum=0)
+  - CleanUp (eventType=12, eventNum=0)
   - Draw GUI (eventType=8, eventNum=64)
   - Step (eventType=3, eventNum=0)
 
@@ -277,6 +273,15 @@ events:     11
   - Post Draw (eventType=8, eventNum=77)
   - Destroy (eventType=1, eventNum=0)
 
+=== obj_p3r_interactable ===
+file:       objects/obj_p3r_interactable/obj_p3r_interactable.yy
+parent:     par_interactable
+spriteId:   spr_save
+persistent: False
+events:     2
+  - Create (eventType=0, eventNum=0)
+  - Step (eventType=3, eventNum=0)
+
 === obj_p3r_pause ===
 file:       objects/obj_p3r_pause/obj_p3r_pause.yy
 parent:     -
@@ -349,6 +354,15 @@ events:     11
   - Post Draw (eventType=8, eventNum=77)
   - Destroy (eventType=1, eventNum=0)
 
+=== obj_partyFollower ===
+file:       objects/obj_partyFollower/obj_partyFollower.yy
+parent:     obj_actor
+spriteId:   spr_Chara_walking_D
+persistent: True
+events:     2
+  - Create (eventType=0, eventNum=0)
+  - Step (eventType=3, eventNum=0)
+
 === obj_player ===
 file:       objects/obj_player/obj_player.yy
 parent:     par_actor
@@ -374,12 +388,9 @@ file:       objects/obj_save/obj_save.yy
 parent:     par_interactable
 spriteId:   spr_save
 persistent: False
-events:     5
+events:     2
   - Step (eventType=3, eventNum=0)
-  - Key Press 13 (eventType=9, eventNum=13)
   - Create (eventType=0, eventNum=0)
-  - Alarm 0 (eventType=2, eventNum=0)
-  - Draw GUI (eventType=8, eventNum=64)
 
 === obj_saveManager ===
 file:       objects/obj_saveManager/obj_saveManager.yy
@@ -396,9 +407,10 @@ file:       objects/obj_settingsManager/obj_settingsManager.yy
 parent:     -
 spriteId:   -
 persistent: False
-events:     4
+events:     5
   - Create (eventType=0, eventNum=0)
   - Destroy (eventType=1, eventNum=0)
+  - CleanUp (eventType=12, eventNum=0)
   - Step (eventType=3, eventNum=0)
   - Draw GUI (eventType=8, eventNum=64)
 

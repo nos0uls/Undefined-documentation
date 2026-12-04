@@ -69,7 +69,7 @@ flowchart TD
 
 Объекты без родителя (не входят в gameplay-иерархию):
 
-- **Persistent-контроллеры**: `obj_Init`, `obj_globalManager`, `obj_cutsceneManager`, `obj_music_ctrl`, `obj_changingRoomsController`, `obj_pointMarker`, `obj_cutsceneTest`, `o_SharedTweener`, `screenshot`;
+- **Persistent-контроллеры**: `obj_Init`, `obj_globalManager`, `obj_cutsceneManager`, `obj_music_ctrl`, `obj_changingRoomsController`, `obj_pointMarker`, `obj_cutsceneTest`, `screenshot`;
 - **Меню и UI**: `obj_menu`, `obj_inGameMenu`, `obj_settingsManager`, `obj_saveManager`, `obj_menuBGSpriteChanger`, `obj_p3r_background`, `obj_p3r_pause`, `obj_p3r_settings`, `obj_p3r_title`, `obj_p3r_transition`;
 - **Прочее**: `objRoomChanger`, `obj_anim`, `obj_face`, `textboxTest_scribble`, `obj_devLoader`, `obj_menuTest`, `obj_sound_test`.
 

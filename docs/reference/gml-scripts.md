@@ -13,11 +13,11 @@ tags:
     Таблицы собираются скриптом `_meta/gen_reference.py` из `_meta/scripts.txt` (+ `///`-комментарии исходников). После изменения кода страницу пересобирают, а не правят вручную.
 
 !!! note "Что не входит в таблицы"
-    - Библиотеки: Chatterbox (`Chatterbox*`, `__Chatterbox*`, `IsChatterbox`), Scribble (`scribble*`, `__scribble*`), TweenGMS (`TGMX_*`, `o_SharedTweener`).
+    - Библиотеки: Chatterbox (`Chatterbox*`, `__Chatterbox*`, `IsChatterbox`), Scribble (`scribble*`, `__scribble*`).
     - Внутренний тестовый фреймворк: `scr_test_*`, `scr_stress_tests`.
     - Макрос-файлы без функций (`currentENUMS`, конфиги библиотек).
 
-Всего функций: **458** в **127** файлах. Колонка «Док-страница» ведёт на тематический раздел; `—`: отдельной страницы нет.
+Всего функций: **468** в **117** файлах. Колонка «Док-страница» ведёт на тематический раздел; `—`: отдельной страницы нет.
 
 ## Системные скрипты (`scripts/scr_*`)
 
@@ -46,12 +46,6 @@ tags:
 | --- | --- | --- | --- |
 | `scr_checkItemSkip` | `scr_checkItemSkip()` | Считает пустые слоты инвентаря (предметы, которые можно пропустить/пропустить). Используется для расчёта max_itemskip: количества пустых слотов. | [Инвентарь и статы](../systems/inventory-and-stats.md) |
 
-### `scripts/scr_checkPlayerFacing/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `scr_checkPlayerFacing` | `scr_checkPlayerFacing(_target_x, _target_y)` | Проверяет, смотрит ли игрок в сторону заданной точки. | [Игрок](../systems/player.md) |
-
 ### `scripts/scr_checkUIBlocking/`
 
 | Функция | Сигнатура | Назначение | Док-страница |
@@ -71,12 +65,6 @@ tags:
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
 | `scr_constants` | `scr_constants()` | Инициализирует глобальные константы направлений и состояний меню настроек. | [Инициализация](../architecture/initialization.md) |
-
-### `scripts/scr_cutscene_animate/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `Script312` | `Script312()` | Пустой стаб (DELETE_CANDIDATE): имя не совпадает с ресурсом, живой аналог: `cutscene_animate` | — |
 
 ### `scripts/scr_cutscene_classes/`
 
@@ -147,6 +135,12 @@ tags:
 | `__cutscene_halt_gen_get` | `__cutscene_halt_gen_get(_inst, _key)` | Текущее «поколение» остановок для типа действия на актёре. | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_halt` | `cutscene_runtime_halt(_target, _skip = undefined)` | Останавливает движение цели из runtime-эффектов | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `__cutscene_make_shake_entry` | `__cutscene_make_shake_entry(_kind, _target, _frames, _magnitude, _magnitude_x, _magnitude_y, _decay, _frequency, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0)` | Собирает запись shake-эффекта: общий конструктор для object- и camera-вариантов (различаются только kind/target и проверкой цели). | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_camera_prepare_base` | `__cutscene_camera_prepare_base(_mgr)` | Инициализирует чистую базу камеры без активных shake-offsets. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_camera_measure_offsets` | `__cutscene_camera_measure_offsets(_mgr)` | Складывает offsets активных camera-shake в scratch-поля менеджера без выделения массива. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_camera_compose` | `__cutscene_camera_compose(_mgr)` | Пишет камеру одной композицией «чистая база + сумма активных shake-offsets». | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_camera_write_base` | `__cutscene_camera_write_base(_x, _y)` | Регистрирует новую чистую базу камеры и сразу применяет её вместе с активным shake. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_camera_read_base_x` | `__cutscene_camera_read_base_x()` | Возвращает X чистой базы камеры; без активного shake это фактическая позиция view. | [Архитектура катсцен](../cutscenes/architecture.md) |
+| `__cutscene_camera_read_base_y` | `__cutscene_camera_read_base_y()` | Возвращает Y чистой базы камеры; без активного shake это фактическая позиция view. | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_shake_object` | `cutscene_runtime_shake_object(_target, _frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0)` | Регистрирует runtime-тряску объекта | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_shake_camera` | `cutscene_runtime_shake_camera(_frames = 20, _magnitude = 4, _magnitude_x = undefined, _magnitude_y = undefined, _decay = false, _frequency = 1, _mode = __CUTSCENE_SHAKE_MODE_RANDOM, _direction_degrees = 0)` | Регистрирует runtime-тряску камеры | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `cutscene_runtime_spin_object` | `cutscene_runtime_spin_object(_target, _speed, _frames = __CUTSCENE_DEFAULT_EFFECT_FRAMES)` | Регистрирует runtime-вращение объекта | [Архитектура катсцен](../cutscenes/architecture.md) |
@@ -243,12 +237,6 @@ tags:
 | `ActionRestoreState` | `ActionRestoreState(_checkpoint_id, _options) constructor` | Восстанавливает состояние из checkpoint. | [Action-классы](../cutscenes/action-classes.md) |
 | `__cutscene_room_entry_spawn` | `__cutscene_room_entry_spawn(_entry)` | Мёртвая функция спавна по entry-записи: тело зачищено (DELETE_CANDIDATE) | [Архитектура катсцен](../cutscenes/architecture.md) |
 | `scr_room_entry_check` | `scr_room_entry_check()` | Точка вызова из obj_globalManager/Step_0 при смене комнаты. | [Переходы комнат](../systems/room-transitions.md) |
-
-### `scripts/scr_cutscene_make/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `scr_cutscene_make` | `scr_cutscene_make()` | Заглушка (DELETE_CANDIDATE): сборка катсцен идёт через `c_begin`/`c_play` или `cutscene_load_json`; возвращает `noone` | [Обзор архитектуры](../architecture/overview.md) |
 
 ### `scripts/scr_cutscene_music/`
 
@@ -476,7 +464,7 @@ tags:
 
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
-| `scr_npc_pick_dialogue` | `scr_npc_pick_dialogue()` | Пустой стаб (DELETE_CANDIDATE): выбор реплики NPC делает контент через `readDialogue` | [Взаимодействие](../systems/interaction.md) |
+| `scr_npc_pick_dialogue` | `scr_npc_pick_dialogue(_rules, _fallback_node)` | Пустой стаб (DELETE_CANDIDATE): выбор реплики NPC делает контент через `readDialogue` | [Взаимодействие](../systems/interaction.md) |
 
 ### `scripts/scr_p3r_draw_cursor/`
 
@@ -490,6 +478,15 @@ tags:
 | --- | --- | --- | --- |
 | `scr_p3r_draw_panel` | `scr_p3r_draw_panel(_x, _y, _w, _h, _alpha = 0.9, _slant = 0)` | Undertale-style rectangular box with white border and dark fill | [UI и меню](../systems/ui-and-menus.md) |
 | `scr_p3r_draw_button` | `scr_p3r_draw_button(_x, _y, _w, _h, _selected, _alpha, _slant = 0)` | Undertale-style button row: selected = dark red highlight, unselected = plain | [UI и меню](../systems/ui-and-menus.md) |
+
+### `scripts/scr_p3r_easing/`
+
+| Функция | Сигнатура | Назначение | Док-страница |
+| --- | --- | --- | --- |
+| `scr_p3r_ease_out_cubic` | `scr_p3r_ease_out_cubic(_t)` | Кубическое замедление к концу: быстрый старт, мягкая остановка. | [UI и меню](../systems/ui-and-menus.md) |
+| `scr_p3r_ease_out_quart` | `scr_p3r_ease_out_quart(_t)` | Замедление к концу в четвёртой степени: ещё резче старт, длиннее хвост. | [UI и меню](../systems/ui-and-menus.md) |
+| `scr_p3r_ease_out_expo` | `scr_p3r_ease_out_expo(_t)` | Экспоненциальное замедление к концу: очень резкий старт, почти мгновенно. | [UI и меню](../systems/ui-and-menus.md) |
+| `scr_p3r_ease_in_cubic` | `scr_p3r_ease_in_cubic(_t)` | Кубическое ускорение от начала: медленный старт, резкий финиш. | [UI и меню](../systems/ui-and-menus.md) |
 
 ### `scripts/scr_p3r_menu_init/`
 
@@ -510,7 +507,7 @@ tags:
 
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
-| `scr_p3r_palette` | `scr_p3r_palette()` | Global color palette for Undertale-style menus. Call once at init. | [UI и меню](../systems/ui-and-menus.md) |
+| `scr_p3r_palette` | `scr_p3r_palette()` | Палитра для P3R-стилизованного главного меню Undefinedtale-888 (глубокий обсидиан, кармин, холодная слоновая кость) + legacy-ключи. | [UI и меню](../systems/ui-and-menus.md) |
 
 ### `scripts/scr_p3r_particles/`
 
@@ -527,6 +524,22 @@ tags:
 | --- | --- | --- | --- |
 | `scr_parse_emote` | `scr_parse_emote(_speaker_data_raw, _display_raw = "", _actor_prev = "", _emotion_prev = "", _display_prev = "", _forced_emotion = "")` | Парсит raw speaker / speaker-data строки Chatterbox в нормализованный portrait state. | [Диалоги](../systems/dialogue.md) |
 | `__parse_emote_resolve_display` | `__parse_emote_resolve_display(_display_in, _actor_key, _actor_prev_key, _display_prev_str)` | Общий resolve подписи спикера для обычной и forced-веток scr_parse_emote. | [Диалоги](../systems/dialogue.md) |
+
+### `scripts/scr_party/`
+
+| Функция | Сигнатура | Назначение | Док-страница |
+| --- | --- | --- | --- |
+| `scr_party_init` | `scr_party_init()` | Caterpillar-party: реестр спутников, кольцевая история игрока и helpers для следования цепочкой. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_entry` | `scr_party_entry(_key)` | Возвращает запись спутника по ключу партии. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_history_reset` | `scr_party_history_reset(_player)` | Заполняет кольцевую историю текущей позицией игрока. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_is_paused` | `scr_party_is_paused()` | Проверяет, должна ли caterpillar-цепочка стоять на паузе из-за катсцены. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_history_record` | `scr_party_history_record(_player)` | Пишет позицию игрока в кольцевую историю только после реального сдвига. Крупный телепорт/смена комнаты сбрасывает историю вместо ложного следа. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_history_index` | `scr_party_history_index(_player, _steps_back)` | Возвращает инлекс кольцевого буфера на заданную глубину истории. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_get_instance` | `scr_party_get_instance(_key)` | Находит живой инстанс спутника по party_key. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_configure_follower` | `scr_party_configure_follower(_inst, _entry)` | Применяет запись партии к инстансу спутника. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_sync` | `scr_party_sync()` | Создаёт недостающих активных спутников рядом с игроком. Вызов дешёвый: два слота, без аллокаций на кадр. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_reset_chain` | `scr_party_reset_chain()` | Перевыравнивает цепочку после смены комнаты или явного телепорта. | [Обзор архитектуры](../architecture/overview.md) |
+| `scr_party_sprite_for_direction` | `scr_party_sprite_for_direction(_key, _dir)` | Выбирает walking-спрайт спутника по направлению. | [Обзор архитектуры](../architecture/overview.md) |
 
 ### `scripts/scr_player_animation/`
 
@@ -746,24 +759,6 @@ tags:
 | `c_lerp` | `c_lerp(_target, _property, _from, _to, _frames, _easing = undefined)` | Прокси к `c_var_lerp_instance` | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
 | `c_var_lerp_to_instance` | `c_var_lerp_to_instance(_target, _property, _to, _frames, _easing = undefined)` | Добавляет `ActionTween`: твин свойства от текущего значения | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
 
-### `scripts/c_cmd_x/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `c_cmd_x` | `c_cmd_x(arg0, arg1, arg2, arg3, arg4, arg5, arg6)` | Недостижимая команда/обёртка: тело зачищено (DELETE_CANDIDATE) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
-
-### `scripts/c_delaycmd/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `c_delaycmd` | `c_delaycmd(_target, _delay_frames, _inner_cmd, _arg0)` | Недостижимая команда/обёртка: тело зачищено (DELETE_CANDIDATE) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
-
-### `scripts/c_delaywalk/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `c_delaywalk` | `c_delaywalk(_target, _delay_frames, _dir, _speed, _frames)` | Недостижимая команда/обёртка: тело зачищено (DELETE_CANDIDATE) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
-
 ### `scripts/c_depth/`
 
 | Функция | Сигнатура | Назначение | Док-страница |
@@ -782,36 +777,6 @@ tags:
 | --- | --- | --- | --- |
 | `c_facing` | `c_facing(_target, _dir)` | Добавляет разворот цели (`cutscene_set_facing` → `ActionSetFacing`) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
 
-### `scripts/c_instance/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `c_instance` | `c_instance(_key, _x, _y)` | Недостижимая команда/обёртка: тело зачищено (DELETE_CANDIDATE) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
-
-### `scripts/c_pan/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `c_pan` | `c_pan(_x, _y, _frames)` | Недостижимая команда/обёртка: тело зачищено (DELETE_CANDIDATE) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
-
-### `scripts/c_pan_wait/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `c_pan_wait` | `c_pan_wait(arg0, arg1, arg2)` | Недостижимая команда/обёртка: тело зачищено (DELETE_CANDIDATE) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
-
-### `scripts/c_panobj/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `c_panobj` | `c_panobj(_target, _frames)` | Недостижимая команда/обёртка: тело зачищено (DELETE_CANDIDATE) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
-
-### `scripts/c_panspeed/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `c_panspeed` | `c_panspeed(_x, _y, _frames)` | Недостижимая команда/обёртка: тело зачищено (DELETE_CANDIDATE) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
-
 ### `scripts/c_play/`
 
 | Функция | Сигнатура | Назначение | Док-страница |
@@ -823,12 +788,6 @@ tags:
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
 | `c_setxy` | `c_setxy(_target, _x, _y)` | Добавляет `ActionSetXY`: мгновенный телепорт цели | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
-
-### `scripts/c_shake/`
-
-| Функция | Сигнатура | Назначение | Док-страница |
-| --- | --- | --- | --- |
-| `c_shake` | `c_shake(_frames = undefined, _magnitude = undefined)` | Недостижимая команда/обёртка: тело зачищено (DELETE_CANDIDATE) | [GML DSL катсцен](../cutscenes/gml-dsl.md) |
 
 ### `scripts/c_speaker/`
 
@@ -1061,6 +1020,7 @@ tags:
 
 | Функция | Сигнатура | Назначение | Док-страница |
 | --- | --- | --- | --- |
+| `scr_interaction_cutscene_allows` | `scr_interaction_cutscene_allows(_target = id)` | Проверяет, разрешено ли взаимодействие с объектом при текущей катсцене (вне катсцены всегда true, при активной катсцене: только для режимов FREE и WHITELIST с… | [Обзор архитектуры](../architecture/overview.md) |
 | `scr_interaction` | `scr_interaction(_scriptToReadFrom, _node, _use_mask_check = false)` | Единая проверка взаимодействия с объектом через маркер перед игроком. | [Взаимодействие](../systems/interaction.md) |
 | `interactionWithNPCsOrObjects` | `interactionWithNPCsOrObjects(_scriptToReadFrom, _node)` | Мёртвая legacy-обёртка над `scr_interaction` (DELETE_CANDIDATE, тело зачищено) | [Взаимодействие](../systems/interaction.md) |
 

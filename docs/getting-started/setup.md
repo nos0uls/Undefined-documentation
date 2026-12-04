@@ -42,7 +42,7 @@ git clone https://github.com/Sp0ildy/Undefinedtale-888.git
 ## Открытие и первый запуск
 
 1. Запустите GameMaker IDE и откройте `Undefinedtale888/Undefinedtale888.yyp`.
-2. Внешние библиотеки ставить не нужно: они уже внутри проекта. Scribble и Chatterbox лежат скриптами в `scripts/` под папкой дерева ресурсов `доп_расширения`, а TweenGMX лежит под папкой `TweenGMX` (это папки в дереве ресурсов `.yyp`, а не каталоги на диске).
+2. Внешние библиотеки ставить не нужно: они уже внутри проекта. Scribble и Chatterbox лежат скриптами в `scripts/` под папкой дерева ресурсов `доп_расширения` (это папка в дереве ресурсов `.yyp`, а не каталог на диске).
 3. Нажмите `F5`: IDE скомпилирует проект и запустит игру.
 
 Стартовая комната: `rm_init`; она идёт первой в списке `RoomOrderNodes` в `Undefinedtale888.yyp`, за ней следует `rm_roomMenu`. Порядок инициализации описан в [Инициализации](../architecture/initialization.md).
@@ -54,7 +54,6 @@ git clone https://github.com/Sp0ildy/Undefinedtale-888.git
 - `README.md`: руководство для участника (установка, запуск, Yarn, локализация, деплой);
 - `guide.md`, `УПРАВЛЕНИЕ.txt`: внутренние стандарты разработки и таблица игровых/debug-клавиш;
 - `cutscene_system_research.md`: исследование движка катсцен;
-- `notes/`: вендорская документация библиотеки TweenGMX (`TGMX_Documentation`, `TGMX_Terms_of_Use`, `TGMX_Update_Log`);
 - `audit/`, `audit_2026-09/`: материалы аудитов кода, не часть сборки;
 - `Undefinedtale888.resource_order`: порядок ресурсов в дереве IDE.
 
@@ -78,4 +77,4 @@ git clone https://github.com/Sp0ildy/Undefinedtale-888.git
 - [Обзор Undefscene](../undefscene/overview.md) — редактор катсцен
 - [Инициализация](../architecture/initialization.md) — `rm_init`, `obj_Init`, глобалы
 
-<!-- sources: Undefinedtale888.yyp:11,27-44,211-213,769-772 (MetaData.IDEVersion, GMFolder доп_расширения/TweenGMX, RoomOrderNodes rm_init→rm_roomMenu); options/main/options_main.yy:7,13; options/linux/options_linux.yy:8,22; options/windows/options_windows.yy:14,16,22,31; ls $P (README.md, guide.md, УПРАВЛЕНИЕ.txt, cutscene_system_research.md, notes/, audit/, audit_2026-09/, *.resource_order, shaders/, animcurves/); ls $P/notes (TGMX_*); audit_2026-09/07_study/S04.md:24-30; audit_2026-09/07_study/S04_compile.log:1,4,10; git remote -v (origin https://github.com/Sp0ildy/Undefinedtale-888.git, https://github.com/nos0uls/Undefscene.git); $E/PRODUCT.md; $E/editor-app/electron-builder.yml -->
+<!-- sources: Undefinedtale888.yyp:11,27-44,211-213,769-772 (MetaData.IDEVersion, GMFolder доп_расширения, RoomOrderNodes rm_init→rm_roomMenu); options/main/options_main.yy:7,13; options/linux/options_linux.yy:8,22; options/windows/options_windows.yy:14,16,22,31; ls $P (README.md, guide.md, УПРАВЛЕНИЕ.txt, cutscene_system_research.md, notes/, audit/, audit_2026-09/, *.resource_order, shaders/, animcurves/); audit_2026-09/07_study/S04.md:24-30; audit_2026-09/07_study/S04_compile.log:1,4,10; git remote -v (origin https://github.com/Sp0ildy/Undefinedtale-888.git, https://github.com/nos0uls/Undefscene.git); $E/PRODUCT.md; $E/editor-app/electron-builder.yml -->
